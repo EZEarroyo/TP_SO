@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/cpu/globals"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
@@ -14,6 +15,7 @@ import (
 )
 
 func main() {
+	var wg sync.WaitGroup
 
 	path, err := os.Getwd()
 	if err != nil {
@@ -39,10 +41,11 @@ func main() {
 
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
+	go commons.LevantarServidor(port, mux, &wg)
+
 	log.Printf("El módulo kernel está a la escucha en el puerto %s", port)
+
 	commons.EnviarMensaje("127.0.0.1", 8001, "msj desde kernel")
-	err = http.ListenAndServe(port, mux)
-	if err != nil {
-		panic(err)
-	}
+
+	wg.Wait()
 }

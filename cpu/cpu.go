@@ -60,9 +60,8 @@ func main() {
 
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
-	log.Printf("El módulo cpu está a la escucha en el puerto %s", port)
-
 	go commons.LevantarServidor(port, mux, &wg)
+	log.Printf("El módulo CPU está a la escucha en el puerto %s", port)
 
 	commons.EnviarMensaje("127.0.0.1", 8003, "msj desde cpu")
 

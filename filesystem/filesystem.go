@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/filesystem/globals"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
@@ -14,6 +15,8 @@ import (
 )
 
 func main() {
+
+	var wg sync.WaitGroup
 
 	// Obtiene el directorio
 	path, err := os.Getwd()
@@ -57,10 +60,11 @@ func main() {
 	// formatea como una cadena para usarlo en el servidor HTTP.
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
-	log.Printf("El módulo cpu está a la escucha en el puerto %s", port)
+	go commons.LevantarServidor(port, mux, &wg)
 
-	err = http.ListenAndServe(port, mux)
-	if err != nil {
-		panic(err)
-	}
+	log.Printf("El módulo fileSystem está a la escucha en el puerto %s", port)
+
+	commons.EnviarMensaje("127.0.0.1", 8004, "msj desde filesystem")
+
+	wg.Wait()
 }
