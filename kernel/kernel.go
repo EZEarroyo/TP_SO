@@ -40,7 +40,7 @@ func main() {
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
 	log.Printf("El módulo kernel está a la escucha en el puerto %s", port)
-
+	commons.EnviarMensaje("127.0.0.1", 8001, "msj desde kernel")
 	err = http.ListenAndServe(port, mux)
 	if err != nil {
 		panic(err)

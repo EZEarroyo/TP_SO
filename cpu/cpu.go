@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/cpu/globals"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
@@ -14,6 +15,7 @@ import (
 )
 
 func main() {
+	var wg sync.WaitGroup
 
 	// Obtiene el directorio
 	path, err := os.Getwd()
@@ -59,13 +61,19 @@ func main() {
 
 	log.Printf("El módulo cpu está a la escucha en el puerto %s", port)
 
-	println("llego hasta aca")
+	//println("llego hasta aca")
+	wg.Add(1)
+	go servidor(port, mux)
 
 	commons.EnviarMensaje("127.0.0.1", 8003, "msj desde cpu")
 
-	err = http.ListenAndServe(port, mux)
+	// Esperar a que todas las goroutines completen
+	wg.Wait()
+}
+
+func servidor(port string, mux http.Handler) {
+	var err = http.ListenAndServe(port, mux)
 	if err != nil {
 		panic(err)
 	}
-
 }
