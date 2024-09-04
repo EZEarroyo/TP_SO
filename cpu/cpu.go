@@ -57,23 +57,15 @@ func main() {
 
 	// Obtiene el puerto desde la configuración cargada y lo
 	// formatea como una cadena para usarlo en el servidor HTTP.
+
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
 	log.Printf("El módulo cpu está a la escucha en el puerto %s", port)
 
-	//println("llego hasta aca")
-	wg.Add(1)
-	go servidor(port, mux)
+	go commons.LevantarServidor(port, mux, &wg)
 
 	commons.EnviarMensaje("127.0.0.1", 8003, "msj desde cpu")
 
 	// Esperar a que todas las goroutines completen
 	wg.Wait()
-}
-
-func servidor(port string, mux http.Handler) {
-	var err = http.ListenAndServe(port, mux)
-	if err != nil {
-		panic(err)
-	}
 }

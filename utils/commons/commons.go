@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"sync"
 )
 
 type Mensaje struct {
@@ -68,4 +69,13 @@ func EnviarMensaje(ip string, puerto int, mensajeTxt string) {
 	}
 
 	log.Printf("respuesta del servidor: %s", resp.Status)
+}
+
+func LevantarServidor(port string, mux http.Handler, wg *sync.WaitGroup) {
+	wg.Add(1)
+	var err = http.ListenAndServe(port, mux)
+	if err != nil {
+		wg.Done()
+		panic(err)
+	}
 }
