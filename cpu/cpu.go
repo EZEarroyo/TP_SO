@@ -59,8 +59,13 @@ func main() {
 
 	log.Printf("El módulo cpu está a la escucha en el puerto %s", port)
 
+	println("llego hasta aca")
+
+	commons.EnviarMensaje("127.0.0.1", 8003, "msj desde cpu")
+
 	err = http.ListenAndServe(port, mux)
 	if err != nil {
 		panic(err)
 	}
+
 }

@@ -1,7 +1,9 @@
 package commons
 
 import (
+	"bytes"
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 )
@@ -51,4 +53,19 @@ func DecodificarJSON(w http.ResponseWriter, r *http.Request, requestStruct inter
 		_, _ = w.Write([]byte("Error al decodificar JSON"))
 	}
 	return err
+}
+func EnviarMensaje(ip string, puerto int, mensajeTxt string) {
+	mensaje := Mensaje{Mensaje: mensajeTxt}
+	body, err := json.Marshal(mensaje)
+	if err != nil {
+		log.Printf("error codificando mensaje: %s", err.Error())
+	}
+
+	url := fmt.Sprintf("http://%s:%d/mensaje", ip, puerto)
+	resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
+	if err != nil {
+		log.Printf("error enviando mensaje a ip:%s puerto:%d", ip, puerto)
+	}
+
+	log.Printf("respuesta del servidor: %s", resp.Status)
 }

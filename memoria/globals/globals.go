@@ -8,7 +8,7 @@ type ModuleConfig struct {
 	BlockSize       int    `json:"block_size"`
 	BlockCount      int    `json:"block_count"`
 	BlockAccesDelay int    `json:"block_access_delay"`
-	LogLevel        int    `json:"log_level"`
+	LogLevel        string `json:"log_level"`
 }
 
 var Config *ModuleConfig
