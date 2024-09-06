@@ -36,6 +36,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /mensaje", commons.RecibirMensaje)
 	// Agregar más adelante otros handleFunc que hagan falta
+	mux.HandleFunc("/handshake", commons.HandshakeHandler) 
 
 	// Inicio //
 

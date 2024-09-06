@@ -52,6 +52,7 @@ func main() {
 	// Cuando el servidor recibe una solicitud POST en la ruta /mensaje,
 	// va a ejecutar la función RecibirMensaje
 	mux.HandleFunc("POST /mensaje", commons.RecibirMensaje)
+	mux.HandleFunc("/handshake", commons.HandshakeHandler) // PARA MANEJAR EL HANDSHAKE
 
 	// Inicio //
 
@@ -62,6 +63,7 @@ func main() {
 
 	go commons.LevantarServidor(port, mux, &wg)
 	log.Printf("El módulo CPU está a la escucha en el puerto %s", port)
+
 
 	commons.EnviarMensaje("127.0.0.1", 8003, "msj desde cpu")
 
