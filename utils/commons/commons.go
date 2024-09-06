@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"sync"
+	"time"
 )
 
 type Mensaje struct {
@@ -56,6 +57,9 @@ func DecodificarJSON(w http.ResponseWriter, r *http.Request, requestStruct inter
 	return err
 }
 func EnviarMensaje(ip string, puerto int, mensajeTxt string) {
+
+	for { 
+	if Handshake(ip,puerto){
 	mensaje := Mensaje{Mensaje: mensajeTxt}
 	body, err := json.Marshal(mensaje)
 	if err != nil {
@@ -68,7 +72,15 @@ func EnviarMensaje(ip string, puerto int, mensajeTxt string) {
 		log.Printf("error enviando mensaje a ip:%s puerto:%d", ip, puerto)
 	}
 
-	log.Printf("respuesta del servidor: %s", resp.Status)
+	log.Printf("respuesta del servidor: %s", resp.Status) 
+
+	break //funcionó el handshake
+	}
+
+		log.Println("Handshake fallido, esperamos 3 segundos")
+		time.Sleep(3 * time.Second)
+		}
+	
 }
 
 func LevantarServidor(port string, mux http.Handler, wg *sync.WaitGroup) {
@@ -78,4 +90,36 @@ func LevantarServidor(port string, mux http.Handler, wg *sync.WaitGroup) {
 		wg.Done()
 		panic(err)
 	}
+}
+
+//HANDSHAKE: Se envia un PING Antes de enviar cualquier mensaje al modulo
+// si este responde ("PONG"), se procede a enviar el mensaje
+func Handshake(ip string, puerto int) bool {
+	url := fmt.Sprintf("http://%s:%d/handshake", ip, puerto)
+	resp, err := http.Get(url)  // Intentamos conectarnos al servidor.
+	if err != nil {
+		log.Printf("No se pudo conectar al servidor para handshake: %s", err.Error())
+		return false
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusOK {
+		log.Println("Handshake exitoso con el servidor")
+		return true
+	}
+
+	log.Printf("El servidor respondió con un estado inesperado: %d", resp.StatusCode)
+	return false
+}
+
+func HandshakeHandler(w http.ResponseWriter, r *http.Request) {
+	// Si el método no es GET, devolvemos un error.
+	if r.Method != http.MethodGet {
+		http.Error(w, "Método no permitido", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Respondemos con OK para indicar que estamos listos.
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte("Servidor listo"))
 }
