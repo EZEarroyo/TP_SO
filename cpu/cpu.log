@@ -39,3 +39,8 @@
 2024/09/05 22:19:44 respuesta del servidor: 200 OK
 2024/09/05 22:19:45 Mensaje recibido {Mensaje:msj desde memoria}
 2024/09/05 22:19:47 Mensaje recibido {Mensaje:msj desde kernel}
+2024/09/11 17:15:10 El módulo CPU está a la escucha en el puerto :8001
+2024/09/11 17:15:10 Handshake exitoso con el servidor
+2024/09/11 17:15:10 respuesta del servidor: 200 OK
+2024/09/11 17:15:10 Mensaje recibido {Mensaje:msj desde kernel}
+2024/09/11 17:15:12 Mensaje recibido {Mensaje:msj desde memoria}
