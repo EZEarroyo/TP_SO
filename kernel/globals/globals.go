@@ -1,5 +1,7 @@
 package globals
 
+import "sync"
+
 type ModuleConfig struct {
 	IpMemory           string `json:"ip_memory"`
 	PortMemory         int    `json:"port_memory"`
@@ -9,5 +11,15 @@ type ModuleConfig struct {
 	Quantum            int    `json:"quantum"`
 	LogLevel           string `json:"log_level"`
 }
+type Pcb struct {
+	Pid   int
+	Tid   []int
+	Mutex []sync.Mutex
+}
+type Tcb struct {
+	Tid       int
+	Prioridad int
+}
 
 var Config *ModuleConfig
+var Pcbvar *Pcb
