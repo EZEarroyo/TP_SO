@@ -49,7 +49,7 @@ func main() {
 
 	// Inicio //
 
-	port := fmt.Sprintf(":%d", globals.Config.PortCpu)
+	port := fmt.Sprintf(":%d", globals.Config.Port)
 
 	go commons.LevantarServidor(port, mux, &wg)
 
@@ -57,10 +57,8 @@ func main() {
 
 	commons.EnviarMensaje("127.0.0.1", 8001, "msj desde kernel")
 
+	//go PlanificadorLargo()
 	wg.Wait()
-
-	go PlanificadorLargo()
-
 }
 func PlanificadorLargo() {
 

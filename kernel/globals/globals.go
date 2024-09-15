@@ -10,6 +10,7 @@ type ModuleConfig struct {
 	SchedulerAlgorithm string `json:"scheduler_algorithm"`
 	Quantum            int    `json:"quantum"`
 	LogLevel           string `json:"log_level"`
+	Port               int    `json:"port"`
 }
 type Pcb struct {
 	Pid   int
