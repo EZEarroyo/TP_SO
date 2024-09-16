@@ -18,32 +18,7 @@ func main() {
 
 	var wg sync.WaitGroup
 
-	// Obtiene el directorio
-	path, err := os.Getwd()
-
-	if err != nil {
-		panic(err)
-	}
-
-	// Configuro log para que los logs se guarden en el archivo "cpu.log"
-	logs.ConfigurarLogger(filepath.Join(path, "cpu.log"))
-
-	configFile := "config.json"
-
-	// Si se pasa un argumento al ejecutar el programa (por ejemplo, una ruta a un archivo de configuración diferente)
-	// se usa ese archivo en lugar de 'config.json'
-	if len(os.Args) > 1 {
-		configFile = os.Args[1]
-	}
-
-	// IniciarConfiguracion: carga config del json(configFile, config.json)
-	// filepath.Join(path, configFile): combina el directorio de trabajo con el nombre del configFile
-	globals.Config = configs.IniciarConfiguracion(filepath.Join(path, configFile),
-		&globals.ModuleConfig{}).(*globals.ModuleConfig)
-
-	if globals.Config == nil {
-		log.Fatalln("Error al cargar la configuración")
-	}
+	InstanciarPaths()
 
 	// Interfaz //
 
@@ -68,4 +43,22 @@ func main() {
 	commons.EnviarMensaje("127.0.0.1", 8004, "msj desde filesystem")
 
 	wg.Wait()
+}
+
+func InstanciarPaths() {
+
+	// Recibe el path relativo
+	path, err := os.Getwd()
+	if err != nil {
+		panic(err)
+	}
+
+	// Configura la dir donde se guardan los logs
+	logs.ConfigurarLogger(filepath.Join(path, "filesystem.log"))
+
+	// IniciarConfiguracion: carga config del .json
+	globals.Config = configs.IniciarConfiguracion(filepath.Join(path, "config.json"), &globals.ModuleConfig{}).(*globals.ModuleConfig)
+	if globals.Config == nil {
+		log.Fatalln("Error al cargar la configuración de filesystem")
+	}
 }

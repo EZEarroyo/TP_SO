@@ -26,19 +26,7 @@ var pidEliminado *int = nil
 func main() {
 	var wg sync.WaitGroup
 
-	path, err := os.Getwd()
-	if err != nil {
-		panic(err)
-	}
-
-	lofFilePath := filepath.Join(path, "kernel.log")
-	logs.ConfigurarLogger(lofFilePath)
-
-	configFilePath := filepath.Join(path, "config.json")
-	globals.Config = configs.IniciarConfiguracion(configFilePath, &globals.ModuleConfig{}).(*globals.ModuleConfig)
-	if globals.Config == nil {
-		log.Fatalln("Error al cargar la configuración de kernel")
-	}
+	InstanciarPaths()
 
 	// Interfaz //
 
@@ -60,6 +48,24 @@ func main() {
 	//go PlanificadorLargo()
 	wg.Wait()
 }
+
+func InstanciarPaths() {
+	// Recibe el path relativo
+	path, err := os.Getwd()
+	if err != nil {
+		panic(err)
+	}
+
+	// Configura la dir donde se guardan los logs
+	logs.ConfigurarLogger(filepath.Join(path, "kernel.log"))
+
+	// IniciarConfiguracion: carga config del .json
+	globals.Config = configs.IniciarConfiguracion(filepath.Join(path, "config.json"), &globals.ModuleConfig{}).(*globals.ModuleConfig)
+	if globals.Config == nil {
+		log.Fatalln("Error al cargar la configuración de kernel")
+	}
+}
+
 func PlanificadorLargo() {
 
 }

@@ -18,24 +18,13 @@ func main() {
 
 	var wg sync.WaitGroup
 
-	path, err := os.Getwd()
-	if err != nil {
-		panic(err)
-	}
-
-	logs.ConfigurarLogger(filepath.Join(path, "memoria.log"))
-
-	globals.Config = configs.IniciarConfiguracion(filepath.Join(path, "config.json"), &globals.ModuleConfig{}).(*globals.ModuleConfig)
-	if globals.Config == nil {
-		log.Fatalln("Error al cargar la configuración")
-	}
+	InstanciarPaths()
 
 	// Interfaz //
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /mensaje", commons.RecibirMensaje)
 	mux.HandleFunc("/handshake", commons.HandshakeHandler) // PARA MANEJAR EL HANDSHAKE
-
 
 	// Inicio //
 
@@ -48,4 +37,22 @@ func main() {
 	commons.EnviarMensaje("127.0.0.1", 8001, "msj desde memoria")
 
 	wg.Wait()
+}
+
+func InstanciarPaths() {
+
+	// Recibe el path relativo
+	path, err := os.Getwd()
+	if err != nil {
+		panic(err)
+	}
+
+	// Configura la dir donde se guardan los logs
+	logs.ConfigurarLogger(filepath.Join(path, "memoria.log"))
+
+	// IniciarConfiguracion: carga config del .json
+	globals.Config = configs.IniciarConfiguracion(filepath.Join(path, "config.json"), &globals.ModuleConfig{}).(*globals.ModuleConfig)
+	if globals.Config == nil {
+		log.Fatalln("Error al cargar la configuración de memoria")
+	}
 }
