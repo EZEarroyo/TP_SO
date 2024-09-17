@@ -14,7 +14,7 @@ type ModuleConfig struct {
 }
 type Pcb struct {
 	Pid   int
-	Tid   []int
+	Tcb   []Tcb
 	Mutex []sync.Mutex
 }
 type Tcb struct {
