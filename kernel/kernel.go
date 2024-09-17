@@ -14,11 +14,11 @@ import (
 	"github.com/sisoputnfrba/tp-golang/utils/logs"
 )
 
-var colaNew []globals.Pcb
-var colaReady []globals.Pcb
-var colaExec []globals.Pcb
-var colaBlock []globals.Pcb
-var colaFinish []globals.Pcb
+var colaNew []globals.Tcb
+var colaReady []globals.Tcb
+var colaExec []globals.Tcb
+var colaBlock []globals.Tcb
+var colaFinish []globals.Tcb
 var contProcesos int = 1
 var colaPidDisponibles []int
 var pidEliminado *int = nil
@@ -75,42 +75,54 @@ func crearProceso() {
 
 	if pedidoMemoria() == true {
 		asignarPid(proceso)
-		if len(colaNew) == 0 {
 
-			proceso.Tid = append(proceso.Tid, 0)   //se crea el TID 0 de ese proceso.
-			colaReady = append(colaReady, proceso) //se lo pasa al estado READY.
+		proceso.Tcb[0].Tid = 0 //se crea el TID 0 de ese proceso.
+		proceso.Tcb[0].Prioridad = 0
+
+		if len(colaNew) == 0 {
+			colaReady = append(colaReady, proceso.Tcb[0]) //se lo pasa al estado READY.
 		} else {
-			colaNew = append(colaNew, proceso)
+			colaNew = append(colaNew, proceso.Tcb[0]) //cola llena, va a la cola de NEW
 		}
 	} else {
 		//esperar la finalización de otro proceso para volver a intentar inicializarlo.
 	}
 
 }
-func crearHilo() {
+func crearHilo(unProceso globals.Pcb) {
+	if pedidoMemoria() == true {
+
+		unProceso.Tcb = append(unProceso.Tcb, globals.Tcb{})                                  // Agrega un nuevo TCB al slice
+		unProceso.Tcb[len(unProceso.Tcb)-1].Tid = unProceso.Tcb[len(unProceso.Tcb)-2].Tid + 1 //asigna el TID inmediatamente siguiente al TID del TCB que acabamos de crear
+		//FALTA DEFINIR PRIORIDADES Y LOGICA COLA READY
+	}
+
+}
+
+func finalizarHilo(unHilo globals.Pcb) {
+
 	if pedidoMemoria() == true {
 
 	}
-	//Para la creación de hilos, el Kernel deberá informar a la Memoria y luego ingresarlo directamente
-	//a la cola de READY correspondiente, según su nivel de prioridad.
 }
 
-func finalizarProceso(proceso globals.Pcb) {
-	if informarAMemoria(proceso) == true {
-		colaPidDisponibles = append(colaPidDisponibles, proceso.Pid)
-		proceso.Tid = nil
-		proceso.Mutex = nil
-		proceso.Pid = *pidEliminado
+func finalizarProceso(unProceso globals.Pcb) {
+	if informarAMemoria(unProceso) == true {
+		colaPidDisponibles = append(colaPidDisponibles, unProceso.Pid)
+		unProceso.Tcb = nil
+		unProceso.Mutex = nil
+		unProceso.Pid = *pidEliminado
 	}
+	//FALTA LOGICA DE INICIALIZAR PROCESOS EN LA COLA "NEW"
 
 }
 
-func asignarPid(proceso globals.Pcb) {
+func asignarPid(unProceso globals.Pcb) {
 	if len(colaPidDisponibles) == 0 {
-		proceso.Pid = contProcesos
+		unProceso.Pid = contProcesos
 		contProcesos++
 	} else {
-		proceso.Pid = colaPidDisponibles[0]
+		unProceso.Pid = colaPidDisponibles[0]
 		colaPidDisponibles = colaPidDisponibles[1:]
 	}
 }
