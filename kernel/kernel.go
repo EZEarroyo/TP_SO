@@ -12,19 +12,6 @@ import (
 )
 
 func main() {
-	CrearProceso()
-	CrearProceso()
-
-	for i := 0; i < 2; i++ {
-		fmt.Println("\nCola New : ", *globalvar.ColaNew[i])
-	}
-	fmt.Println("\nCola New: ", globalvar.ColaNew)
-	for i := 0; i < 6; i++ {
-		fmt.Println("\nCola Ready : ", *globalvar.ColaReady[i])
-	}
-	fmt.Println("\nCola Ready: ", globalvar.ColaReady)
-
-	return
 	var wg sync.WaitGroup
 
 	// Inicializa el log y el config
@@ -63,20 +50,13 @@ func CrearProceso() {
 			Mutex: make([]sync.Mutex, 0),
 		}
 
-		for i := 0; i < 3; i++ {
-			nuevoHilo := CrearHilo(i, i, nuevoProceso)
-			globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo) //se lo pasa al estado READY.
+		nuevoHilo := CrearHilo(0, 0, nuevoProceso)
+
+		if len(globalvar.ColaNew) == 0 {
+			PlanificadorCorto(nuevoHilo)
+		} else {
+			globalvar.ColaNew = append(globalvar.ColaNew, nuevoProceso) //cola llena, va a la cola de NEW
 		}
-
-		globalvar.ColaNew = append(globalvar.ColaNew, nuevoProceso) //cola llena, va a la cola de NEW
-
-		/*
-			if len(globalvar.ColaNew) == 0 {
-				globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo) //se lo pasa al estado READY.
-			} else {
-				globalvar.ColaNew = append(globalvar.ColaNew, nuevoProceso) //cola llena, va a la cola de NEW
-			}
-		*/
 		globalvar.ContProcesos++
 	} else {
 		//esperar la finalización de otro proceso para volver a intentar inicializarlo.
@@ -121,33 +101,32 @@ func InformarAMemoria(proceso globalvar.Pcb) bool {
 	return true
 }
 
-func PlanificadorCorto(nuevoHilo globalvar.Tcb) {
+func PlanificadorCorto(nuevoHilo *globalvar.Tcb) {
+
+	globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo)
+	readyAnterior := append(globalvar.ColaReady)
+	var aux []*globalvar.Tcb
+	globalvar.ColaReady = make([]*globalvar.Tcb, 0)
+
+	// Ordena la colaReady segun la prioridad
+	// Cuando se encuentran prioridades iguales se decide por FIFO
+	for i := 0; i < globalvar.CantPrioridades; i++ {
+		for j := 0; j < len(readyAnterior); j++ {
+			if readyAnterior[j].Prioridad == i {
+				aux = append(aux, readyAnterior[j])
+				readyAnterior = append(readyAnterior[:j], readyAnterior[j+1:]...)
+				j--
+			}
+		}
+		globalvar.ColaReady = append(globalvar.ColaReady, aux...)
+		aux = make([]*globalvar.Tcb, 0)
+	}
+
+	// Testeado con []int en vez de globalvar.TCB en https://go.dev/tour/moretypes/7
 	/*
-	   globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo)
-	   readyAnterior := append(globalvar.ColaReady)
-	   var aux []globalvar.Tcb
-	   globalvar.ColaReady = make([]globalvar.Tcb, 0)
-
-	   // Ordena la colaReady segun la prioridad
-	   // Cuando se encuentran prioridades iguales se decide por FIFO
-
-	   	for i := 0; i < globalvar.CantPrioridades; i++ {
-	   		for j := 0; j < len(readyAnterior); j++ {
-	   			if readyAnterior[j].Prioridad == i {
-	   				aux = append(aux, readyAnterior[j])
-	   				readyAnterior = append(readyAnterior[:j], readyAnterior[j+1:]...)
-	   				j--
-	   			}
-	   		}
-	   		globalvar.ColaReady = append(globalvar.ColaReady, aux...)
-	   		aux = make([]globalvar.Tcb, 0)
-	   	}
-
-	   // Testeado con []int en vez de globalvar.TCB en https://go.dev/tour/moretypes/7
-
-	   	if globalvar.ColaReady[0].Prioridad < globalvar.ColaExec.Prioridad {
-	   		DesalojarHilo()
-	   	}
+		if globalvar.ColaReady[0].Prioridad < globalvar.ColaExec.Prioridad {
+			DesalojarHilo()
+		}
 	*/
 }
 
