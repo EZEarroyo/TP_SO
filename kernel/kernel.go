@@ -12,12 +12,14 @@ import (
 
 var colaNew []globals.Tcb
 var colaReady []globals.Tcb
-var colaExec []globals.Tcb
+var colaExec globals.Tcb
 var colaBlock []globals.Tcb
 var colaFinish []globals.Tcb
 var contProcesos int = 1
 var colaPidDisponibles []int
 var pidEliminado *int = nil
+
+var cantPrioridades int = 8
 
 func main() {
 	var wg sync.WaitGroup
@@ -113,4 +115,34 @@ func pedidoMemoria() bool { //cambiar nombre y agregar funcionalidad!!
 }
 func informarAMemoria(proceso globals.Pcb) bool {
 	return true
+}
+
+func PlanificadorCorto(nuevoHilo globals.Tcb) {
+
+	colaReady = append(colaReady, nuevoHilo)
+	readyAnterior := append(colaReady)
+	var aux []globals.Tcb
+	colaReady = make([]globals.Tcb, 0)
+
+	// Ordena la colaReady segun la prioridad
+	// Cuando se encuentran prioridades iguales se decide por FIFO
+	for i := 0; i < cantPrioridades; i++ {
+		for j := 0; j < len(readyAnterior); j++ {
+			if readyAnterior[j].Prioridad == i {
+				aux = append(aux, readyAnterior[j])
+				readyAnterior = append(readyAnterior[:j], readyAnterior[j+1:]...)
+				j--
+			}
+		}
+		colaReady = append(colaReady, aux...)
+		aux = make([]globals.Tcb, 0)
+	}
+	// Testeado con []int en vez de globals.TCB en https://go.dev/tour/moretypes/7
+	if colaReady[0].Prioridad < colaExec.Prioridad {
+		desalojarHilo()
+	}
+}
+
+func desalojarHilo() {
+
 }
