@@ -1,7 +1,9 @@
 package globals
 
 import (
+	"log"
 	"sync"
+	"time"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
@@ -72,7 +74,7 @@ func CrearHilo(tid int, prio int, pcb *globalvar.Pcb) {
 	pcb.Tid = append(pcb.Tid, tid)
 	funcs.PlanificadorCorto(hilo)
 }
-func FinalizarHilo(unHilo globalvar.Pcb) {
+func FinalizarHilo(unHilo *globalvar.Tcb) {
 	if funcs.PedidoMemoria() {
 
 	}
@@ -80,18 +82,23 @@ func FinalizarHilo(unHilo globalvar.Pcb) {
 
 //---------------------- SYSCALLS ---------------------\\
 
-func Syscall(name string, PcbSolicitante *globalvar.Pcb, params []string) {
+func Syscall(name string, TcbSolicitante *globalvar.Tcb, params []string) {
 	switch name {
 	case "PROCESS_CREATE": // params == [nombre del archivo de pseudocodigo , tamaño en memoria, prioridad hilo TID 0]
 		// El Kernel creará un nuevo PCB y un TCB asociado con TID 0 y lo dejará en estado NEW.
 		prioridad := commons.StrToInt(params[2])
 		CrearProceso(prioridad)
 	case "PROCESS_EXIT": // params == ??? 			Esta instrucción sólo será llamada por el TID 0 del proceso y le deberá indicar a la memoria la finalización de dicho proceso.
-		// finalizará el PCB correspondiente al TCB que ejecutó la instrucción, enviando todos sus TCBs asociados a la globalvar.cola de EXIT.
+		// finalizará el PCB correspondiente al TCB que ejecutó la instrucción, enviando todos sus TCBs asociados a la cola de EXIT.
+		if TcbSolicitante.Tid == 0 {
+			FinalizarProceso(*TcbSolicitante.Pcb)
+		} else {
+			log.Println("No se pudo ejecutar la instruccion 'PROCESS_EXIT' ya que el hilo no es el correspondiente para realizar dicha operacion")
+		}
 	case "THREAD_CREATE": // params == [nombre pseudocodigo del hilo, prioridad del hilo]
 		//Genera nuevo TCB con un TID autoincremental y lo pone en el estado READY.
 		prioridad := commons.StrToInt(params[1])
-		CrearHilo(len(PcbSolicitante.Tid)+1, prioridad, PcbSolicitante)
+		CrearHilo(len(TcbSolicitante.Pcb.Tid)+1, prioridad, TcbSolicitante.Pcb)
 	case "THREAD_JOIN": // esta syscall recibe como parámetro un TID, mueve el hilo que la invocó al estado BLOCK hasta que el TID pasado por parámetro finalice. En caso de que el TID pasado por parámetro no exista o ya haya finalizado, esta syscall no hace nada y el hilo que la invocó continuará su ejecución.
 		tid := commons.StrToInt(params[0])
 		if funcs.ExisteHilo(tid) {
@@ -103,40 +110,33 @@ func Syscall(name string, PcbSolicitante *globalvar.Pcb, params []string) {
 			// Pasar el TID del parametro de READY a EXIT
 		}
 	case "THREAD_EXIT": // Pasa el TID solicitante de EXEC a EXIT
-		FinalizarHilo(*PcbSolicitante)
+		FinalizarHilo(TcbSolicitante)
 	case "MUTEX_CREATE": // Crea un mutex para el proceso sin asignar a ningun hilo
-		funcs.CrearMutex(PcbSolicitante)
+		funcs.CrearMutex(TcbSolicitante.Pcb)
 	case "MUTEX_LOCK": // Verifica si existe el mutex, si existe y no esta tomado lo asigna al hilo. Si esta tomado se bloquea el hilo solicitante
 		mutex := commons.StrToInt(params[0])
-		if !funcs.ExisteMutex(PcbSolicitante, mutex) {
-			FinalizarHilo(*PcbSolicitante) // "donde no se cumpla que el recurso exista, se deberá enviar el hilo a EXIT"
+		if !funcs.ExisteMutex(TcbSolicitante.Pcb, mutex) {
+			FinalizarHilo(TcbSolicitante) // "donde no se cumpla que el recurso exista, se deberá enviar el hilo a EXIT"
 			break
 		}
-		if funcs.EstadoMutex(PcbSolicitante, mutex) {
+		if funcs.EstadoMutex(TcbSolicitante, mutex) == TcbSolicitante.Tid {
 			// tomar el mutex para el hilo
 		} else {
 			// bloquear el hilo
 		}
 	case "MUTEX_UNLOCK":
 		mutex := commons.StrToInt(params[0])
-		if !funcs.ExisteMutex(PcbSolicitante, mutex) {
-			FinalizarHilo(*PcbSolicitante) // "donde no se cumpla que el recurso exista, se deberá enviar el hilo a EXIT"
+		if !funcs.ExisteMutex(TcbSolicitante.Pcb, mutex) {
+			FinalizarHilo(TcbSolicitante) // "donde no se cumpla que el recurso exista, se deberá enviar el hilo a EXIT"
 		}
-		if funcs.EstadoMutex(PcbSolicitante, mutex) {
+		if funcs.EstadoMutex(TcbSolicitante, mutex) == TcbSolicitante.Tid {
 			// Si esta tomado por el hilo solicitante, desbloquear el mutex. El hilo solicitante vuelve a ejecutar
 		}
 		// Si no esta tomado por el hilo solicitante no hace nada por lo q el else no hace falta
+	case "DUMP_MEMORY":
+		funcs.DumpProcess(TcbSolicitante)
+	case "IO": // Simula una IO
+		milisegundos := commons.StrToInt(params[0])
+		time.Sleep(time.Duration(milisegundos))
 	}
-
-	/*
-		Las syscalls que puede atender el kernel referidas a threads son 3: MUTEX_CREATE , MUTEX_LOCK, MUTEX_UNLOCK. Para las operaciones de MUTEX_LOCK y MUTEX_UNLOCK donde no se cumpla que el recurso exista, se deberá enviar el hilo a EXIT.
-		MUTEX_CREATE, crea un nuevo mutex para el proceso sin asignar a ningún hilo.
-		MUTEX_LOCK, se deberá verificar primero que exista el mutex solicitado y en caso de que exista y el mismo no se encuentre tomado se deberá asignar dicho mutex al hilo correspondiente. En caso de que el mutex se encuentre tomado, el hilo que realizó MUTEX_LOCK se bloqueará en la globalvar.cola de bloqueados correspondiente a dicho mutex.
-		MUTEX_UNLOCK, se deberá verificar primero que exista el mutex solicitado y esté tomado por el hilo que realizó la syscall. En caso de que corresponda, se deberá desbloquear al primer hilo de la globalvar.cola de bloqueados de ese mutex y le asignará el mutex al hilo recién desbloqueado. Una vez hecho esto, se devuelve la ejecución al hilo que realizó la syscall MUTEX_UNLOCK. En caso de que el hilo que realiza la syscall no tenga asignado el mutex, no realizará ningún desbloqueo.
-		Memory
-		En este apartado solamente se tendrá la instrucción DUMP_MEMORY. Esta syscall le solicita a la memoria, junto al PID y TID que lo solicitó, que haga un Dump del proceso.
-		Esta syscall bloqueará al hilo que la invocó hasta que el módulo memoria confirme la finalización de la operación, en caso de error, el proceso se enviará a EXIT. Caso contrario, el hilo se desbloquea normalmente pasando a READY.
-		Entrada Salida
-		Para la implementación de este trabajo práctico, el módulo Kernel simulará la existencia de un único dispositivo de Entrada Salida, el cual atenderá las peticiones bajo el algoritmo FIFO. Para "utilizar" esta interfaz, se dispone de la syscall IO. Esta syscall recibe como parámetro la cantidad de milisegundos que el hilo va a permanecer haciendo la operación de entrada/salida.
-	*/
 }

@@ -1,12 +1,16 @@
 package funcs
 
 import (
+	"sync"
+
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
 //----------------- Planificador Corto ----------------\\
 
 func PlanificadorCorto(nuevoHilo *globalvar.Tcb) {
+	var mu sync.Mutex
+	mu.Lock()
 
 	globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo)
 	readyAnterior := append(globalvar.ColaReady)
@@ -27,6 +31,7 @@ func PlanificadorCorto(nuevoHilo *globalvar.Tcb) {
 		aux = make([]*globalvar.Tcb, 0)
 	}
 
+	mu.Unlock()
 	/*
 		if globalvar.ColaReady[0].Prioridad < globalvar.ColaExec.Prioridad {
 			DesalojarHilo()
@@ -67,7 +72,13 @@ func ExisteMutex(pcb *globalvar.Pcb, mutexBuscado int) bool {
 	// mutexBuscado debe ser comparado con mutex.sema
 	return true
 }
-func EstadoMutex(pcb *globalvar.Pcb, mutexBuscado int) bool {
+func EstadoMutex(pcb *globalvar.Tcb, mutexBuscado int) int { // devuelve el hilo que tiene el mutex tomado. en caso de estar libre devolver -1
 	// mutexBuscado debe ser comparado con mutex.sema
-	return true
+	return 0
+}
+
+// ---------------------- MEMORIA ------------------------\\
+func DumpProcess(tcb *globalvar.Tcb) {
+	//En este apartado solamente se tendrá la instrucción DUMP_MEMORY. Esta syscall le solicita a la memoria, junto al PID y TID que lo solicitó, que haga un Dump del proceso.
+	//Esta syscall bloqueará al hilo que la invocó hasta que el módulo memoria confirme la finalización de la operación, en caso de error, el proceso se enviará a EXIT. Caso contrario, el hilo se desbloquea normalmente pasando a READY.
 }
