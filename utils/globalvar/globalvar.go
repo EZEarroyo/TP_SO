@@ -13,7 +13,12 @@ type Tcb struct {
 	Pcb       *Pcb
 }
 
-var ColaNew []*Pcb
+type NewPros struct {
+	Pcb       *Pcb
+	Prioridad int
+}
+
+var ColaNew []NewPros
 var ColaReady []*Tcb
 var ColaExec *Tcb
 var ColaBlock []*Tcb

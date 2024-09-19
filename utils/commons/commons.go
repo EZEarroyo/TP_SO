@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -151,4 +152,12 @@ func InstanciarPaths[ConfigStruct any]() *ConfigStruct {
 		log.Fatalln("Error al cargar la configuración de " + module)
 	}
 	return globals
+}
+
+func StrToInt(str string) int {
+	x, err := strconv.Atoi(str)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return x
 }

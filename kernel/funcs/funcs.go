@@ -4,6 +4,36 @@ import (
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
+//----------------- Planificador Corto ----------------\\
+
+func PlanificadorCorto(nuevoHilo *globalvar.Tcb) {
+
+	globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo)
+	readyAnterior := append(globalvar.ColaReady)
+	var aux []*globalvar.Tcb
+	globalvar.ColaReady = make([]*globalvar.Tcb, 0)
+
+	// Ordena la colaReady segun la prioridad
+	// Cuando se encuentran prioridades iguales se decide por FIFO
+	for i := 0; i < globalvar.CantPrioridades; i++ {
+		for j := 0; j < len(readyAnterior); j++ {
+			if readyAnterior[j].Prioridad == i {
+				aux = append(aux, readyAnterior[j])
+				readyAnterior = append(readyAnterior[:j], readyAnterior[j+1:]...)
+				j--
+			}
+		}
+		globalvar.ColaReady = append(globalvar.ColaReady, aux...)
+		aux = make([]*globalvar.Tcb, 0)
+	}
+
+	/*
+		if globalvar.ColaReady[0].Prioridad < globalvar.ColaExec.Prioridad {
+			DesalojarHilo()
+		}
+	*/
+}
+
 //---------------------- MEMORIA ----------------------\\
 
 func PedidoMemoria() bool { //cambiar nombre y agregar funcionalidad!!
@@ -15,20 +45,6 @@ func InformarAMemoria(proceso globalvar.Pcb) bool {
 
 //---------------------- HILOS ------------------------\\
 
-func CrearHilo(tid int, prio int, pcb *globalvar.Pcb) *globalvar.Tcb {
-	hilo := &globalvar.Tcb{
-		Tid:       tid, //se crea el TID 0 de ese proceso.
-		Prioridad: prio,
-		Pcb:       pcb,
-	}
-	pcb.Tid = append(pcb.Tid, tid)
-	return hilo
-}
-func FinalizarHilo(unHilo globalvar.Pcb) {
-	if PedidoMemoria() == true {
-
-	}
-}
 func DesalojarHilo() {
 
 }
