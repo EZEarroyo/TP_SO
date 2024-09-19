@@ -26,6 +26,10 @@ var Config *ModuleConfig
 //----------------- PROCESOS ----------------\\
 
 func CrearProceso(prioridad int) {
+	var crear_proceso sync.Mutex
+	var encolar_new sync.Mutex
+	crear_proceso.Lock()
+
 	nuevoProceso := &globalvar.Pcb{
 		Pid:   globalvar.ContProcesos,
 		Tid:   make([]int, 0),
@@ -33,17 +37,21 @@ func CrearProceso(prioridad int) {
 	}
 	globalvar.ContProcesos++
 
+	crear_proceso.Unlock()
+
 	if funcs.PedidoMemoria() { // Si hay memoria disponible se crea el hilo, sino se encola el proceso a NEW
 		CrearHilo(0, prioridad, nuevoProceso)
 	} else {
-		x := globalvar.NewPros{
+		encolar_new.Lock()
+		x := globalvar.NewProc{
 			Pcb:       nuevoProceso,
 			Prioridad: prioridad,
 		}
 		globalvar.ColaNew = append(globalvar.ColaNew, x)
+		encolar_new.Unlock()
 	}
 }
-func FinalizarProceso(unProceso globalvar.Pcb) {
+func FinalizarProceso(unProceso *globalvar.Pcb) {
 	/*
 		if InformarAMemoria(unProceso) == true {
 			globalvar.colaPidDisponibles = append(globalvar.colaPidDisponibles, unProceso.Pid)
@@ -52,14 +60,21 @@ func FinalizarProceso(unProceso globalvar.Pcb) {
 			unProceso.Pid = *pidEliminado
 		}
 	*/
-	//FALTA LOGICA DE INICIALIZAR PROCESOS EN LA cola "NEW"
+	respuesta := funcs.InformarAMemoria[*globalvar.Pcb](unProceso, "finProc")
+	if respuesta {
+		// finalizar todos los hilos y el proceso
+	}
 	ActualizarNew()
 }
 func ActualizarNew() {
+	var crear_hilo sync.Mutex
 	if funcs.PedidoMemoria() {
-		var nuevoProceso globalvar.NewPros
+		crear_hilo.Lock()
+
+		var nuevoProceso globalvar.NewProc
 		nuevoProceso, globalvar.ColaNew = globalvar.ColaNew[0], globalvar.ColaNew[1:] // El primer elemento lo saca de ColaNew y lo pone en NuevoProceso
 		CrearHilo(0, nuevoProceso.Prioridad, nuevoProceso.Pcb)
+		crear_hilo.Unlock()
 	}
 }
 
@@ -75,8 +90,9 @@ func CrearHilo(tid int, prio int, pcb *globalvar.Pcb) {
 	funcs.PlanificadorCorto(hilo)
 }
 func FinalizarHilo(unHilo *globalvar.Tcb) {
-	if funcs.PedidoMemoria() {
-
+	respuesta := funcs.InformarAMemoria[*globalvar.Tcb](unHilo, "finHilo")
+	if respuesta {
+		// Pasar de Block a Ready a todos los hilos bloqueados por MUTEX o THREAD_JOIN
 	}
 }
 
@@ -91,7 +107,7 @@ func Syscall(name string, TcbSolicitante *globalvar.Tcb, params []string) {
 	case "PROCESS_EXIT": // params == ??? 			Esta instrucción sólo será llamada por el TID 0 del proceso y le deberá indicar a la memoria la finalización de dicho proceso.
 		// finalizará el PCB correspondiente al TCB que ejecutó la instrucción, enviando todos sus TCBs asociados a la cola de EXIT.
 		if TcbSolicitante.Tid == 0 {
-			FinalizarProceso(*TcbSolicitante.Pcb)
+			FinalizarProceso(TcbSolicitante.Pcb)
 		} else {
 			log.Println("No se pudo ejecutar la instruccion 'PROCESS_EXIT' ya que el hilo no es el correspondiente para realizar dicha operacion")
 		}

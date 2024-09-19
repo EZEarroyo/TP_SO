@@ -9,8 +9,8 @@ import (
 //----------------- Planificador Corto ----------------\\
 
 func PlanificadorCorto(nuevoHilo *globalvar.Tcb) {
-	var mu sync.Mutex
-	mu.Lock()
+	var encolar_ready sync.Mutex
+	encolar_ready.Lock()
 
 	globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo)
 	readyAnterior := append(globalvar.ColaReady)
@@ -31,7 +31,7 @@ func PlanificadorCorto(nuevoHilo *globalvar.Tcb) {
 		aux = make([]*globalvar.Tcb, 0)
 	}
 
-	mu.Unlock()
+	encolar_ready.Unlock()
 	/*
 		if globalvar.ColaReady[0].Prioridad < globalvar.ColaExec.Prioridad {
 			DesalojarHilo()
@@ -44,8 +44,12 @@ func PlanificadorCorto(nuevoHilo *globalvar.Tcb) {
 func PedidoMemoria() bool { //cambiar nombre y agregar funcionalidad!!
 	return true
 }
-func InformarAMemoria(proceso globalvar.Pcb) bool {
-	return true
+func InformarAMemoria[t any](instancia any, mensaje string) bool {
+	// instancia puede ser un TCB o un PCB
+	// Informar a memoria sobre el mensaje
+	// Recibir la respuesta de memoria
+	var respuesta bool = true
+	return respuesta
 }
 
 //---------------------- HILOS ------------------------\\
