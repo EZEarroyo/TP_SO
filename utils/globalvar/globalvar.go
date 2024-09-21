@@ -18,11 +18,12 @@ type NewProc struct {
 	Prioridad int
 }
 
-var ColaNew []NewProc
-var ColaReady []*Tcb
+var ColaNew []NewProc = []NewProc{}
+var ColaReady []*Tcb = []*Tcb{}
+var ColaMultiPrio [][]*Tcb = [][]*Tcb{} // ColaMultiPrio [Prioridad][Hilos]
 var ColaExec *Tcb
-var ColaBlock []*Tcb
-var ColaExit []*Tcb
+var ColaBlock []*Tcb = []*Tcb{}
+var ColaExit []*Tcb = []*Tcb{}
 var ContProcesos int = 0
 
-var CantPrioridades int = 8
+var PrioridadMinima int = 8

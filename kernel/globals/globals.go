@@ -87,12 +87,22 @@ func CrearHilo(tid int, prio int, pcb *globalvar.Pcb) {
 		Pcb:       pcb,
 	}
 	pcb.Tid = append(pcb.Tid, tid)
-	funcs.PlanificadorCorto(hilo)
+	InsertarHiloReady(hilo)
 }
 func FinalizarHilo(unHilo *globalvar.Tcb) {
 	respuesta := funcs.InformarAMemoria[*globalvar.Tcb](unHilo, "finHilo")
 	if respuesta {
 		// Pasar de Block a Ready a todos los hilos bloqueados por MUTEX o THREAD_JOIN
+	}
+}
+func InsertarHiloReady(hilo *globalvar.Tcb) {
+	switch Config.SchedulerAlgorithm {
+	case "FIFO":
+		funcs.InsertarFifo(hilo)
+	case "PRIORIDADES":
+		funcs.InsertarPrioridades(hilo)
+	case "CMN":
+		funcs.InsertarMulticolas(hilo)
 	}
 }
 

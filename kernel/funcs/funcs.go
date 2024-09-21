@@ -8,18 +8,25 @@ import (
 
 //----------------- Planificador Corto ----------------\\
 
-func PlanificadorCorto(nuevoHilo *globalvar.Tcb) {
+func InsertarFifo(nuevoHilo *globalvar.Tcb) {
+	var encolar_ready sync.Mutex
+	encolar_ready.Lock()
+	globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo)
+	encolar_ready.Unlock()
+}
+
+func InsertarPrioridades(nuevoHilo *globalvar.Tcb) { //Inserta un hilo nuevo y ordena la cola
 	var encolar_ready sync.Mutex
 	encolar_ready.Lock()
 
 	globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo)
-	readyAnterior := append(globalvar.ColaReady)
+	readyAnterior := append(globalvar.ColaReady[:0:0], globalvar.ColaReady...)
 	var aux []*globalvar.Tcb
 	globalvar.ColaReady = make([]*globalvar.Tcb, 0)
 
 	// Ordena la colaReady segun la prioridad
 	// Cuando se encuentran prioridades iguales se decide por FIFO
-	for i := 0; i < globalvar.CantPrioridades; i++ {
+	for i := 0; i < globalvar.PrioridadMinima; i++ {
 		for j := 0; j < len(readyAnterior); j++ {
 			if readyAnterior[j].Prioridad == i {
 				aux = append(aux, readyAnterior[j])
@@ -37,6 +44,21 @@ func PlanificadorCorto(nuevoHilo *globalvar.Tcb) {
 			DesalojarHilo()
 		}
 	*/
+}
+func InsertarMulticolas(nuevoHilo *globalvar.Tcb) {
+	// Instancia las colas de prioridad en caso de no existir todavia
+	// len() devuelve la cantidad de ranuras existentes. Cuenta el 0 como uno mas, si tenemos 7 prioridades, necesitamos 8 ranuras
+	// Estando hecho deberia ser: len() == k+1 && globalvar.PrioridadMinima == k
+	if len(globalvar.ColaMultiPrio) <= globalvar.PrioridadMinima {
+		for i := len(globalvar.ColaMultiPrio) - 1; i < globalvar.PrioridadMinima; i++ {
+			if len(globalvar.ColaMultiPrio) <= i { // Si la cola de prioridad no existe, crea una vacia
+				sliceVacio := []*globalvar.Tcb{}
+				globalvar.ColaMultiPrio = append(globalvar.ColaMultiPrio, sliceVacio)
+			}
+		}
+	}
+	// Inserta el hilo en la cola de prioridad correspondiente
+	globalvar.ColaMultiPrio[nuevoHilo.Prioridad] = append(globalvar.ColaMultiPrio[nuevoHilo.Prioridad], nuevoHilo)
 }
 
 //---------------------- MEMORIA ----------------------\\
@@ -86,3 +108,28 @@ func DumpProcess(tcb *globalvar.Tcb) {
 	//En este apartado solamente se tendrá la instrucción DUMP_MEMORY. Esta syscall le solicita a la memoria, junto al PID y TID que lo solicitó, que haga un Dump del proceso.
 	//Esta syscall bloqueará al hilo que la invocó hasta que el módulo memoria confirme la finalización de la operación, en caso de error, el proceso se enviará a EXIT. Caso contrario, el hilo se desbloquea normalmente pasando a READY.
 }
+
+// ------------------ Extra Multicolas --------------------\\
+func EncontrarColaPrioritaria() int {
+	for i := 0; i <= globalvar.PrioridadMinima; i++ {
+		if len(globalvar.ColaMultiPrio[i]) != 0 {
+			return i
+		}
+	}
+	return -1
+}
+func RRMulticola() {
+
+}
+
+/*
+	Consigna Multicolas:
+	Se elegirá al siguiente hilo a ejecutar según el siguiente esquema de colas multinivel:
+		- Se tendrá una cola por cada nivel de prioridad existente entre los hilos del sistema.
+		- El algoritmo entre colas es de prioridades con desalojo (mismo funcionamiento anteriormente explicado).
+		- Cada cola implementará un algoritmo Round Robin con un quantum (Q) definido por archivo de configuración.
+		- Al llegar un hilo a ready se posiciona siempre al final de la cola que le corresponda. Esto aplica también al desalojo entre colas, es decir, al desalojar un hilo por la llegada de otro de más prioridad, se pondrá al final de su respectiva cola (al igual que si hubiera sido desalojado por quantum).
+
+	Cuando esta ejecutando una cola de prioridad se maneja por Round Robin dentro de esa cola
+	Si llega una cola de mayor prioridad, se desaloja y ejecuta la cola de mayor prioridad
+*/
