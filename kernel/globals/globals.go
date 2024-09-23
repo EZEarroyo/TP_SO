@@ -39,6 +39,8 @@ func CrearProceso(prioridad int) {
 
 	crear_proceso.Unlock()
 
+	funcs.LogMin("crearProc", nuevoProceso.Pid, 0, "")
+
 	if funcs.PedidoMemoria() { // Si hay memoria disponible se crea el hilo, sino se encola el proceso a NEW
 		CrearHilo(0, prioridad, nuevoProceso)
 	} else {
@@ -51,19 +53,21 @@ func CrearProceso(prioridad int) {
 		encolar_new.Unlock()
 	}
 }
-func FinalizarProceso(unProceso *globalvar.Pcb) {
+func FinalizarProceso(proceso *globalvar.Pcb) {
 	/*
-		if InformarAMemoria(unProceso) == true {
-			globalvar.colaPidDisponibles = append(globalvar.colaPidDisponibles, unProceso.Pid)
-			unProceso.Tcb = nil
-			unProceso.Mutex = nil
-			unProceso.Pid = *pidEliminado
+		if InformarAMemoria(proceso) == true {
+			globalvar.colaPidDisponibles = append(globalvar.colaPidDisponibles, proceso.Pid)
+			proceso.Tcb = nil
+			proceso.Mutex = nil
+			proceso.Pid = *pidEliminado
 		}
 	*/
-	respuesta := funcs.InformarAMemoria[*globalvar.Pcb](unProceso, "finProc")
+	respuesta := funcs.InformarAMemoria[*globalvar.Pcb](proceso, "finProc")
 	if respuesta {
 		// finalizar todos los hilos y el proceso
 	}
+
+	funcs.LogMin("finProc", proceso.Pid, 0, "")
 	ActualizarNew()
 }
 func ActualizarNew() {
@@ -89,11 +93,12 @@ func CrearHilo(tid int, prio int, pcb *globalvar.Pcb) {
 	pcb.Tid = append(pcb.Tid, tid)
 	InsertarHiloReady(hilo)
 }
-func FinalizarHilo(unHilo *globalvar.Tcb) {
-	respuesta := funcs.InformarAMemoria[*globalvar.Tcb](unHilo, "finHilo")
+func FinalizarHilo(hilo *globalvar.Tcb) {
+	respuesta := funcs.InformarAMemoria[*globalvar.Tcb](hilo, "finHilo")
 	if respuesta {
 		// Pasar de Block a Ready a todos los hilos bloqueados por MUTEX o THREAD_JOIN
 	}
+	funcs.LogMin("finHilo", hilo.Pcb.Pid, hilo.Tid, "")
 }
 func InsertarHiloReady(hilo *globalvar.Tcb) {
 	switch Config.SchedulerAlgorithm {
@@ -104,11 +109,14 @@ func InsertarHiloReady(hilo *globalvar.Tcb) {
 	case "CMN":
 		funcs.InsertarMulticolas(hilo)
 	}
+	funcs.LogMin("crearHilo", hilo.Pcb.Pid, hilo.Tid, "")
 }
 
 //---------------------- SYSCALLS ---------------------\\
 
 func Syscall(name string, TcbSolicitante *globalvar.Tcb, params []string) {
+
+	funcs.LogMin("syscall", TcbSolicitante.Pcb.Pid, TcbSolicitante.Tid, name)
 	switch name {
 	case "PROCESS_CREATE": // params == [nombre del archivo de pseudocodigo , tamaño en memoria, prioridad hilo TID 0]
 		// El Kernel creará un nuevo PCB y un TCB asociado con TID 0 y lo dejará en estado NEW.

@@ -1,6 +1,8 @@
 package funcs
 
 import (
+	"log"
+	"strconv"
 	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
@@ -120,6 +122,35 @@ func EncontrarColaPrioritaria() int {
 }
 func RRMulticola() {
 
+}
+
+// ------------- Logs Minimos y Obligatorios --------------\\
+func LogMin(motivo string, pidInt int, tidInt int, param string) {
+	pid := strconv.Itoa(pidInt)
+	var str string
+	if motivo == "finProc" {
+		str = "## Finaliza el proceso " + pid
+	} else {
+		tid := strconv.Itoa(tidInt)
+		str = "## (" + pid + ":" + tid + ") "
+		switch motivo {
+		case "syscall":
+			str += "- Solicitó syscall: " + param
+		case "crearProc":
+			str += "Se crea el proceso - Estado: NEW"
+		case "crearHilo":
+			str += "Se crea el Hilo - Estado: Ready"
+		case "block": // "Motivo de bloqueo"
+			str += "- Bloqueado por: " + param // <PTHREAD_JOIN / MUTEX / IO>
+		case "finIO":
+			str += "Finalizó IO y pasa a READY"
+		case "finQuantum":
+			str += "- Desalojado por fin de Quantum"
+		case "finHilo":
+			str += "Finaliza el hilo"
+		}
+	}
+	log.Println(str)
 }
 
 /*
