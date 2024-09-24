@@ -17,7 +17,7 @@ type ModuleConfig struct {
 }
 
 var Config *ModuleConfig
-var Registers *commons.Registers
+var Registros *commons.Registros
 
 func LoadConfig(path string) error {
 

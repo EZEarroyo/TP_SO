@@ -20,16 +20,18 @@ type Mensaje struct {
 	Mensaje string `json:"mensaje"`
 }
 
-type Registers struct {
-	PC uint32 `json:"pc"`
-	AX uint32 `json:"ax"`
-	BX uint32 `json:"bx"`
-	CX uint32 `json:"cx"`
-	DX uint32 `json:"dx"`
-	EX uint32 `json:"ex"`
-	FX uint32 `json:"fx"`
-	GX uint32 `json:"gx"`
-	HX uint32 `json:"hx"`
+type Registros struct {
+	PC     uint32_t `json:"pc"`
+	AX     uint32_t `json:"ax"`
+	BX     uint32_t `json:"bx"`
+	CX     uint32_t `json:"cx"`
+	DX     uint32_t `json:"dx"`
+	EX     uint32_t `json:"ex"`
+	FX     uint32_t `json:"fx"`
+	GX     uint32_t `json:"gx"`
+	HX     uint32_t `json:"hx"`
+	Base   uint32_t `json:"base"`
+	Limite uint32_t `json:"limite"`
 }
 
 // w envia una respuesta HTTP al cliente

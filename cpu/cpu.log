@@ -44,3 +44,11 @@
 2024/09/11 17:15:10 respuesta del servidor: 200 OK
 2024/09/11 17:15:10 Mensaje recibido {Mensaje:msj desde kernel}
 2024/09/11 17:15:12 Mensaje recibido {Mensaje:msj desde memoria}
+2024/09/20 16:46:02 El módulo CPU está a la escucha en el puerto :8001
+2024/09/20 16:46:02 No se pudo conectar al servidor para handshake: Get "http://127.0.0.1:8003/handshake": dial tcp 127.0.0.1:8003: connect: connection refused
+2024/09/20 16:46:02 Handshake fallido, esperamos 3 segundos
+2024/09/20 16:46:05 No se pudo conectar al servidor para handshake: Get "http://127.0.0.1:8003/handshake": dial tcp 127.0.0.1:8003: connect: connection refused
+2024/09/20 16:46:05 Handshake fallido, esperamos 3 segundos
+2024/09/20 16:46:08 Mensaje recibido {Mensaje:msj desde kernel}
+2024/09/20 16:46:08 Handshake exitoso con el servidor
+2024/09/20 16:46:08 respuesta del servidor: 200 OK
