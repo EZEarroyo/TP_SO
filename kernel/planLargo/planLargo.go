@@ -1,0 +1,92 @@
+package planLargo
+
+import (
+	"sync"
+
+	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
+	"github.com/sisoputnfrba/tp-golang/kernel/globals"
+	"github.com/sisoputnfrba/tp-golang/kernel/planCorto"
+	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
+)
+
+//----------------- PROCESOS ----------------\\
+
+func CrearProceso(prioridad int) {
+	var crear_proceso sync.Mutex
+	var encolar_new sync.Mutex
+	crear_proceso.Lock()
+
+	nuevoProceso := &globalvar.Pcb{
+		Pid:   globalvar.ContProcesos,
+		Tid:   make([]int, 0),
+		Mutex: make([]sync.Mutex, 0),
+	}
+	globalvar.ContProcesos++
+
+	crear_proceso.Unlock()
+
+	globals.LogMin("crearProc", nuevoProceso.Pid, 0, "")
+
+	if funcs.PedidoMemoria() { // Si hay memoria disponible se crea el hilo, sino se encola el proceso a NEW
+		CrearHilo(0, prioridad, nuevoProceso)
+	} else {
+		encolar_new.Lock()
+		x := globalvar.NewProc{
+			Pcb:       nuevoProceso,
+			Prioridad: prioridad,
+		}
+		globalvar.ColaNew = append(globalvar.ColaNew, x)
+		encolar_new.Unlock()
+	}
+}
+func FinalizarProceso(proceso *globalvar.Pcb) {
+	/*
+		if InformarAMemoria(proceso) == true {
+			globalvar.colaPidDisponibles = append(globalvar.colaPidDisponibles, proceso.Pid)
+			proceso.Tcb = nil
+			proceso.Mutex = nil
+			proceso.Pid = *pidEliminado
+		}
+	*/
+	respuesta := funcs.InformarAMemoria[*globalvar.Pcb](proceso, "finProc")
+	if respuesta {
+		// finalizar todos los hilos y el proceso
+	}
+
+	globals.LogMin("finProc", proceso.Pid, 0, "")
+	ActualizarNew()
+}
+func ActualizarNew() {
+	var crear_hilo sync.Mutex
+	if funcs.PedidoMemoria() {
+		crear_hilo.Lock()
+
+		var nuevoProceso globalvar.NewProc
+		nuevoProceso, globalvar.ColaNew = globalvar.ColaNew[0], globalvar.ColaNew[1:] // El primer elemento lo saca de ColaNew y lo pone en NuevoProceso
+		CrearHilo(0, nuevoProceso.Prioridad, nuevoProceso.Pcb)
+		crear_hilo.Unlock()
+	}
+}
+
+//----------------- HILOS ----------------\\
+
+func CrearHilo(tid int, prio int, pcb *globalvar.Pcb) {
+	hilo := &globalvar.Tcb{
+		Tid:       tid,
+		Prioridad: prio,
+		Pcb:       pcb,
+	}
+	pcb.Tid = append(pcb.Tid, tid)
+	globals.LogMin("crearHilo", hilo.Pcb.Pid, hilo.Tid, "")
+	planCorto.InsertarHiloReady(hilo, globals.Config.SchedulerAlgorithm)
+}
+func FinalizarHilo(hilo *globalvar.Tcb) {
+	respuesta := funcs.InformarAMemoria[*globalvar.Tcb](hilo, "finHilo")
+	if respuesta {
+		// Pasar de Block a Ready a todos los hilos bloqueados por MUTEX o THREAD_JOIN
+	}
+	globals.LogMin("finHilo", hilo.Pcb.Pid, hilo.Tid, "")
+}
+func BloquearHilo(motivo string) {
+	globalvar.ColaBlock = append(globalvar.ColaBlock, globalvar.ColaExec)
+}
