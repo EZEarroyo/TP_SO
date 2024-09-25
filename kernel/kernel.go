@@ -10,15 +10,6 @@ import (
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 )
 
-var colaNew []globals.Pcb
-var colaReady []globals.Pcb
-var colaExec []globals.Pcb
-var colaBlock []globals.Pcb
-var colaFinish []globals.Pcb
-var contProcesos int = 1
-var colaPidDisponibles []int
-var pidEliminado *int = nil
-
 func main() {
 	var wg sync.WaitGroup
 
@@ -47,58 +38,9 @@ func main() {
 }
 
 func PlanificadorLargo() {
-
-}
-
-func crearProceso() {
-	var proceso globals.Pcb
-
-	if pedidoMemoria() == true {
-		asignarPid(proceso)
-		if len(colaNew) == 0 {
-
-			proceso.Tid = append(proceso.Tid, 0)   //se crea el TID 0 de ese proceso.
-			colaReady = append(colaReady, proceso) //se lo pasa al estado READY.
-		} else {
-			colaNew = append(colaNew, proceso)
-		}
-	} else {
-		//esperar la finalización de otro proceso para volver a intentar inicializarlo.
-	}
-
-}
-func crearHilo() {
-	if pedidoMemoria() == true {
-
-	}
-	//Para la creación de hilos, el Kernel deberá informar a la Memoria y luego ingresarlo directamente
-	//a la cola de READY correspondiente, según su nivel de prioridad.
-}
-
-func finalizarProceso(proceso globals.Pcb) {
-	if informarAMemoria(proceso) == true {
-		colaPidDisponibles = append(colaPidDisponibles, proceso.Pid)
-		proceso.Tid = nil
-		proceso.Mutex = nil
-		proceso.Pid = *pidEliminado
-	}
-
-}
-
-func asignarPid(proceso globals.Pcb) {
-	if len(colaPidDisponibles) == 0 {
-		proceso.Pid = contProcesos
-		contProcesos++
-	} else {
-		proceso.Pid = colaPidDisponibles[0]
-		colaPidDisponibles = colaPidDisponibles[1:]
-	}
-}
-
-// FUNCIONES PARA MEMORIA
-func pedidoMemoria() bool { //cambiar nombre y agregar funcionalidad!!
-	return true
-}
-func informarAMemoria(proceso globals.Pcb) bool {
-	return true
+	/*
+		CrearProceso()
+		CrearHilo()
+		FinalizarProceso()
+	*/
 }
