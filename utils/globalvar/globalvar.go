@@ -34,6 +34,8 @@ type PaqueteTcb struct {
 
 type PaqueteSyscall struct {
 	Motivo string `json:"motivo"`
-	Tcb *Tcb `json:tcb`
-	params []string `json:"params"`
+	Tcb    *Tcb   `json:"tcb"`
+	Param0 string `json:"param0"`
+	Param1 string `json:"param1"`
+	Param2 string `json:"param2"`
 }

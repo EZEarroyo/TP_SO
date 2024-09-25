@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"sync"
 
+	"github.com/sisoputnfrba/tp-golang/kernel/apis"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 )
@@ -22,6 +23,8 @@ func main() {
 	mux.HandleFunc("POST /mensaje", commons.RecibirMensaje)
 	// Agregar más adelante otros handleFunc que hagan falta
 	mux.HandleFunc("/handshake", commons.HandshakeHandler)
+
+	mux.HandleFunc("POST /Syscall", apis.RecibirSyscall)
 
 	// Inicio //
 
