@@ -112,12 +112,46 @@ func InsertarHiloReady(hilo *globalvar.Tcb) {
 	funcs.LogMin("crearHilo", hilo.Pcb.Pid, hilo.Tid, "")
 }
 
+//---------------------- Ejecucion --------------------\\
+func ReadyToExec(hilo *globalvar.Tcb) {
+	globalvar.ColaExec = globalvar.ColaReady[0]
+	if len(globalvar.ColaReady) > 1 {
+		globalvar.ColaReady = append(globalvar.ColaReady[:0], globalvar.ColaReady[1:]...)
+	} else {
+		globalvar.ColaReady = make(*globalvar.Tcb,0)
+	}
+	MandarHiloCPU(globalvar.ColaExec)
+}
+func MandarHiloCPU(hilo *globalvar.Tcb) {
+	for {
+		if Handshake(Config.ip_cpu, Config.port_cpu) {
+			paquete := globalvar.PaqueteTcb{Tcb: hilo}
+			body, err := json.Marshal(paquete)
+			if err != nil {
+				log.Printf("error codificando mensaje: %s", err.Error())
+			}
+
+			url := fmt.Sprintf("http://%s:%d/RecibirHilo", Config.ip_cpu, Config.port_cpu)
+			resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
+			if err != nil {
+				log.Printf("Error enviando Hilo a ip:%s puerto:%d", Config.ip_cpu, Config.port_cpu)
+			}
+
+			log.Printf("Respuesta del servidor sobre el hilo enviado: %s", resp.Status)
+
+			break //funcionó el handshake
+		}
+		log.Println("Handshake kernel-cpu fallido")
+		time.Sleep(time.Duration(Config.quantum) * time.Millisecond)
+	}
+}
+
 //---------------------- SYSCALLS ---------------------\\
 
-func Syscall(name string, TcbSolicitante *globalvar.Tcb, params []string) {
+func Syscall(motivo string, TcbSolicitante *globalvar.Tcb, params []string) {
 
-	funcs.LogMin("syscall", TcbSolicitante.Pcb.Pid, TcbSolicitante.Tid, name)
-	switch name {
+	funcs.LogMin("syscall", TcbSolicitante.Pcb.Pid, TcbSolicitante.Tid, motivo)
+	switch motivo {
 	case "PROCESS_CREATE": // params == [nombre del archivo de pseudocodigo , tamaño en memoria, prioridad hilo TID 0]
 		// El Kernel creará un nuevo PCB y un TCB asociado con TID 0 y lo dejará en estado NEW.
 		prioridad := commons.StrToInt(params[2])

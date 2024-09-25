@@ -27,3 +27,13 @@ var ColaExit []*Tcb = []*Tcb{}
 var ContProcesos int = 0
 
 var PrioridadMinima int = 8
+
+type PaqueteTcb struct {
+	Tcb *Tcb `json:"tcb"`
+}
+
+type PaqueteSyscall struct {
+	Motivo string `json:"motivo"`
+	Tcb *Tcb `json:tcb`
+	params []string `json:"params"`
+}
