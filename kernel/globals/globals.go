@@ -1,7 +1,11 @@
 package globals
 
 import (
+	"bytes"
+	"encoding/json"
+	"fmt"
 	"log"
+	"net/http"
 	"sync"
 	"time"
 
@@ -111,30 +115,33 @@ func InsertarHiloReady(hilo *globalvar.Tcb) {
 	}
 	funcs.LogMin("crearHilo", hilo.Pcb.Pid, hilo.Tid, "")
 }
+func BloquearHilo(motivo string) {
+	globalvar.ColaBlock = append(globalvar.ColaBlock, globalvar.ColaExec)
+}
 
-//---------------------- Ejecucion --------------------\\
+// ---------------------- Ejecucion --------------------\\
 func ReadyToExec(hilo *globalvar.Tcb) {
 	globalvar.ColaExec = globalvar.ColaReady[0]
 	if len(globalvar.ColaReady) > 1 {
 		globalvar.ColaReady = append(globalvar.ColaReady[:0], globalvar.ColaReady[1:]...)
 	} else {
-		globalvar.ColaReady = make(*globalvar.Tcb,0)
+		globalvar.ColaReady = make([]*globalvar.Tcb, 0)
 	}
 	MandarHiloCPU(globalvar.ColaExec)
 }
 func MandarHiloCPU(hilo *globalvar.Tcb) {
 	for {
-		if Handshake(Config.ip_cpu, Config.port_cpu) {
+		if commons.Handshake(Config.IpCpu, Config.PortCpu) {
 			paquete := globalvar.PaqueteTcb{Tcb: hilo}
 			body, err := json.Marshal(paquete)
 			if err != nil {
 				log.Printf("error codificando mensaje: %s", err.Error())
 			}
 
-			url := fmt.Sprintf("http://%s:%d/RecibirHilo", Config.ip_cpu, Config.port_cpu)
+			url := fmt.Sprintf("http://%s:%d/RecibirHilo", Config.IpCpu, Config.PortCpu)
 			resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
 			if err != nil {
-				log.Printf("Error enviando Hilo a ip:%s puerto:%d", Config.ip_cpu, Config.port_cpu)
+				log.Printf("Error enviando Hilo a ip:%s puerto:%d", Config.IpCpu, Config.PortCpu)
 			}
 
 			log.Printf("Respuesta del servidor sobre el hilo enviado: %s", resp.Status)
@@ -142,7 +149,7 @@ func MandarHiloCPU(hilo *globalvar.Tcb) {
 			break //funcionó el handshake
 		}
 		log.Println("Handshake kernel-cpu fallido")
-		time.Sleep(time.Duration(Config.quantum) * time.Millisecond)
+		time.Sleep(time.Duration(Config.Quantum) * time.Millisecond)
 	}
 }
 
