@@ -2,9 +2,10 @@ package globals
 
 import (
 	"encoding/json"
+	"net/http"
 	"os"
 
-	"github.com/sisoputnfrba/tp-golang/utils/commons"
+	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
 type ModuleConfig struct {
@@ -17,7 +18,39 @@ type ModuleConfig struct {
 }
 
 var Config *ModuleConfig
-var Registros *commons.Registros
+var Registros *globalvar.Registros
+
+func RecibirContexto(w http.ResponseWriter, r *http.Request) {
+
+	var pcb struct {
+		Pid int `json:"pid"`
+		Tid int `json:"tid"`
+	}
+
+	// Decodifica el PID y TID enviados por el Kernel
+	err := json.NewDecoder(r.Body).Decode(&pcb)
+	if err != nil {
+		http.Error(w, "Error al decodificar PID/TID", http.StatusBadRequest)
+		return
+	}
+
+	// Llama a la función para solicitar el contexto de ejecución a la Memoria
+	contexto := SolicitarContextoMemoria(pcb.Pid, pcb.Tid)
+
+	if contexto == nil {
+		http.Error(w, "Error al obtener el contexto de memoria", http.StatusInternalServerError)
+		return
+	}
+
+	CicloDeInstruccion(contexto)
+
+	// Responder al Kernel después de ejecutar o tras una interrupción
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte("Proceso ejecutado correctamente"))
+}
+
+func CicloDeInstruccion(contexto int)
+func SolicitarContextoMemoria(a int, b int)
 
 func LoadConfig(path string) error {
 
