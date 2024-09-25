@@ -24,6 +24,7 @@ type ModuleConfig struct {
 	LogLevel           string `json:"log_level"`
 	Port               int    `json:"port"`
 }
+var HayPcbEnColaNew = make(chan int)
 
 var Config *ModuleConfig
 
