@@ -1,6 +1,9 @@
 package funcs
 
 import (
+	"sync"
+
+	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
@@ -60,4 +63,37 @@ func EncontrarColaPrioritaria() int {
 		}
 	}
 	return -1
+}
+
+// ---------------------- Mandar Paquetes --------------------\\
+
+// Prepara paquete para mandar un Hilo a CPU para su ejecucion
+func MandarHiloCPU(hilo *globalvar.Tcb) {
+	paquete := globalvar.Paquete_Tcb{Tcb: hilo}
+	var wg sync.WaitGroup
+	apisSend.EnviarPaquete[globalvar.Paquete_Tcb](paquete, "cpu", "RecibirHilo", &wg, false)
+}
+
+// Notifica a Memoria que debe hacer un DumpMemory sobre el proceso
+func DumpMemory(hilo *globalvar.Tcb) {
+	paquete := globalvar.Paquete_TidPid{
+		Tid: hilo.Tid,
+		Pid: hilo.Pcb.Pid,
+	}
+	var wg sync.WaitGroup
+	res := apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "DumpMemory", &wg, true)
+	apisSend.GenerarBloqHilo(hilo)
+	wg.Wait()
+	if res == "OK" {
+		apisSend.GenerarDesbloqHilo(hilo)
+	} else {
+		apisSend.GenerarSyscall("THREAD_CANCEL", hilo, make([]string, 3)) // Finalizar Hilo
+	}
+	/*
+		En este apartado solamente se tendrá la instrucción DUMP_MEMORY.
+		Esta syscall le solicita a la memoria, junto al PID y TID que lo solicitó, que haga un Dump del proceso.
+		Esta syscall bloqueará al hilo que la invocó hasta que el módulo memoria confirme la finalización de la operación,
+			- En caso de error, el proceso se enviará a EXIT.
+			- Caso contrario, el hilo se desbloquea normalmente pasando a READY.
+	*/
 }

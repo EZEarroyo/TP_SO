@@ -37,8 +37,8 @@ func LogMin(motivo string, pidInt int, tidInt int, param string) {
 			str += "Se crea el proceso - Estado: NEW"
 		case "crearHilo":
 			str += "Se crea el Hilo - Estado: Ready"
-		case "block": // "Motivo de bloqueo"
-			str += "- Bloqueado por: " + param // <PTHREAD_JOIN / MUTEX / IO>
+		case "bloq": // "Motivo de bloqueo"
+			str += "- Bloqueado por: " + param // <PTHREAD_JOIN / MUTEX / IO / DUMP_MEMORY>
 		case "finIO":
 			str += "Finalizó IO y pasa a READY"
 		case "finQuantum":

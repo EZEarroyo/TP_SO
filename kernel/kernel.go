@@ -25,6 +25,8 @@ func main() {
 	mux.HandleFunc("/handshake", commons.HandshakeHandler)
 
 	mux.HandleFunc("POST /Syscall", apis.RecibirSyscall)
+	mux.HandleFunc("POST /BloqHilo", apis.BloqHilo)
+	mux.HandleFunc("POST /DesbloqHilo", apis.DesbloqHilo)
 
 	// Inicio //
 

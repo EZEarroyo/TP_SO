@@ -1,6 +1,7 @@
 package planLargo
 
 import (
+	"fmt"
 	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
@@ -87,6 +88,12 @@ func FinalizarHilo(hilo *globalvar.Tcb) {
 	}
 	globals.LogMin("finHilo", hilo.Pcb.Pid, hilo.Tid, "")
 }
-func BloquearHilo(motivo string) {
+func BloquearHilo(tcb *globalvar.Tcb, motivo string) {
+	globals.LogMin("bloq", tcb.Pcb.Pid, tcb.Tid, motivo)
+
 	globalvar.ColaBlock = append(globalvar.ColaBlock, globalvar.ColaExec)
+}
+
+func DesbloquearHilo(tcb *globalvar.Tcb) {
+	fmt.Println("Desencolar de Bloq y pasar a Ready")
 }

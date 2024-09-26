@@ -12,6 +12,34 @@ import (
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
+// ------------------ Recibir Funciones ---------------\\
+
+func DesbloqHilo(w http.ResponseWriter, r *http.Request) {
+	var paquete globalvar.Paquete_Tcb
+	err := commons.DecodificarJSON(w, r, &paquete)
+	if err != nil {
+		return
+	}
+
+	go planLargo.DesbloquearHilo(paquete.Tcb)
+
+	w.WriteHeader(http.StatusOK)
+}
+func BloqHilo(w http.ResponseWriter, r *http.Request) {
+	var paquete globalvar.Paquete_Syscall
+	err := commons.DecodificarJSON(w, r, &paquete)
+	if err != nil {
+		return
+	}
+
+	go planLargo.BloquearHilo(paquete.Tcb, paquete.Motivo)
+
+	w.WriteHeader(http.StatusOK)
+}
+
+// ---------------------- SYSCALLS ---------------------\\
+
+// Decodifica el paquete recibido para procesar la Syscall
 func RecibirSyscall(w http.ResponseWriter, r *http.Request) {
 	var paquete globalvar.Paquete_Syscall
 	params := make([]string, 0)
@@ -37,7 +65,7 @@ func RecibirSyscall(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-// ---------------------- SYSCALLS ---------------------\\
+// Clasifica la Syscall y ejecuta segun corresponda
 func Syscall(motivo string, TcbSolicitante *globalvar.Tcb, params []string) {
 
 	globals.LogMin("syscall", TcbSolicitante.Pcb.Pid, TcbSolicitante.Tid, motivo)
@@ -92,7 +120,7 @@ func Syscall(motivo string, TcbSolicitante *globalvar.Tcb, params []string) {
 		}
 		// Si no esta tomado por el hilo solicitante no hace nada por lo q el else no hace falta
 	case "DUMP_MEMORY":
-		funcs.DumpProcess(TcbSolicitante)
+		funcs.DumpMemory(TcbSolicitante)
 	case "IO": // Simula una IO
 		milisegundos := commons.StrToInt(params[0])
 		time.Sleep(time.Duration(milisegundos))

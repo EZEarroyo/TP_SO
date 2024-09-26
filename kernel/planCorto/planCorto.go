@@ -3,7 +3,7 @@ package planCorto
 import (
 	"sync"
 
-	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
+	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
@@ -98,7 +98,7 @@ func ReadyToExec(hilo *globalvar.Tcb) {
 	} else {
 		globalvar.ColaReady = make([]*globalvar.Tcb, 0)
 	}
-	apisSend.MandarHiloCPU(globalvar.ColaExec)
+	funcs.MandarHiloCPU(globalvar.ColaExec)
 }
 
 /*
