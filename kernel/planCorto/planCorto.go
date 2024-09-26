@@ -100,3 +100,13 @@ func ReadyToExec(hilo *globalvar.Tcb) {
 	}
 	apisSend.MandarHiloCPU(globalvar.ColaExec)
 }
+
+/*
+func BloquearHilo(hilo *globalvar.Tcb, motivo string) {
+
+	globalvar.ColaBlock = append(globalvar.ColaBlock, globalvar.ColaExec)
+}
+func BlockToReady(hilo *globalvar.Tcb) {
+
+}
+*/

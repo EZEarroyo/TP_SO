@@ -13,7 +13,7 @@ import (
 )
 
 func RecibirSyscall(w http.ResponseWriter, r *http.Request) {
-	var paquete globalvar.PaqueteSyscall
+	var paquete globalvar.Paquete_Syscall
 	params := make([]string, 0)
 
 	// Decodifica r y la guarda en mensaje

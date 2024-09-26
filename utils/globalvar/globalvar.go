@@ -28,11 +28,16 @@ var ContProcesos int = 0
 
 var PrioridadMinima int = 8
 
-type PaqueteTcb struct {
+type Paquete_Tcb struct {
 	Tcb *Tcb `json:"tcb"`
 }
 
-type PaqueteSyscall struct {
+type Paquete_TidPid struct {
+	Tid int `json:"tid"`
+	Pid int `json:"pid"`
+}
+
+type Paquete_Syscall struct {
 	Motivo string `json:"motivo"`
 	Tcb    *Tcb   `json:"tcb"`
 	Param0 string `json:"param0"`
