@@ -44,3 +44,7 @@ type Paquete_Syscall struct {
 	Param1 string `json:"param1"`
 	Param2 string `json:"param2"`
 }
+
+type Paquete_int struct {
+	Param int `json:"param"`
+}

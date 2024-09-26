@@ -28,7 +28,8 @@ func CrearProceso(prioridad int) {
 
 	globals.LogMin("crearProc", nuevoProceso.Pid, 0, "")
 
-	if funcs.PedidoMemoria() { // Si hay memoria disponible se crea el hilo, sino se encola el proceso a NEW
+	var espacio int
+	if funcs.SolicitarMemoria(espacio) { // Si hay memoria disponible se crea el hilo, sino se encola el proceso a NEW
 		CrearHilo(0, prioridad, nuevoProceso)
 	} else {
 		encolar_new.Lock()
@@ -59,7 +60,8 @@ func FinalizarProceso(proceso *globalvar.Pcb) {
 }
 func ActualizarNew() {
 	var crear_hilo sync.Mutex
-	if funcs.PedidoMemoria() {
+	var espacio int
+	if funcs.SolicitarMemoria(espacio) {
 		crear_hilo.Lock()
 
 		var nuevoProceso globalvar.NewProc
