@@ -7,6 +7,7 @@ import (
 
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
+	"github.com/sisoputnfrba/tp-golang/kernel/planCorto"
 	"github.com/sisoputnfrba/tp-golang/kernel/planLargo"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
@@ -20,10 +21,9 @@ func DesbloqHilo(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
+	w.WriteHeader(http.StatusOK)
 
 	go planLargo.DesbloquearHilo(paquete.Tcb)
-
-	w.WriteHeader(http.StatusOK)
 }
 func BloqHilo(w http.ResponseWriter, r *http.Request) {
 	var paquete globalvar.Paquete_Syscall
@@ -31,10 +31,25 @@ func BloqHilo(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
+	w.WriteHeader(http.StatusOK)
 
 	go planLargo.BloquearHilo(paquete.Tcb, paquete.Motivo)
+}
 
+func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
+	var paquete globalvar.Paquete_Syscall
+	err := commons.DecodificarJSON(w, r, &paquete)
+	if err != nil {
+		return
+	}
 	w.WriteHeader(http.StatusOK)
+
+	switch paquete.Motivo {
+	case "desalojo":
+		go planCorto.ReadyToExec()
+		planCorto.InsertarHiloReady(paquete.Tcb)
+	case "bloq":
+	}
 }
 
 // ---------------------- SYSCALLS ---------------------\\
@@ -49,6 +64,7 @@ func RecibirSyscall(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
+	w.WriteHeader(http.StatusOK)
 
 	if paquete.Param0 != "" {
 		params = append(params, paquete.Param0)
@@ -61,8 +77,6 @@ func RecibirSyscall(w http.ResponseWriter, r *http.Request) {
 	}
 
 	go Syscall(paquete.Motivo, paquete.Tcb, params)
-
-	w.WriteHeader(http.StatusOK)
 }
 
 // Clasifica la Syscall y ejecuta segun corresponda

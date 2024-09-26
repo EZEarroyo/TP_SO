@@ -26,6 +26,7 @@ func main() {
 
 	// Externas
 	mux.HandleFunc("POST /Syscall", apis.RecibirSyscall)
+	mux.HandleFunc("POST /DevolverHilo", apis.RecibirHiloDevuelto)
 
 	// Internas
 	mux.HandleFunc("POST /BloqHilo", apis.BloqHilo)

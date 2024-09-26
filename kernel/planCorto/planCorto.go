@@ -4,14 +4,15 @@ import (
 	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
+	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
 //----------------- Planificador Corto ----------------\\
 
 // Se debe pasar el tipo de algoritmo por parametro para no generar un buble de dependencias
-func InsertarHiloReady(hilo *globalvar.Tcb, SchedulerAlgorithm string) {
-	switch SchedulerAlgorithm {
+func InsertarHiloReady(hilo *globalvar.Tcb) {
+	switch globals.Config.SchedulerAlgorithm {
 	case "FIFO":
 		InsertarFifo(hilo)
 	case "PRIORIDADES":
@@ -52,11 +53,9 @@ func InsertarPrioridades(nuevoHilo *globalvar.Tcb) { //Inserta un hilo nuevo y o
 	}
 
 	encolar_ready.Unlock()
-	/*
-		if globalvar.ColaReady[0].Prioridad < globalvar.ColaExec.Prioridad {
-			DesalojarHilo()
-		}
-	*/
+	if globalvar.ColaReady[0].Prioridad < globalvar.ColaExec.Prioridad {
+		funcs.DesalojarHilo()
+	}
 }
 func InsertarMulticolas(nuevoHilo *globalvar.Tcb) {
 	// Instancia las colas de prioridad en caso de no existir todavia
@@ -91,14 +90,19 @@ func RRMulticola() {
 */
 
 // ---------------------- Ejecucion --------------------\\
-func ReadyToExec(hilo *globalvar.Tcb) {
-	globalvar.ColaExec = globalvar.ColaReady[0]
-	if len(globalvar.ColaReady) > 1 {
-		globalvar.ColaReady = append(globalvar.ColaReady[:0], globalvar.ColaReady[1:]...)
-	} else {
-		globalvar.ColaReady = make([]*globalvar.Tcb, 0)
+
+func ReadyToExec() {
+	if globals.Config.SchedulerAlgorithm == "CMN" {
+
+	} else { // FIFO o PRIORIDADES
+		globalvar.ColaExec = globalvar.ColaReady[0]
+		if len(globalvar.ColaReady) > 1 {
+			globalvar.ColaReady = append(globalvar.ColaReady[:0], globalvar.ColaReady[1:]...)
+		} else {
+			globalvar.ColaReady = make([]*globalvar.Tcb, 0)
+		}
+		funcs.MandarHiloCPU(globalvar.ColaExec)
 	}
-	funcs.MandarHiloCPU(globalvar.ColaExec)
 }
 
 /*

@@ -60,11 +60,26 @@ func InformarMemoria() {
 	// Creacion/Destruccion de Proceso/Hilo
 }
 
+//---------------------- CPU --------------------------\\
+
+// Prepara paquete para mandar un Hilo a CPU para su ejecucion
+func MandarHiloCPU(hilo *globalvar.Tcb) {
+	paquete := globalvar.Paquete_Tcb{Tcb: hilo}
+	var wg sync.WaitGroup
+	apisSend.EnviarPaquete[globalvar.Paquete_Tcb](paquete, "cpu", "RecibirHilo", &wg, false)
+}
+
+// Genera una interrupcion en CPU para q devuelva el hilo en ejecucion. Cuando devuelve, lo hace con motivo de "desalojo"
+func DesalojarHilo() {
+	paquete := globalvar.Paquete_string{
+		Param: "desalojo",
+	}
+	var wg sync.WaitGroup
+	apisSend.EnviarPaquete[globalvar.Paquete_string](paquete, "cpu", "Interrupcion", &wg, false)
+}
+
 //---------------------- HILOS ------------------------\\
 
-func DesalojarHilo() {
-
-}
 func ExisteHilo(tid int) bool {
 	/*	for i := 0; i < len(globalvar.colaReady); i++ {
 			if globalvar.colaReady[i].Tid == tid {
@@ -97,13 +112,4 @@ func EncontrarColaPrioritaria() int {
 		}
 	}
 	return -1
-}
-
-// ---------------------- Mandar Paquetes --------------------\\
-
-// Prepara paquete para mandar un Hilo a CPU para su ejecucion
-func MandarHiloCPU(hilo *globalvar.Tcb) {
-	paquete := globalvar.Paquete_Tcb{Tcb: hilo}
-	var wg sync.WaitGroup
-	apisSend.EnviarPaquete[globalvar.Paquete_Tcb](paquete, "cpu", "RecibirHilo", &wg, false)
 }
