@@ -72,8 +72,9 @@ func Syscall(motivo string, TcbSolicitante *globalvar.Tcb, params []string) {
 	switch motivo {
 	case "PROCESS_CREATE": // params == [nombre del archivo de pseudocodigo , tamaño en memoria, prioridad hilo TID 0]
 		// El Kernel creará un nuevo PCB y un TCB asociado con TID 0 y lo dejará en estado NEW.
+		espacio := commons.StrToInt(params[1])
 		prioridad := commons.StrToInt(params[2])
-		planLargo.CrearProceso(prioridad)
+		planLargo.CrearProceso(espacio, prioridad)
 	case "PROCESS_EXIT": // params == ??? 			Esta instrucción sólo será llamada por el TID 0 del proceso y le deberá indicar a la memoria la finalización de dicho proceso.
 		// finalizará el PCB correspondiente al TCB que ejecutó la instrucción, enviando todos sus TCBs asociados a la cola de EXIT.
 		if TcbSolicitante.Tid == 0 {

@@ -24,7 +24,10 @@ func main() {
 	// Agregar más adelante otros handleFunc que hagan falta
 	mux.HandleFunc("/handshake", commons.HandshakeHandler)
 
+	// Externas
 	mux.HandleFunc("POST /Syscall", apis.RecibirSyscall)
+
+	// Internas
 	mux.HandleFunc("POST /BloqHilo", apis.BloqHilo)
 	mux.HandleFunc("POST /DesbloqHilo", apis.DesbloqHilo)
 
@@ -40,12 +43,4 @@ func main() {
 
 	//go PlanificadorLargo()
 	wg.Wait()
-}
-
-func PlanificadorLargo() {
-	/*
-		CrearProceso()
-		CrearHilo()
-		FinalizarProceso()
-	*/
 }

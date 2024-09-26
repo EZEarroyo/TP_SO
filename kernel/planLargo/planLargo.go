@@ -12,7 +12,7 @@ import (
 
 //----------------- PROCESOS ----------------\\
 
-func CrearProceso(prioridad int) {
+func CrearProceso(espacio int, prioridad int) {
 	var crear_proceso sync.Mutex
 	var encolar_new sync.Mutex
 	crear_proceso.Lock()
@@ -28,18 +28,19 @@ func CrearProceso(prioridad int) {
 
 	globals.LogMin("crearProc", nuevoProceso.Pid, 0, "")
 
-	var espacio int
-	if funcs.SolicitarMemoria(espacio) { // Si hay memoria disponible se crea el hilo, sino se encola el proceso a NEW
-		CrearHilo(0, prioridad, nuevoProceso)
-	} else {
-		encolar_new.Lock()
-		x := globalvar.NewProc{
-			Pcb:       nuevoProceso,
-			Prioridad: prioridad,
+	if len(globalvar.ColaNew) == 0 {
+		if funcs.SolicitarMemoria(espacio) { // Si hay memoria disponible se crea el hilo, sino se encola el proceso a NEW
+			CrearHilo(0, prioridad, nuevoProceso)
+			return
 		}
-		globalvar.ColaNew = append(globalvar.ColaNew, x)
-		encolar_new.Unlock()
 	}
+	encolar_new.Lock()
+	x := globalvar.NewProc{
+		Pcb:       nuevoProceso,
+		Prioridad: prioridad,
+	}
+	globalvar.ColaNew = append(globalvar.ColaNew, x)
+	encolar_new.Unlock()
 }
 func FinalizarProceso(proceso *globalvar.Pcb) {
 	/*
