@@ -62,10 +62,10 @@ func Syscall(motivo string, TcbSolicitante *globalvar.Tcb, params []string) {
 		if funcs.ExisteHilo(tid) {
 			// Pasar el TID actual a de EXEC a BLOCK. Y el tid del parametro de READY a EXEC
 		}
-	case "THREAD_CANCEL": // Recibe un TID de parametro y lo pasa de READY a EXIT
+	case "THREAD_CANCEL": // Recibe un TID de parametro y lo pasa a EXIT
 		tid := commons.StrToInt(params[0])
 		if funcs.ExisteHilo(tid) {
-			// Pasar el TID del parametro de READY a EXIT
+			// Pasar el TID del parametro a EXIT
 		}
 	case "THREAD_EXIT": // Pasa el TID solicitante de EXEC a EXIT
 		planLargo.FinalizarHilo(TcbSolicitante)

@@ -14,6 +14,7 @@ type ModuleConfig struct {
 	Quantum            int    `json:"quantum"`
 	LogLevel           string `json:"log_level"`
 	Port               int    `json:"port"`
+	Ip                 string `json:"ip"`
 }
 
 var HayPcbEnColaNew = make(chan int)
