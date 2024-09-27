@@ -2,6 +2,8 @@ package globals
 
 import (
 	"encoding/json"
+	"fmt"
+	"log"
 	"net/http"
 	"os"
 
@@ -20,22 +22,27 @@ type ModuleConfig struct {
 var Config *ModuleConfig
 var Registros *globalvar.Registros
 
-func RecibirContexto(w http.ResponseWriter, r *http.Request) {
+func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 
-	var pcb struct {
-		Pid int `json:"pid"`
-		Tid int `json:"tid"`
-	}
+	var unHilo globalvar.Tcb
 
-	// Decodifica el PID y TID enviados por el Kernel
-	err := json.NewDecoder(r.Body).Decode(&pcb)
+	// Decodifica el hilo enviado por el Kernel
+	err := json.NewDecoder(r.Body).Decode(&unHilo)
 	if err != nil {
 		http.Error(w, "Error al decodificar PID/TID", http.StatusBadRequest)
 		return
 	}
 
+	// Mostrar los valores recibidos
+	fmt.Printf("Recibido TID: %d, PID: %d\n", unHilo.Tid, unHilo.Pcb.Pid)
+
+	//confirmar la recepción
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte("TID y PID recibidos correctamente"))
+
 	// Llama a la función para solicitar el contexto de ejecución a la Memoria
-	contexto := SolicitarContextoMemoria(pcb.Pid, pcb.Tid)
+	var contexto *globalvar.ContextoEjecucion
+	contexto = SolicitarContextoMemoria(unHilo.Pcb.Pid, unHilo.Tid)
 
 	if contexto == nil {
 		http.Error(w, "Error al obtener el contexto de memoria", http.StatusInternalServerError)
@@ -44,13 +51,30 @@ func RecibirContexto(w http.ResponseWriter, r *http.Request) {
 
 	CicloDeInstruccion(contexto)
 
-	// Responder al Kernel después de ejecutar o tras una interrupción
-	w.WriteHeader(http.StatusOK)
-	w.Write([]byte("Proceso ejecutado correctamente"))
 }
 
-func CicloDeInstruccion(contexto int)
-func SolicitarContextoMemoria(a int, b int)
+func SolicitarContextoMemoria(pid int, tid int) *globalvar.ContextoEjecucion {
+
+	// Crear la solicitud para la Memoria
+	url := fmt.Sprintf("http://memoria:8001/obtenerContexto?tid=%d&pid=%d", tid, pid)
+	resp, err := http.Get(url)
+	if err != nil {
+		log.Printf("error enviando mensaje de solicitud de contexto")
+		return nil
+	}
+	defer resp.Body.Close()
+
+	var contexto globalvar.ContextoEjecucion
+	err = json.NewDecoder(resp.Body).Decode(&contexto)
+	if err != nil {
+
+		return nil
+	}
+
+	return &contexto
+}
+
+func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion)
 
 func LoadConfig(path string) error {
 

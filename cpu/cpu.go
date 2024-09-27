@@ -25,6 +25,7 @@ func main() {
 	// va a ejecutar la función RecibirMensaje
 	mux.HandleFunc("POST /mensaje", commons.RecibirMensaje)
 	mux.HandleFunc("/handshake", commons.HandshakeHandler) // PARA MANEJAR EL HANDSHAKE
+	mux.HandleFunc("/recibirTIDPID", globals.RecibirHilo) // Recibe TID y PID de KERNEL
 
 	// Inicio //
 

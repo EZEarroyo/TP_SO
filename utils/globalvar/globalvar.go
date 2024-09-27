@@ -32,6 +32,11 @@ type Registros struct {
 	Limite uint32 `json:"limite"`
 }
 
+type ContextoEjecucion struct {
+	Tcb       Tcb
+	Registros Registros
+}
+
 var ColaNew []NewProc = []NewProc{}
 var ColaReady []*Tcb = []*Tcb{}
 var ColaMultiPrio [][]*Tcb = [][]*Tcb{} // ColaMultiPrio [Prioridad][Hilos]

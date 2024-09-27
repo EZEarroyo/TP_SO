@@ -51,6 +51,7 @@ func DecodificarJSON(w http.ResponseWriter, r *http.Request, requestStruct inter
 	}
 	return err
 }
+
 func EnviarMensaje(ip string, puerto int, mensajeTxt string) {
 
 	for {
