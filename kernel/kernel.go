@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"sync"
 
+	"github.com/sisoputnfrba/tp-golang/kernel/apis"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 )
@@ -23,6 +24,14 @@ func main() {
 	// Agregar más adelante otros handleFunc que hagan falta
 	mux.HandleFunc("/handshake", commons.HandshakeHandler)
 
+	// Externas
+	mux.HandleFunc("POST /Syscall", apis.RecibirSyscall)
+	mux.HandleFunc("POST /DevolverHilo", apis.RecibirHiloDevuelto)
+
+	// Internas
+	mux.HandleFunc("POST /BloqHilo", apis.BloqHilo)
+	mux.HandleFunc("POST /DesbloqHilo", apis.DesbloqHilo)
+
 	// Inicio //
 
 	port := fmt.Sprintf(":%d", globals.Config.Port)
@@ -35,12 +44,4 @@ func main() {
 
 	//go PlanificadorLargo()
 	wg.Wait()
-}
-
-func PlanificadorLargo() {
-	/*
-		CrearProceso()
-		CrearHilo()
-		FinalizarProceso()
-	*/
 }
