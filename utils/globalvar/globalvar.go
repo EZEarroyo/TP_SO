@@ -71,3 +71,17 @@ type Paquete_int struct {
 type Paquete_string struct {
 	Param string `json:"param"`
 }
+
+type Instruccion struct {
+	Instruccion string `json:"instruccion"`
+}
+
+type Pedir_instruccion_memoria struct {
+	Pid             int `json:"pid"`
+	Program_counter int `json:"program_counter"`
+}
+
+type Path_proceso struct {
+	Pid  int    `json:"pid"`
+	Path string `json:"path"`
+}

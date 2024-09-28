@@ -1,6 +1,7 @@
 package globals
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -54,24 +55,64 @@ func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 }
 
 func SolicitarContextoMemoria(pid int, tid int) *globalvar.ContextoEjecucion {
+	//buscar la próxima instrucción a ejecutar. En este trabajo práctico cada instrucción deberá ser pedida al módulo Memoria utilizando el Program Counter (también llamado Instruction Pointer) que representa el número de instrucción a buscar relativo al hilo en ejecución.
 
 	// Crear la solicitud para la Memoria
 	url := fmt.Sprintf("http://memoria:8001/obtenerContexto?tid=%d&pid=%d", tid, pid)
 	resp, err := http.Get(url)
 	if err != nil {
-		log.Printf("error enviando mensaje de solicitud de contexto")
+		log.Printf("Error enviando mensaje de solicitud de contexto")
 		return nil
 	}
 	defer resp.Body.Close()
+
+	log.Printf("## TID: %d - Solicito Contexto Ejecución", tid)
+
+	//
 
 	var contexto globalvar.ContextoEjecucion
 	err = json.NewDecoder(resp.Body).Decode(&contexto)
 	if err != nil {
 
+		log.Printf("Error decodificando mensaje de solicitud de contexto")
 		return nil
 	}
 
 	return &contexto
+}
+
+func PedirInstruccionMemoria(pidProceso int, pcProceso int) (string, error) {
+
+	pedido := globalvar.Pedir_instruccion_memoria{
+		Pid:             pidProceso,
+		Program_counter: pcProceso,
+	}
+
+	body, err := json.Marshal(pedido)
+
+	if err != nil {
+		log.Printf("Error codificando mensaje: %s", err.Error())
+		return "", err
+	}
+
+	url := fmt.Sprintf("http://%s:%d/pedido_instruccion", Config.IpMemory, Config.PortMemory)
+
+	resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
+
+	if err != nil {
+		log.Printf("Error enviando mensaje a ip:%s puerto:%d", Config.IpMemory, Config.PortMemory)
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	var instruccionEjecutar globalvar.Instruccion
+	err = json.NewDecoder(resp.Body).Decode(&instruccionEjecutar)
+	if err != nil {
+		log.Printf("Error decodificando respuesta: %s", err.Error())
+		return "", err
+	}
+
+	return instruccionEjecutar.Instruccion, nil
 }
 
 func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion)

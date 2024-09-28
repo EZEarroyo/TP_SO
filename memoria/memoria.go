@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
+	"github.com/sisoputnfrba/tp-golang/memoria/utils"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 )
 
@@ -34,4 +35,8 @@ func main() {
 	commons.EnviarMensaje("127.0.0.1", 8001, "msj desde memoria")
 
 	wg.Wait()
+
+	//Instrucciones
+	mux.HandleFunc("/pedido_instruccion", utils.Buscar_instruccion)
+
 }
