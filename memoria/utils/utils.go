@@ -93,7 +93,7 @@ func Buscar_en_path(instruccion globalvar.Pedir_instruccion_memoria) (string, er
 
 }
 
-func LeerLineaDeArchivo(filePath string, lineNumber int) (string, error) {
+func LeerLineaDeArchivo(filePath string, lineNumber uint32) (string, error) {
 	file, err := os.Open(filePath)
 
 	if err != nil {
@@ -103,7 +103,8 @@ func LeerLineaDeArchivo(filePath string, lineNumber int) (string, error) {
 
 	reader := bufio.NewReader(file)
 
-	lineCount := -1
+	var lineCount uint32
+	lineCount = 0
 
 	for {
 		line, err := reader.ReadString('\n')
