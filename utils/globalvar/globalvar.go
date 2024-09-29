@@ -77,8 +77,8 @@ type Instruccion struct {
 }
 
 type Pedir_instruccion_memoria struct {
-	Pid             int `json:"pid"`
-	Program_counter int `json:"program_counter"`
+	Pid             int    `json:"pid"`
+	Program_counter uint32 `json:"program_counter"`
 }
 
 type Path_proceso struct {

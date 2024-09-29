@@ -81,7 +81,7 @@ func SolicitarContextoMemoria(pid int, tid int) *globalvar.ContextoEjecucion {
 	return &contexto
 }
 
-func PedirInstruccionMemoria(pidProceso int, pcProceso int) (string, error) {
+func PedirInstruccionMemoria(pidProceso int, pcProceso uint32) (string, error) {
 
 	pedido := globalvar.Pedir_instruccion_memoria{
 		Pid:             pidProceso,
@@ -115,7 +115,56 @@ func PedirInstruccionMemoria(pidProceso int, pcProceso int) (string, error) {
 	return instruccionEjecutar.Instruccion, nil
 }
 
-func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion)
+func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
+
+	for {
+		// Fetch desde la memoria
+		instruccion, err := Fetch(contexto)
+		if err != nil {
+			log.Println("Error en Fetch:", err)
+			break
+		}
+
+		// Decode
+		log.Printf("Instrucción obtenida: %s", instruccion)
+
+		// Execute
+		/*err = EjecutarProceso(contexto, instruccion)
+		  //if err != nil {
+		      log.Println("Error en la ejecución:", err)
+		      break
+		  }
+
+		  // Check Interrupt
+		  if CheckInterrupt(contexto) {
+		      log.Println("Interrupción detectada")
+		      break
+		  }*/
+	}
+}
+
+func Fetch(unProceso *globalvar.ContextoEjecucion) (string, error) {
+
+	pid_proceso := unProceso.Tcb.Pcb.Pid
+	pc_proceso := unProceso.Registros.PC
+
+	fetch, err := PedirInstruccionMemoria(pid_proceso, pc_proceso)
+	if err != nil {
+		log.Println("Error al pedir instruccion a memoria")
+		return "", err
+	}
+
+	// Incrementar el Program Counter después de obtener la instrucción
+	unProceso.Registros.PC += 1
+
+	return fetch, nil
+
+}
+
+// EXECUTE
+func EjecutarProceso() {
+
+}
 
 func LoadConfig(path string) error {
 
