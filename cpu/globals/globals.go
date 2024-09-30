@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
@@ -162,8 +163,27 @@ func Fetch(unProceso *globalvar.ContextoEjecucion) (string, error) {
 }
 
 // EXECUTE
-func EjecutarProceso() {
+func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.ContextoEjecucion, error) {
 
+	for {
+		instruccion, err := Fetch(unProceso)
+
+		if err != nil {
+			log.Println("Error al obtener instruccion")
+			return nil, err
+		}
+
+		//palabras es un slice con cada palabra de "instruccion" en una celda distinta
+		//separadas por el espacio " "
+		palabras := strings.Split(instruccion, " ")
+
+		switch palabras[0] {
+
+		case "SET":
+
+		}
+	}
+	return unProceso, nil
 }
 
 func LoadConfig(path string) error {
