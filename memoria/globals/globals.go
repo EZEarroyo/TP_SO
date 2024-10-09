@@ -1,5 +1,7 @@
 package globals
 
+import "sync"
+
 type ModuleConfig struct {
 	Port            int    `json:"port"`
 	IpMemory        string `json:"ip_memory"`
@@ -14,3 +16,8 @@ type ModuleConfig struct {
 }
 
 var Config *ModuleConfig
+
+type ContentFile struct {
+	mutex            sync.Mutex
+	InstruccionesPCB map[int][]string
+}

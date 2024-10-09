@@ -27,57 +27,66 @@ var Registros *globalvar.Registros
 
 func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 
-	var unHilo globalvar.Tcb
+	var paquete globalvar.Paquete_TidPid
 
 	// Decodifica el hilo enviado por el Kernel
-	err := json.NewDecoder(r.Body).Decode(&unHilo)
+	err := json.NewDecoder(r.Body).Decode(&paquete)
 	if err != nil {
 		http.Error(w, "Error al decodificar PID/TID", http.StatusBadRequest)
 		return
 	}
 
 	// Mostrar los valores recibidos
-	fmt.Printf("Recibido TID: %d, PID: %d\n", unHilo.Tid, unHilo.Pcb.Pid)
+	fmt.Printf("Recibido TID: %d, PID: %d\n", paquete.Tid, paquete.Pid)
 
 	//confirmar la recepción
+	responseMessage := fmt.Sprintf("TID %d y PID %d recibidos correctamente", paquete.Tid, paquete.Pid)
 	w.WriteHeader(http.StatusOK)
-	w.Write([]byte("TID y PID recibidos correctamente"))
+	w.Write([]byte(responseMessage))
 
 	// Llama a la función para solicitar el contexto de ejecución a la Memoria
-	var contexto *globalvar.ContextoEjecucion
-	contexto = SolicitarContextoMemoria(unHilo.Pcb.Pid, unHilo.Tid)
 
+	log.Printf("## PID: %d - Recibiendo Contexto de ejecucion", paquete.Tid)
+
+	contexto := SolicitarContextoMemoria(paquete.Pid, paquete.Tid)
 	if contexto == nil {
 		http.Error(w, "Error al obtener el contexto de memoria", http.StatusInternalServerError)
 		return
 	}
+	log.Printf("## PID: %d - Contexto de ejecucion recibido: %+v", paquete.Pid, contexto)
 
-	CicloDeInstruccion(contexto)
+	//CicloDeInstruccion(contexto)
+
+	PedirInstruccionMemoria(paquete.Pid, contexto.Registros.PC) //(PARA PROBAR)
 
 }
 
 func SolicitarContextoMemoria(pid int, tid int) *globalvar.ContextoEjecucion {
-	//buscar la próxima instrucción a ejecutar. En este trabajo práctico cada instrucción deberá ser pedida
-	//al módulo Memoria utilizando el Program Counter (también llamado Instruction Pointer)
-	//que representa el número de instrucción a buscar relativo al hilo en ejecución.
 
-	// Crear la solicitud para la Memoria
-	url := fmt.Sprintf("http://memoria:8001/obtenerContexto?tid=%d&pid=%d", tid, pid)
-	resp, err := http.Get(url)
+	requestBody, err := json.Marshal(map[string]int{
+		"pid": pid,
+		"tid": tid,
+	})
 	if err != nil {
-		log.Printf("Error enviando mensaje de solicitud de contexto")
+		log.Printf("Error creando el cuerpo de la solicitud")
+		return nil
+	}
+
+	// Crea la solicitud para la Memoria
+	url := fmt.Sprintf("http://%s:%d/devolverContexto", Config.IpMemory, Config.PortMemory)
+
+	resp, err := http.Post(url, "application/json", bytes.NewBuffer(requestBody))
+	if err != nil {
+		log.Printf("Error enviando la solicitud de contexto")
 		return nil
 	}
 	defer resp.Body.Close()
 
-	log.Printf("## TID: %d - Solicito Contexto Ejecución", tid)
-
-	//
+	log.Printf("## PID: %d - Solicito Contexto Ejecución", pid)
 
 	var contexto globalvar.ContextoEjecucion
 	err = json.NewDecoder(resp.Body).Decode(&contexto)
 	if err != nil {
-
 		log.Printf("Error decodificando mensaje de solicitud de contexto")
 		return nil
 	}

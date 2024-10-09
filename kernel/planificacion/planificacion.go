@@ -1,4 +1,6 @@
 package Planificador
+
+/*
 import (
 	"fmt"
 	"log"
@@ -35,4 +37,4 @@ func planificadorLargoPlazo() {
             }
         }
     }
-}
+}*/

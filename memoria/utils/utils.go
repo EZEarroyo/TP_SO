@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"sync"
 	"time"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
@@ -121,4 +122,107 @@ func LeerLineaDeArchivo(filePath string, lineNumber uint32) (string, error) {
 		}
 	}
 
+}
+
+// SOLO PARA TESTEAR ENVIO DE CONTEXTO
+var contextos = []globalvar.ContextoEjecucion{
+	{
+		Tcb: globalvar.Tcb{
+			Tid:       1,
+			Prioridad: 5,
+			Pcb: &globalvar.Pcb{
+				Pid:   100,
+				Tid:   []int{1, 2, 3},
+				Mutex: []sync.Mutex{},
+			},
+		},
+		Registros: globalvar.Registros{
+			PC:     0,
+			AX:     1,
+			BX:     2,
+			CX:     3,
+			DX:     4,
+			EX:     5,
+			FX:     6,
+			GX:     7,
+			HX:     8,
+			Base:   1000,
+			Limite: 2000,
+		},
+	},
+}
+
+func DevolverContexto(w http.ResponseWriter, r *http.Request) {
+	var requestData struct {
+		PID int `json:"pid"`
+		TID int `json:"tid"`
+	}
+
+	// Decodificar el cuerpo de la solicitud
+	err := json.NewDecoder(r.Body).Decode(&requestData)
+	if err != nil {
+		http.Error(w, "Solicitud invalida", http.StatusBadRequest)
+		return
+	}
+
+	// SOLO PARA TESTEAR, despues usamos BUSCAR_EN_PATH
+	contexto := buscarContexto(requestData.PID, requestData.TID)
+	if contexto == nil {
+		http.Error(w, "Contexto no encontrado", http.StatusNotFound)
+		return
+	}
+
+	// Serializa el contexto a JSON y envíalo en la respuesta
+	w.Header().Set("Content-Type", "application/json")
+	err = json.NewEncoder(w).Encode(contexto)
+	if err != nil {
+		http.Error(w, "Error serializando JSON", http.StatusInternalServerError)
+		return
+	}
+
+	log.Printf("## PID: %d, TID: %d - Contexto de Ejecución devuelto", requestData.PID, requestData.TID)
+
+}
+
+func DevolverInstruccionACPU(w http.ResponseWriter, r *http.Request) {
+	var requestData struct {
+		PID int `json:"pid"`
+		PC  int `json:"pc"`
+	}
+
+	// Decodificar el cuerpo de la solicitud
+	err := json.NewDecoder(r.Body).Decode(&requestData)
+	if err != nil {
+		http.Error(w, "Solicitud invalida", http.StatusBadRequest)
+		return
+	}
+
+	// SOLO PARA TESTEAR, despues usamos BUSCAR_EN_PATH
+	instruccion := "MOV AX, 1" // BuscarInstruccion(requestData.PID, requestData.PC)
+	if instruccion == "" {
+		http.Error(w, "Instrucción no encontrada", http.StatusNotFound)
+		return
+	}
+
+	// Serializa la instrucción a JSON y envíala en la respuesta
+	w.Header().Set("Content-Type", "application/json")
+	err = json.NewEncoder(w).Encode(instruccion)
+	if err != nil {
+		http.Error(w, "Error serializando JSON", http.StatusInternalServerError)
+		return
+	}
+
+	log.Printf("## PID: %d - Instrucción devuelta", requestData.PID)
+
+}
+
+// SOLO PARA TESTEAR, despues usamos BUSCAR_EN_PATH
+// Función para buscar el contexto de ejecución
+func buscarContexto(pid int, tid int) *globalvar.ContextoEjecucion {
+	for _, contexto := range contextos {
+		if contexto.Tcb.Pcb.Pid == pid && contexto.Tcb.Tid == tid {
+			return &contexto
+		}
+	}
+	return nil
 }
