@@ -63,10 +63,13 @@ func InformarMemoria() {
 //---------------------- CPU --------------------------\\
 
 // Prepara paquete para mandar un Hilo a CPU para su ejecucion
-func MandarHiloCPU(hilo *globalvar.Tcb) {
-	paquete := globalvar.Paquete_Tcb{Tcb: hilo}
+func MandarHiloCPU(pid int, tid int) {
+	paquete := globalvar.Paquete_TidPid{
+		Tid: tid,
+		Pid: pid,
+	}
 	var wg sync.WaitGroup
-	apisSend.EnviarPaquete[globalvar.Paquete_Tcb](paquete, "cpu", "RecibirHilo", &wg, false)
+	apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "cpu", "RecibirHilo", &wg, false)
 }
 
 // Genera una interrupcion en CPU para q devuelva el hilo en ejecucion. Cuando devuelve, lo hace con motivo de "desalojo"
