@@ -7,6 +7,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
@@ -56,7 +57,9 @@ func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 }
 
 func SolicitarContextoMemoria(pid int, tid int) *globalvar.ContextoEjecucion {
-	//buscar la próxima instrucción a ejecutar. En este trabajo práctico cada instrucción deberá ser pedida al módulo Memoria utilizando el Program Counter (también llamado Instruction Pointer) que representa el número de instrucción a buscar relativo al hilo en ejecución.
+	//buscar la próxima instrucción a ejecutar. En este trabajo práctico cada instrucción deberá ser pedida
+	//al módulo Memoria utilizando el Program Counter (también llamado Instruction Pointer)
+	//que representa el número de instrucción a buscar relativo al hilo en ejecución.
 
 	// Crear la solicitud para la Memoria
 	url := fmt.Sprintf("http://memoria:8001/obtenerContexto?tid=%d&pid=%d", tid, pid)
@@ -181,6 +184,59 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 		case "SET":
 
+			unProceso.Registros.PC++
+
+			registro := palabras[1]
+
+			valor := strings.TrimRight(palabras[2], "\n") //le saca el espacio a la celda
+
+			log.Printf("PID: %d - Ejecutando: SET - %s %s", unProceso.Tcb.Pcb.Pid, registro, valor)
+
+			valorInt, err := strconv.Atoi(valor) //convierte el tercer valor de "palabras" de string a int
+
+			valorInt32 := uint32(valorInt)
+
+			if err != nil {
+				fmt.Println("Error al convertir el string a entero:", err)
+				return nil, err
+			}
+
+			SetearValorRegistro(registro, unProceso, valorInt32)
+
+			log.Printf("PID: %d - Ejecutado SET - %s = %d", unProceso.Tcb.Pcb.Pid, registro, valorInt32)
+
+		case "SUM":
+
+			unProceso.Registros.PC++
+
+			registroDestino := palabras[1]
+			registroOrigen := strings.TrimRight(palabras[2], "\n")
+
+			log.Printf("PID: %d - Ejecutando: SUM - %s %s", unProceso.Tcb.Pcb.Pid, registroDestino, registroOrigen)
+
+			var valorDestino, valorOrigen uint32
+			var err error
+
+			valorDestino, err = ObtenerValorDeRegistro(registroDestino, unProceso)
+
+			if err != nil {
+				log.Println("Error al obtener valor de registro")
+				return nil, err
+			}
+
+			valorOrigen, err = ObtenerValorDeRegistro(registroOrigen, unProceso)
+
+			if err != nil {
+				log.Println("Error al obtener valor de registro")
+				return nil, err
+			}
+
+			suma := valorDestino + valorOrigen
+
+			SetearValorRegistro(registroDestino, unProceso, suma)
+
+			log.Printf("PID: %d - Ejecutado SUM - %s = %d", unProceso.Tcb.Pcb.Pid, registroDestino, suma)
+
 		}
 	}
 	return unProceso, nil
@@ -210,4 +266,66 @@ func LoadConfig(path string) error {
 	}
 
 	return nil
+}
+
+func SetearValorRegistro(registro string, unProceso *globalvar.ContextoEjecucion, unValor uint32) error {
+
+	//cambia el valor de un registro por el pasado por parametro
+
+	switch registro {
+	case "PC":
+		unProceso.Registros.PC = unValor
+	case "AX":
+		unProceso.Registros.AX = unValor
+	case "BX":
+		unProceso.Registros.BX = unValor
+	case "CX":
+		unProceso.Registros.CX = unValor
+	case "DX":
+		unProceso.Registros.DX = unValor
+	case "EX":
+		unProceso.Registros.EX = unValor
+	case "FX":
+		unProceso.Registros.FX = unValor
+	case "GX":
+		unProceso.Registros.GX = unValor
+	case "HX":
+		unProceso.Registros.HX = unValor
+	default:
+		return fmt.Errorf("registro no válido: %s", registro)
+	}
+
+	return nil
+}
+
+func ObtenerValorDeRegistro(registro string, unProceso *globalvar.ContextoEjecucion) (uint32, error) {
+
+	//establece en una variable de tipo UINT32 el valor de un registro y lo retorna
+
+	var valor uint32
+
+	switch registro {
+	case "PC":
+		valor = unProceso.Registros.PC
+	case "AX":
+		valor = unProceso.Registros.AX
+	case "BX":
+		valor = unProceso.Registros.BX
+	case "CX":
+		valor = unProceso.Registros.CX
+	case "DX":
+		valor = unProceso.Registros.DX
+	case "EX":
+		valor = unProceso.Registros.EX
+	case "FX":
+		valor = unProceso.Registros.FX
+	case "GX":
+		valor = unProceso.Registros.GX
+	case "HX":
+		valor = unProceso.Registros.HX
+	default:
+		return 0, fmt.Errorf("registro no válido: %s", registro)
+	}
+
+	return valor, nil
 }
