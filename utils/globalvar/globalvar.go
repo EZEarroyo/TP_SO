@@ -11,6 +11,8 @@ type Tcb struct {
 	Tid       int
 	Prioridad int
 	Pcb       *Pcb
+	//instrucciones en caso de dejarlas en el tcb y NO en archivo
+	Instrucciones []string
 }
 
 type NewProc struct {
@@ -59,9 +61,9 @@ type Paquete_TidPid struct {
 type Paquete_Syscall struct {
 	Motivo string `json:"motivo"`
 	Tcb    *Tcb   `json:"tcb"`
-	Param0 string `json:"param0"`
-	Param1 string `json:"param1"`
-	Param2 string `json:"param2"`
+	Param0 string `json:"param0,omitempty"`
+	Param1 string `json:"param1,omitempty"`
+	Param2 string `json:"param2,omitempty"`
 }
 
 type Paquete_int struct {
@@ -77,11 +79,11 @@ type Instruccion struct {
 }
 
 type Pedir_instruccion_memoria struct {
-	Pid             int    `json:"pid"`
+	Tid             int    `json:"tid"`
 	Program_counter uint32 `json:"program_counter"`
 }
 
 type Path_proceso struct {
-	Pid  int    `json:"pid"`
+	Tid  int    `json:"tid"`
 	Path string `json:"path"`
 }

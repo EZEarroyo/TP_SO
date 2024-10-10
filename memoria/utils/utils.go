@@ -18,8 +18,8 @@ type Pagina struct {
 	Marco  int
 }
 
-// Map que asocia el pid con nombre de archivo
-var InstruccionesProceso = make(map[int]string)
+// Map que asocia el tid con nombre de archivo
+var InstruccionesHilo = make(map[int]string)
 
 func Buscar_instruccion(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
@@ -66,8 +66,8 @@ func Crear_proceso(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Asignar el path de instrucciones al proceso
-	InstruccionesProceso[proceso.Pid] = proceso.Path
+	// Asignar el path de instrucciones al hilo
+	InstruccionesHilo[proceso.Tid] = proceso.Path
 
 	// Simular un retraso en la respuesta
 	time.Sleep(time.Duration(globals.Config.ResponseDelay) * time.Millisecond)
@@ -81,7 +81,7 @@ func Buscar_en_path(instruccion globalvar.Pedir_instruccion_memoria) (string, er
 
 	basePath := globals.Config.InstructionPath
 
-	instructions_path := basePath + "/" + InstruccionesProceso[instruccion.Pid]
+	instructions_path := basePath + "/" + InstruccionesHilo[instruccion.Tid]
 
 	objetivo, err := LeerLineaDeArchivo(instructions_path, instruccion.Program_counter)
 
