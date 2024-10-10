@@ -203,12 +203,12 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			valorInt, err := strconv.Atoi(valor) //convierte el tercer valor de "palabras" de string a int
 
-			valorInt32 := uint32(valorInt)
-
 			if err != nil {
 				fmt.Println("Error al convertir el string a entero:", err)
 				return nil, err
 			}
+
+			valorInt32 := uint32(valorInt)
 
 			SetearValorRegistro(registro, unProceso, valorInt32)
 
@@ -222,6 +222,35 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			registroOrigen := strings.TrimRight(palabras[2], "\n")
 
 			log.Printf("PID: %d - Ejecutando: SUM - %s %s", unProceso.Tcb.Pcb.Pid, registroDestino, registroOrigen)
+
+			valorDestino, err := ObtenerValorDeRegistro(registroDestino, unProceso)
+
+			if err != nil {
+				log.Println("Error al obtener valor de registro")
+				return nil, err
+			}
+
+			valorOrigen, err := ObtenerValorDeRegistro(registroOrigen, unProceso)
+
+			if err != nil {
+				log.Println("Error al obtener valor de registro")
+				return nil, err
+			}
+
+			suma := valorDestino + valorOrigen
+
+			SetearValorRegistro(registroDestino, unProceso, suma)
+
+			log.Printf("PID: %d - Ejecutado SUM - %s = %d", unProceso.Tcb.Pcb.Pid, registroDestino, suma)
+
+		case "SUB":
+
+			unProceso.Registros.PC++
+
+			registroDestino := palabras[1]
+			registroOrigen := strings.TrimRight(palabras[2], "\n")
+
+			log.Printf("PID: %d - Ejecutando: SUB - %s %s", unProceso.Tcb.Pcb.Pid, registroDestino, registroOrigen)
 
 			var valorDestino, valorOrigen uint32
 			var err error
@@ -240,11 +269,52 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 				return nil, err
 			}
 
-			suma := valorDestino + valorOrigen
+			resta := valorDestino - valorOrigen
 
-			SetearValorRegistro(registroDestino, unProceso, suma)
+			SetearValorRegistro(registroDestino, unProceso, resta)
 
-			log.Printf("PID: %d - Ejecutado SUM - %s = %d", unProceso.Tcb.Pcb.Pid, registroDestino, suma)
+			log.Printf("PID: %d - Ejecutado SUB - %s = %d", unProceso.Tcb.Pcb.Pid, registroDestino, resta)
+
+		case "JNZ":
+
+			registro := palabras[1]
+			instruccion := strings.TrimRight(palabras[2], "\n")
+
+			valorInt, err := strconv.Atoi(instruccion)
+
+			if err != nil {
+				fmt.Println("Error al convertir el string a entero:", err)
+				return nil, err
+			}
+
+			valorInt32 := uint32(valorInt)
+
+			valorRegistro, err := ObtenerValorDeRegistro(registro, unProceso)
+
+			log.Printf("PID: %d - Ejecutando: JNZ - %s %s", unProceso.Tcb.Pcb.Pid, registro, instruccion)
+
+			if err != nil {
+				log.Println("Error al obtener valor de registro")
+				return nil, err
+			}
+
+			if valorRegistro != 0 {
+				unProceso.Registros.PC = valorInt32
+				log.Printf("PID: %d - Ejecutado JNZ, se ha actualizado el PC a %d", unProceso.Tcb.Pcb.Pid, valorInt32)
+			} else {
+				log.Printf("PID: %d - Ejecutado JNZ, el valor del registro es 0, no se ha actualizado el PC", unProceso.Tcb.Pcb.Pid)
+				unProceso.Registros.PC++
+			}
+
+		case "LOG":
+
+			unProceso.Registros.PC++
+
+			registro := palabras[1]
+
+			log.Printf("PID: %d - Ejecutado LOG, el valor del registro es %s", unProceso.Tcb.Pcb.Pid, registro)
+
+		case "READ_MEM":
 
 		}
 	}
