@@ -105,7 +105,7 @@ func ReadyToExec() {
 		} else {
 			globalvar.ColaReady = make([]*globalvar.Tcb, 0)
 		}
-		funcs.MandarHiloCPU(globalvar.ColaExec)
+		funcs.MandarHiloCPU(globalvar.ColaExec.Tid, globalvar.ColaExec.Pcb.Pid)
 	}
 }
 

@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
+	"github.com/sisoputnfrba/tp-golang/memoria/utils"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 )
 
@@ -20,8 +21,15 @@ func main() {
 	// Interfaz //
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /mensaje", commons.RecibirMensaje)
+	mux.HandleFunc("/mensaje", commons.RecibirMensaje)
 	mux.HandleFunc("/handshake", commons.HandshakeHandler) // PARA MANEJAR EL HANDSHAKE
+
+	//
+	//DevolverContexto
+	mux.HandleFunc("/devolverContexto", utils.DevolverContexto)
+
+	//Instrucciones
+	mux.HandleFunc("/pedido_instruccion", utils.Buscar_instruccion)
 
 	// Inicio //
 
@@ -34,4 +42,5 @@ func main() {
 	commons.EnviarMensaje("127.0.0.1", 8001, "msj desde memoria")
 
 	wg.Wait()
+
 }
