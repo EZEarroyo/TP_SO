@@ -316,6 +316,88 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 		case "READ_MEM":
 
+			unProceso.Registros.PC++
+
+			registroDatos := palabras[1]
+			registroDireccion := strings.TrimRight(palabras[2], "\n")
+
+			log.Printf("PID: %d - Ejecutando: READ_MEM - %s %s", unProceso.Tcb.Pcb.Pid, registroDatos, registroDireccion)
+
+			// Obtener la dirección lógica del registroDireccion
+			// (falta verificar si la direccion logica es lo mismo que el valor del registro)
+			direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
+			if err != nil {
+				log.Println("Error al obtener la dirección lógica del registro")
+				return nil, err
+			}
+
+			// FALTA IMPLEMENTAR MMU
+			// convierte la dir logica en una dir fisica de la RAM
+			direccionFisica, err := TraducirDireccionLogicaAFisica(direccionLogica)
+			if err != nil {
+				log.Println("Error al traducir dirección lógica a física")
+				return nil, err
+			}
+
+			// Busca con la dir fisica de la RAM el valor en la memoria (no ram)
+			valorMemoria, err := LeerDeMemoria(direccionFisica)
+			if err != nil {
+				log.Println("Error al leer memoria")
+				return nil, err
+			}
+
+			// Almacenar el valor leído en el registro de destino
+			err = SetearValorRegistro(registroDatos, unProceso, valorMemoria)
+			if err != nil {
+				log.Println("Error al setear el valor en el registro")
+				return nil, err
+			}
+
+			log.Printf("PID: %d - Ejecutado READ_MEM - %s = %d", unProceso.Tcb.Pcb.Pid, registroDatos, valorMemoria)
+
+		case "WRITE_MEM":
+
+			unProceso.Registros.PC++
+
+			// Obtener los registros de datos y dirección
+			registroDatos := palabras[1]
+			registroDireccion := strings.TrimRight(palabras[2], "\n")
+
+			log.Printf("PID: %d - Ejecutando: WRITE_MEM - %s %s", unProceso.Tcb.Pcb.Pid, registroDatos, registroDireccion)
+
+			direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
+
+			if err != nil {
+				log.Println("Error al obtener valor de registro de direccion")
+				return nil, err
+			}
+
+			// Traducir la dirección lógica a dirección física de la RAM
+			direccionFisica, err := TraducirDireccionLogica(direccionLogica, unProceso)
+
+			if err != nil {
+				log.Println("Error al traducir direccion logica a fisica")
+				return nil, err
+			}
+
+			// Obtener el valor del registro de datos
+			valorDatos, err := ObtenerValorDeRegistro(registroDatos, unProceso)
+
+			if err != nil {
+				log.Println("Error al obtener valor de registro de datos")
+				return nil, err
+			}
+
+			// Escribir el valor en la memoria en la dirección física
+			err = EscribirMemoria(direccionFisica, valorDatos)
+
+			if err != nil {
+				log.Println("Error al escribir en memoria")
+				return nil, err
+			}
+
+			log.Printf("PID: %d - Ejecutado WRITE_MEM - Valor %d escrito en la dirección física %d", unProceso.Tcb.Pcb.Pid, valorDatos, direccionFisica)
+
 		}
 	}
 	return unProceso, nil
