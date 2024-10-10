@@ -16,6 +16,7 @@ type Tcb struct {
 type NewProc struct {
 	Pcb       *Pcb
 	Prioridad int
+	Espacio   int
 }
 
 var ColaNew []NewProc = []NewProc{}

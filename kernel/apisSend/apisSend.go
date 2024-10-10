@@ -122,5 +122,6 @@ func MostrarColas(w http.ResponseWriter, r *http.Request) {
 	log.Printf("ColaNew: %d", len(globalvar.ColaNew))
 	log.Printf("ColaReady: %d", len(globalvar.ColaReady))
 	log.Printf("ColaBlock: %d", len(globalvar.ColaBlock))
+	log.Printf("ColaExit: %d", len(globalvar.ColaExit))
 
 }
