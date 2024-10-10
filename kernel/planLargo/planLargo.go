@@ -10,11 +10,14 @@ import (
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
+var crear_hilo sync.Mutex
+var crear_proceso sync.Mutex
+var encolar_new sync.Mutex
+
 //----------------- PROCESOS ----------------\\
 
 func CrearProceso(espacio int, prioridad int) {
-	var crear_proceso sync.Mutex
-	var encolar_new sync.Mutex
+
 	crear_proceso.Lock()
 
 	nuevoProceso := &globalvar.Pcb{
@@ -38,37 +41,40 @@ func CrearProceso(espacio int, prioridad int) {
 	x := globalvar.NewProc{
 		Pcb:       nuevoProceso,
 		Prioridad: prioridad,
+		Espacio:   espacio,
 	}
 	globalvar.ColaNew = append(globalvar.ColaNew, x)
 	encolar_new.Unlock()
 }
 func FinalizarProceso(proceso *globalvar.Pcb) {
-	/*
-		if InformarAMemoria(proceso) == true {
-			globalvar.colaPidDisponibles = append(globalvar.colaPidDisponibles, proceso.Pid)
-			proceso.Tcb = nil
-			proceso.Mutex = nil
-			proceso.Pid = *pidEliminado
-		}
-	*/
+	//INFORMAR A MEMORIA -> faltaimplementar
 	respuesta := funcs.InformarAMemoria[*globalvar.Pcb](proceso, "finProc")
 	if respuesta {
-		// finalizar todos los hilos y el proceso
+		colas := []*[]*globalvar.Tcb{&globalvar.ColaReady, &globalvar.ColaBlock}
+		for _, cola := range colas {
+			for j := 0; j < len(*cola); j++ {
+				if (*cola)[j].Pcb.Pid == proceso.Pid {
+					globalvar.ColaExit = append(globalvar.ColaExit, (*cola)[j])
+					*cola = append((*cola)[:j], (*cola)[j+1:]...)
+					j--
+				}
+			}
+		}
 	}
-
 	globals.LogMin("finProc", proceso.Pid, 0, "")
 	ActualizarNew()
 }
 func ActualizarNew() {
-	var crear_hilo sync.Mutex
-	var espacio int
-	if funcs.SolicitarMemoria(espacio) {
-		crear_hilo.Lock()
+	if len(globalvar.ColaNew) > 0 {
+		espacio := globalvar.ColaNew[0].Espacio
+		if funcs.SolicitarMemoria(espacio) {
+			crear_hilo.Lock()
 
-		var nuevoProceso globalvar.NewProc
-		nuevoProceso, globalvar.ColaNew = globalvar.ColaNew[0], globalvar.ColaNew[1:] // El primer elemento lo saca de ColaNew y lo pone en NuevoProceso
-		CrearHilo(0, nuevoProceso.Prioridad, nuevoProceso.Pcb)
-		crear_hilo.Unlock()
+			var nuevoProceso globalvar.NewProc
+			nuevoProceso, globalvar.ColaNew = globalvar.ColaNew[0], globalvar.ColaNew[1:] // El primer elemento lo saca de ColaNew y lo pone en NuevoProceso
+			CrearHilo(0, nuevoProceso.Prioridad, nuevoProceso.Pcb)
+			crear_hilo.Unlock()
+		}
 	}
 }
 

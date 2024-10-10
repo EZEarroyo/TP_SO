@@ -16,6 +16,7 @@ type Tcb struct {
 type NewProc struct {
 	Pcb       *Pcb
 	Prioridad int
+	Espacio   int
 }
 
 type Registros struct {
