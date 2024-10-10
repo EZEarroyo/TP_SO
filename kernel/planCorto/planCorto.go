@@ -2,6 +2,7 @@ package planCorto
 
 import (
 	"sync"
+	"time"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
@@ -66,7 +67,7 @@ func InsertarMulticolas(nuevoHilo *globalvar.Tcb) {
 	// len() devuelve la cantidad de ranuras existentes. Cuenta el 0 como uno mas, si tenemos 7 prioridades, necesitamos 8 ranuras
 	// Estando hecho deberia ser: len() == k+1 && globalvar.PrioridadMinima == k
 	if len(globalvar.ColaMultiPrio) <= globalvar.PrioridadMinima {
-		for i := len(globalvar.ColaMultiPrio) - 1; i < globalvar.PrioridadMinima; i++ {
+		for i := len(globalvar.ColaMultiPrio) - 1; i <= globalvar.PrioridadMinima; i++ {
 			if len(globalvar.ColaMultiPrio) <= i { // Si la cola de prioridad no existe, crea una vacia
 				sliceVacio := []*globalvar.Tcb{}
 				globalvar.ColaMultiPrio = append(globalvar.ColaMultiPrio, sliceVacio)
@@ -77,8 +78,35 @@ func InsertarMulticolas(nuevoHilo *globalvar.Tcb) {
 	globalvar.ColaMultiPrio[nuevoHilo.Prioridad] = append(globalvar.ColaMultiPrio[nuevoHilo.Prioridad], nuevoHilo)
 }
 
-func RRMulticola() {
+var quantumCompletado bool = true
 
+func RRMulticola() {
+	var wgQuantum sync.WaitGroup
+	for {
+		var interrupcion bool = true
+
+		funcs.MandarHiloCPU(0, 0)
+		//esperamos el quantum
+		go WaitQuantum(&wgQuantum)
+		for {
+			if quantumCompletado {
+				funcs.DesalojarHilo()
+				break
+			}
+			if interrupcion {
+				wgQuantum.Done()
+				break
+			}
+			time.Sleep(250 * time.Millisecond)
+		}
+		wgQuantum.Wait()
+	}
+}
+func WaitQuantum(wgQuantum *sync.WaitGroup) {
+	wgQuantum.Add(1)
+	time.Sleep(time.Duration(globals.Config.Quantum))
+	quantumCompletado = true
+	wgQuantum.Done()
 }
 
 /*

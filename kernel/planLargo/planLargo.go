@@ -88,6 +88,9 @@ func CrearHilo(tid int, prio int, pcb *globalvar.Pcb) {
 	}
 	pcb.Tid = append(pcb.Tid, tid)
 	globals.LogMin("crearHilo", hilo.Pcb.Pid, hilo.Tid, "")
+	if hilo.Prioridad > globalvar.PrioridadMinima {
+		globalvar.PrioridadMinima = hilo.Prioridad
+	}
 	planCorto.InsertarHiloReady(hilo)
 }
 func FinalizarHilo(hilo *globalvar.Tcb) {
