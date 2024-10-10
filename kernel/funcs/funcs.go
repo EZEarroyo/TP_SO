@@ -43,6 +43,9 @@ func DumpMemory(hilo *globalvar.Tcb) {
 
 // Pregunta a memoria si tiene espacio disponible
 func SolicitarMemoria(espacio int) bool {
+	return true
+	//Seteamos en treu para testear
+	//ANDA falta implementar la comunicacion con memoria
 	paquete := globalvar.Paquete_int{
 		Param: espacio,
 	}

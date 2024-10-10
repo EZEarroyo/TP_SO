@@ -8,6 +8,8 @@ import (
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
+var encolar_ready sync.Mutex
+
 //----------------- Planificador Corto ----------------\\
 
 // Se debe pasar el tipo de algoritmo por parametro para no generar un buble de dependencias
@@ -23,14 +25,14 @@ func InsertarHiloReady(hilo *globalvar.Tcb) {
 }
 
 func InsertarFifo(nuevoHilo *globalvar.Tcb) {
-	var encolar_ready sync.Mutex
+
 	encolar_ready.Lock()
 	globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo)
 	encolar_ready.Unlock()
 }
 
 func InsertarPrioridades(nuevoHilo *globalvar.Tcb) { //Inserta un hilo nuevo y ordena la cola
-	var encolar_ready sync.Mutex
+
 	encolar_ready.Lock()
 
 	globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo)
@@ -53,8 +55,10 @@ func InsertarPrioridades(nuevoHilo *globalvar.Tcb) { //Inserta un hilo nuevo y o
 	}
 
 	encolar_ready.Unlock()
-	if globalvar.ColaReady[0].Prioridad < globalvar.ColaExec.Prioridad {
-		funcs.DesalojarHilo()
+	if len(globalvar.ColaReady) > 0 && globalvar.ColaExec != nil {
+		if globalvar.ColaReady[0].Prioridad < globalvar.ColaExec.Prioridad {
+			funcs.DesalojarHilo()
+		}
 	}
 }
 func InsertarMulticolas(nuevoHilo *globalvar.Tcb) {

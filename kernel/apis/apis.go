@@ -86,6 +86,7 @@ func Syscall(motivo string, TcbSolicitante *globalvar.Tcb, params []string) {
 	switch motivo {
 	case "PROCESS_CREATE": // params == [nombre del archivo de pseudocodigo , tamaño en memoria, prioridad hilo TID 0]
 		// El Kernel creará un nuevo PCB y un TCB asociado con TID 0 y lo dejará en estado NEW.
+		//nombreArchivo := params[0]
 		espacio := commons.StrToInt(params[1])
 		prioridad := commons.StrToInt(params[2])
 		planLargo.CrearProceso(espacio, prioridad)
@@ -96,8 +97,9 @@ func Syscall(motivo string, TcbSolicitante *globalvar.Tcb, params []string) {
 		} else {
 			log.Println("No se pudo ejecutar la instruccion 'PROCESS_EXIT' ya que el hilo no es el correspondiente para realizar dicha operacion")
 		}
-	case "THREAD_CREATE": // params == [nombre pseudocodigo del hilo, prioridad del hilo]
+	case "THREAD_CREATE":
 		//Genera nuevo TCB con un TID autoincremental y lo pone en el estado READY.
+		//nombreArchivo := params[0]
 		prioridad := commons.StrToInt(params[1])
 		planLargo.CrearHilo(len(TcbSolicitante.Pcb.Tid)+1, prioridad, TcbSolicitante.Pcb)
 	case "THREAD_JOIN": // esta syscall recibe como parámetro un TID, mueve el hilo que la invocó al estado BLOCK hasta que el TID pasado por parámetro finalice. En caso de que el TID pasado por parámetro no exista o ya haya finalizado, esta syscall no hace nada y el hilo que la invocó continuará su ejecución.

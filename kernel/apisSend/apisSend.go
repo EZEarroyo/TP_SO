@@ -104,3 +104,23 @@ func GenerarDesbloqHilo(tcb *globalvar.Tcb) {
 	url := fmt.Sprintf("http://%s:%d/%s", globals.Config.Ip, globals.Config.Port, "DesbloqHilo")
 	http.Post(url, "application/json", bytes.NewBuffer(body))
 }
+
+// EXTRAS
+func MostrarColas(w http.ResponseWriter, r *http.Request) {
+	respuesta, err := json.Marshal(map[string]interface{}{
+		"ready":    globalvar.ColaReady,
+		"blocked":  globalvar.ColaBlock,
+		"running":  globalvar.ColaExec,
+		"finished": globalvar.ColaExit,
+	})
+	if err != nil {
+		http.Error(w, "Error al codificar los datos como JSON", http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
+	w.Write(respuesta)
+	log.Printf("ColaNew: %d", len(globalvar.ColaNew))
+	log.Printf("ColaReady: %d", len(globalvar.ColaReady))
+	log.Printf("ColaBlock: %d", len(globalvar.ColaBlock))
+
+}

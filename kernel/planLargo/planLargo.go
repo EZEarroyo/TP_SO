@@ -82,7 +82,7 @@ func CrearHilo(tid int, prio int, pcb *globalvar.Pcb) {
 	}
 	pcb.Tid = append(pcb.Tid, tid)
 	globals.LogMin("crearHilo", hilo.Pcb.Pid, hilo.Tid, "")
-	planCorto.InsertarHiloReady(hilo, globals.Config.SchedulerAlgorithm)
+	planCorto.InsertarHiloReady(hilo)
 }
 func FinalizarHilo(hilo *globalvar.Tcb) {
 	respuesta := funcs.InformarAMemoria[*globalvar.Tcb](hilo, "finHilo")
