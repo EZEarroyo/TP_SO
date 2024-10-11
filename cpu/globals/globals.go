@@ -93,6 +93,7 @@ func SolicitarContextoMemoria(pid int, tid int) *globalvar.ContextoEjecucion {
 
 	return &contexto
 }
+
 func PedirInstruccionMemoria(pidProceso int, tidProceso int, pcProceso uint32) (string, error) {
 	pedido := globalvar.Pedir_instruccion_memoria{
 		Pid:             pidProceso,
@@ -151,7 +152,8 @@ func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
 		}
 
 		// Check Interrupt
-		if CheckInterrupt(procesoEjecutado) {
+		interrupcion, err := CheckInterrupt(procesoEjecutado)
+		if interrupcion {
 			log.Println("Interrupción detectada")
 			break
 		}
@@ -532,18 +534,150 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 	return unProceso, nil
 }
 
-func CheckInterrupt(unProceso *globalvar.ContextoEjecucion) bool {
+func CheckInterrupt(unProceso *globalvar.ContextoEjecucion) (bool, error) {
 
-	var respuesta int
-	respuesta = pedirInterrupcionAKernel(unProceso.Tcb.Tid) //asumiendo que me mandan
-	log.Printf("Llega interrupcion al puerto Interrupt")
+	respuesta, err1 := pedirInterrupcionAKernel(unProceso.Tcb.Tid)
 
-	if respuesta == 1 {
-
-		return true //falta terminar
+	if err1 != nil {
+		log.Printf("Error al codificar la solicitud JSON: %v", err1)
+		return false, err1
 	}
 
-	return false
+	log.Printf("PID: %d, TID: %d - Verificando si hay interrupción", unProceso.Tcb.Pcb.Pid, unProceso.Tcb.Tid)
+
+	if respuesta {
+		log.Printf("PID: %d, TID: %d - Se ha detectado una interrupción", unProceso.Tcb.Pcb.Pid, unProceso.Tcb.Tid)
+
+		// Guardar el contexto de ejecución en memoria
+		err := GuardarContextoEnMemoria(unProceso)
+		if err != nil {
+			log.Println("Error al guardar el contexto en memoria")
+			return false, err
+		}
+
+		err2 := DevolverTIDAlKernel(unProceso.Tcb.Tid, "Interrupción detectada")
+
+		if err2 != nil {
+			log.Println("Error al guardar el contexto en memoria")
+			return false, err2
+		}
+
+		log.Printf("PID: %d, TID: %d - Contexto guardado y devuelto al Kernel", unProceso.Tcb.Pcb.Pid, unProceso.Tcb.Tid)
+
+		return true, nil
+	}
+
+	//No hay interrupción, continuar con la ejecución
+	log.Printf("PID: %d, TID: %d - No se ha detectado interrupción", unProceso.Tcb.Pcb.Pid, unProceso.Tcb.Tid)
+
+	// Retornar false indicando que no hubo interrupción
+	return false, nil
+
+}
+
+func pedirInterrupcionAKernel(tid int) (bool, error) {
+
+	// Crear el cuerpo de la solicitud con el TID
+	solicitud := map[string]int{"TID": tid}
+	solicitudJSON, err := json.Marshal(solicitud)
+	if err != nil {
+		log.Printf("Error al codificar la solicitud JSON: %v", err)
+		return false, err
+	}
+
+	// Realizar la solicitud POST al Kernel
+	url := "http://localhost:8003/kernel/check-interrupt"
+	resp, err := http.Post(url, "application/json", bytes.NewBuffer(solicitudJSON))
+	if err != nil {
+		log.Printf("Error al realizar la solicitud HTTP: %v", err)
+		return false, err
+	}
+	defer resp.Body.Close()
+
+	// Verificar si la respuesta del Kernel es válida
+	if resp.StatusCode != http.StatusOK {
+		log.Printf("Respuesta no exitosa del Kernel: %s", resp.Status)
+		return false, fmt.Errorf("respuesta no exitosa del Kernel: %s", resp.Status)
+	}
+
+	// Decodificar la respuesta JSON del Kernel
+	var respuesta string
+	err = json.NewDecoder(resp.Body).Decode(&respuesta)
+	if err != nil {
+		log.Printf("Error al decodificar la respuesta del Kernel: %v", err)
+		return false, err
+	}
+
+	// Retornar si hay o no interrupción
+
+	if respuesta == "desalojo" {
+		return true, nil
+	} else {
+		return false, nil
+	}
+}
+
+func DevolverTIDAlKernel(tid int, msj string) error {
+	// Crear el cuerpo de la solicitud con el TID y el contexto de ejecución (actualizado)
+	solicitud := map[string]interface{}{
+		"TID":     tid,
+		"mensaje": msj,
+	}
+
+	solicitudJSON, err := json.Marshal(solicitud)
+	if err != nil {
+		log.Printf("Error al codificar la solicitud JSON: %v", err)
+		return err
+	}
+
+	// Realizar la solicitud POST al Kernel
+	url := "http://localhost:8003/kernel/interrupt"
+	resp, err := http.Post(url, "application/json", bytes.NewBuffer(solicitudJSON))
+	if err != nil {
+		log.Printf("Error al realizar la solicitud HTTP: %v", err)
+		return err
+	}
+	defer resp.Body.Close()
+
+	// Verificar si la respuesta del Kernel fue exitosa
+	if resp.StatusCode != http.StatusOK {
+		log.Printf("Respuesta no exitosa del Kernel: %s", resp.Status)
+		return fmt.Errorf("respuesta no exitosa del Kernel: %s", resp.Status)
+	}
+
+	log.Printf("TID %d devuelto al Kernel exitosamente.", tid)
+	return nil
+}
+
+func GuardarContextoEnMemoria(unProceso *globalvar.ContextoEjecucion) error {
+
+	solicitud := map[string]interface{}{
+		"CONTEXTO": unProceso,
+	}
+
+	solicitudJSON, err := json.Marshal(solicitud)
+	if err != nil {
+		log.Printf("Error al codificar la solicitud JSON: %v", err)
+		return err
+	}
+
+	url := "http://localhost:8004/memoria/interrupt"
+	resp, err := http.Post(url, "application/json", bytes.NewBuffer(solicitudJSON))
+	if err != nil {
+		log.Printf("Error al realizar la solicitud HTTP: %v", err)
+		return err
+	}
+	defer resp.Body.Close()
+
+	// Verificar si la respuesta de memoria fue exitosa
+	if resp.StatusCode != http.StatusOK {
+		log.Printf("Respuesta no exitosa de memoria: %s", resp.Status)
+		return fmt.Errorf("respuesta no exitosa de memoria: %s", resp.Status)
+	}
+
+	log.Printf("contexto de ejecucion del PID %d devuelto a memoria exitosamente.", unProceso.Tcb.Pcb.Pid)
+	return nil
+
 }
 
 func LoadConfig(path string) error {
