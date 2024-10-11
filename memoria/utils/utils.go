@@ -18,8 +18,8 @@ type Pagina struct {
 	Marco  int
 }
 
-// Map que asocia el pid con nombre de archivo
-var InstruccionesProceso = make(map[int]string)
+// Map que asocia el tid con nombre de archivo
+var InstruccionesHilo = make(map[int]string)
 
 func Buscar_instruccion(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
@@ -66,8 +66,8 @@ func Crear_proceso(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Asignar el path de instrucciones al proceso
-	InstruccionesProceso[proceso.Pid] = proceso.Path
+	// Asignar el path de instrucciones al hilo
+	InstruccionesHilo[proceso.Tid] = proceso.Path
 
 	// Simular un retraso en la respuesta
 	time.Sleep(time.Duration(globals.Config.ResponseDelay) * time.Millisecond)
@@ -81,7 +81,7 @@ func Buscar_en_path(instruccion globalvar.Pedir_instruccion_memoria) (string, er
 
 	basePath := globals.Config.InstructionPath
 
-	instructions_path := basePath + "/" + InstruccionesProceso[instruccion.Pid]
+	instructions_path := basePath + "/" + InstruccionesHilo[instruccion.Tid]
 
 	objetivo, err := LeerLineaDeArchivo(instructions_path, instruccion.Program_counter)
 
@@ -184,9 +184,10 @@ func DevolverContexto(w http.ResponseWriter, r *http.Request) {
 
 }
 
+/*
 func DevolverInstruccionACPU(w http.ResponseWriter, r *http.Request) {
 	var requestData struct {
-		PID int `json:"pid"`
+		Tid int `json:"tid"`
 		PC  int `json:"pc"`
 	}
 
@@ -198,13 +199,13 @@ func DevolverInstruccionACPU(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// SOLO PARA TESTEAR, despues usamos BUSCAR_EN_PATH
-	instruccion := "MOV AX, 1" // BuscarInstruccion(requestData.PID, requestData.PC)
+	instruccion := "MOV AX, 1" // BuscarInstruccion(requestData.Tid, requestData.PC)
 	if instruccion == "" {
 		http.Error(w, "Instrucción no encontrada", http.StatusNotFound)
 		return
 	}
 
-	// Serializa la instrucción a JSON y envíala en la respuesta
+	// Serializa la instrucción a JSON y se envia en la respuesta
 	w.Header().Set("Content-Type", "application/json")
 	err = json.NewEncoder(w).Encode(instruccion)
 	if err != nil {
@@ -212,9 +213,9 @@ func DevolverInstruccionACPU(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Printf("## PID: %d - Instrucción devuelta", requestData.PID)
+	log.Printf("## PID: %d - Instrucción devuelta", requestData.Tid)
 
-}
+}*/
 
 // SOLO PARA TESTEAR, despues usamos BUSCAR_EN_PATH
 // Función para buscar el contexto de ejecución
@@ -225,4 +226,42 @@ func buscarContexto(pid int, tid int) *globalvar.ContextoEjecucion {
 		}
 	}
 	return nil
+}
+
+//BORRAR
+
+var (
+	instrucciones = map[int]map[int]string{
+		100: {
+			1: "IO 1",
+			2: "SUM AX BX",
+		},
+	}
+	instruccionesMutex sync.RWMutex
+)
+
+func DevolverInstruccionACPU(w http.ResponseWriter, r *http.Request) {
+	var pedido globalvar.Pedir_instruccion_memoria
+
+	err := json.NewDecoder(r.Body).Decode(&pedido)
+	if err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	instruccionesMutex.RLock()
+	defer instruccionesMutex.RUnlock()
+
+	if tidMap, ok := instrucciones[pedido.Pid]; ok {
+		if instruccion, ok := tidMap[pedido.Tid]; ok {
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]string{"instruccion": instruccion})
+
+			log.Printf("Instrucción devuelta para PID: %d, TID: %d", pedido.Pid, pedido.Tid)
+			return
+		}
+	}
+
+	log.Printf("Instrucción no encontrada para PID: %d, TID: %d", pedido.Pid, pedido.Tid)
+	http.Error(w, "Instrucción no encontrada", http.StatusNotFound)
 }
