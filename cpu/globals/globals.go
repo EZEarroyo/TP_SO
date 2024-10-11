@@ -82,7 +82,7 @@ func SolicitarContextoMemoria(pid int, tid int) *globalvar.ContextoEjecucion {
 	}
 	defer resp.Body.Close()
 
-	log.Printf("## PID: %d - Solicito Contexto Ejecución", pid)
+	log.Printf("## TID: %d - Solicito Contexto Ejecución", tid)
 
 	var contexto globalvar.ContextoEjecucion
 	err = json.NewDecoder(resp.Body).Decode(&contexto)
@@ -163,6 +163,8 @@ func Fetch(unProceso *globalvar.ContextoEjecucion) (string, error) {
 	pid_proceso := unProceso.Tcb.Pcb.Pid
 	tid_proceso := unProceso.Tcb.Tid
 	pc_proceso := unProceso.Registros.PC
+
+	log.Printf("## TID: %d - FETCH - Program counter: %d", tid_proceso, pc_proceso)
 
 	fetch, err := PedirInstruccionMemoria(pid_proceso, tid_proceso, pc_proceso)
 	if err != nil {
@@ -521,6 +523,8 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			log.Printf("TID: %d - Ejecutado PROCESS_EXIT", unProceso.Tcb.Tid)
 		}
 		if instruccionEjecutada {
+			log.Printf("## TID: %d - Actualizo contexto de ejecucion", unProceso.Tcb.Tid)
+
 			return nil, err
 		}
 
@@ -532,6 +536,7 @@ func CheckInterrupt(unProceso *globalvar.ContextoEjecucion) bool {
 
 	var respuesta int
 	respuesta = pedirInterrupcionAKernel(unProceso.Tcb.Tid) //asumiendo que me mandan
+	log.Printf("Llega interrupcion al puerto Interrupt")
 
 	if respuesta == 1 {
 
