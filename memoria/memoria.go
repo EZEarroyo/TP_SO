@@ -29,7 +29,7 @@ func main() {
 	mux.HandleFunc("/devolverContexto", utils.DevolverContexto)
 
 	//Instrucciones
-	mux.HandleFunc("/pedido_instruccion", utils.Buscar_instruccion)
+	mux.HandleFunc("/pedido_instruccion", utils.DevolverInstruccionACPU) //cambiar a pedido_instruccion
 
 	// Inicio //
 

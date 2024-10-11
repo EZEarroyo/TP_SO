@@ -79,6 +79,7 @@ type Instruccion struct {
 }
 
 type Pedir_instruccion_memoria struct {
+	Pid             int    `json:"pid"`
 	Tid             int    `json:"tid"`
 	Program_counter uint32 `json:"program_counter"`
 }
