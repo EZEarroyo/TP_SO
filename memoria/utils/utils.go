@@ -124,7 +124,71 @@ func LeerLineaDeArchivo(filePath string, lineNumber uint32) (string, error) {
 
 }
 
-// SOLO PARA TESTEAR ENVIO DE CONTEXTO
+func DevolverContexto(w http.ResponseWriter, r *http.Request) {
+	var requestData struct {
+		PID int `json:"pid"`
+		TID int `json:"tid"`
+	}
+
+	// Decodificar el cuerpo de la solicitud
+	err := json.NewDecoder(r.Body).Decode(&requestData)
+	if err != nil {
+		http.Error(w, "Solicitud invalida", http.StatusBadRequest)
+		return
+	}
+
+	// SOLO PARA CHECKPOINT 2, despues de checkpoint 2 usar BUSCAR_EN_PATH
+	contexto := buscarContexto(requestData.PID, requestData.TID)
+	if contexto == nil {
+		http.Error(w, "Contexto no encontrado", http.StatusNotFound)
+		return
+	}
+
+	// Serializa el contexto a JSON y envíalo en la respuesta
+	w.Header().Set("Content-Type", "application/json")
+	err = json.NewEncoder(w).Encode(contexto)
+	if err != nil {
+		http.Error(w, "Error serializando JSON", http.StatusInternalServerError)
+		return
+	}
+
+	log.Printf("## PID: %d, TID: %d - Contexto de Ejecución devuelto", requestData.PID, requestData.TID)
+
+}
+
+func DevolverInstruccionACPU(w http.ResponseWriter, r *http.Request) {
+	var requestData struct {
+		Tid int `json:"tid"`
+		PC  int `json:"pc"`
+	}
+
+	err := json.NewDecoder(r.Body).Decode(&requestData)
+	if err != nil {
+		http.Error(w, "Solicitud invalida", http.StatusBadRequest)
+		return
+	}
+
+	// SOLO PARA TESTEAR, despues usamos BUSCAR_EN_PATH
+	instruccion := "MOV AX, 1" // BuscarInstruccion(requestData.Tid, requestData.PC)
+	if instruccion == "" {
+		http.Error(w, "Instrucción no encontrada", http.StatusNotFound)
+		return
+	}
+
+	// Serializa la instrucción a JSON y se envia en la respuesta
+	w.Header().Set("Content-Type", "application/json")
+	err = json.NewEncoder(w).Encode(instruccion)
+	if err != nil {
+		http.Error(w, "Error serializando JSON", http.StatusInternalServerError)
+		return
+	}
+
+	log.Printf("## PID: %d - Instrucción devuelta", requestData.Tid)
+
+}
+
+////////////////// Funciones solo para testear //////////////////////
+
 var contextos = []globalvar.ContextoEjecucion{
 	{
 		Tcb: globalvar.Tcb{
@@ -152,72 +216,6 @@ var contextos = []globalvar.ContextoEjecucion{
 	},
 }
 
-func DevolverContexto(w http.ResponseWriter, r *http.Request) {
-	var requestData struct {
-		PID int `json:"pid"`
-		TID int `json:"tid"`
-	}
-
-	// Decodificar el cuerpo de la solicitud
-	err := json.NewDecoder(r.Body).Decode(&requestData)
-	if err != nil {
-		http.Error(w, "Solicitud invalida", http.StatusBadRequest)
-		return
-	}
-
-	// SOLO PARA TESTEAR, despues usamos BUSCAR_EN_PATH
-	contexto := buscarContexto(requestData.PID, requestData.TID)
-	if contexto == nil {
-		http.Error(w, "Contexto no encontrado", http.StatusNotFound)
-		return
-	}
-
-	// Serializa el contexto a JSON y envíalo en la respuesta
-	w.Header().Set("Content-Type", "application/json")
-	err = json.NewEncoder(w).Encode(contexto)
-	if err != nil {
-		http.Error(w, "Error serializando JSON", http.StatusInternalServerError)
-		return
-	}
-
-	log.Printf("## PID: %d, TID: %d - Contexto de Ejecución devuelto", requestData.PID, requestData.TID)
-
-}
-
-/*
-func DevolverInstruccionACPU(w http.ResponseWriter, r *http.Request) {
-	var requestData struct {
-		Tid int `json:"tid"`
-		PC  int `json:"pc"`
-	}
-
-	// Decodificar el cuerpo de la solicitud
-	err := json.NewDecoder(r.Body).Decode(&requestData)
-	if err != nil {
-		http.Error(w, "Solicitud invalida", http.StatusBadRequest)
-		return
-	}
-
-	// SOLO PARA TESTEAR, despues usamos BUSCAR_EN_PATH
-	instruccion := "MOV AX, 1" // BuscarInstruccion(requestData.Tid, requestData.PC)
-	if instruccion == "" {
-		http.Error(w, "Instrucción no encontrada", http.StatusNotFound)
-		return
-	}
-
-	// Serializa la instrucción a JSON y se envia en la respuesta
-	w.Header().Set("Content-Type", "application/json")
-	err = json.NewEncoder(w).Encode(instruccion)
-	if err != nil {
-		http.Error(w, "Error serializando JSON", http.StatusInternalServerError)
-		return
-	}
-
-	log.Printf("## PID: %d - Instrucción devuelta", requestData.Tid)
-
-}*/
-
-// SOLO PARA TESTEAR, despues usamos BUSCAR_EN_PATH
 // Función para buscar el contexto de ejecución
 func buscarContexto(pid int, tid int) *globalvar.ContextoEjecucion {
 	for _, contexto := range contextos {
@@ -227,8 +225,6 @@ func buscarContexto(pid int, tid int) *globalvar.ContextoEjecucion {
 	}
 	return nil
 }
-
-//BORRAR
 
 var (
 	instrucciones = map[int]map[int]string{
@@ -240,7 +236,7 @@ var (
 	instruccionesMutex sync.RWMutex
 )
 
-func DevolverInstruccionACPU(w http.ResponseWriter, r *http.Request) {
+func DevolverInstruccionACPU2(w http.ResponseWriter, r *http.Request) {
 	var pedido globalvar.Pedir_instruccion_memoria
 
 	err := json.NewDecoder(r.Body).Decode(&pedido)
