@@ -142,17 +142,17 @@ func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
 		log.Printf("Instrucción obtenida: %s", instruccion)
 
 		// Execute
-		/*err = EjecutarProceso(contexto, instruccion)
-		  //if err != nil {
-		      log.Println("Error en la ejecución:", err)
-		      break
-		  }
+		procesoEjecutado, err := EjecutarProceso(contexto)
+		if err != nil {
+			log.Println("Error en la ejecución:", err)
+			break
+		}
 
-		  // Check Interrupt
-		  if CheckInterrupt(contexto) {
-		      log.Println("Interrupción detectada")
-		      break
-		  }*/
+		// Check Interrupt
+		if CheckInterrupt(procesoEjecutado) {
+			log.Println("Interrupción detectada")
+			break
+		}
 	}
 }
 
@@ -410,7 +410,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			}
 			IO(&unProceso.Tcb, tiempo)
 
-			log.Printf("TID: %d - Ejecutado IO - El valor del tiempo es %s", unProceso.Tcb.Tid, tiempo)
+			log.Printf("TID: %d - Ejecutado IO - El valor del tiempo es %d", unProceso.Tcb.Tid, tiempo)
 
 		case "PROCESS_CREATE":
 			unProceso.Registros.PC++
@@ -500,6 +500,19 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 	}
 	return unProceso, nil
+}
+
+func CheckInterrupt(unProceso *globalvar.ContextoEjecucion) bool {
+
+	var respuesta int
+	respuesta = pedirInterrupcionAKernel(unProceso.Tcb.Tid) //asumiendo que me mandan
+
+	if respuesta == 1 {
+
+		return true //falta terminar
+	}
+
+	return false
 }
 
 func LoadConfig(path string) error {
