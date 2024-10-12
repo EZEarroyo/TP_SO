@@ -536,7 +536,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 func CheckInterrupt(unProceso *globalvar.ContextoEjecucion) (bool, error) {
 
-	respuesta, err1 := pedirInterrupcionAKernel(unProceso.Tcb.Tid)
+	respuesta, err1 := PedirInterrupcionAKernel(unProceso.Tcb.Tid)
 
 	if err1 != nil {
 		log.Printf("Error al codificar la solicitud JSON: %v", err1)
@@ -575,7 +575,7 @@ func CheckInterrupt(unProceso *globalvar.ContextoEjecucion) (bool, error) {
 
 }
 
-func pedirInterrupcionAKernel(tid int) (bool, error) {
+func PedirInterrupcionAKernel(tid int) (bool, error) {
 
 	// Crear el cuerpo de la solicitud con el TID
 	solicitud := map[string]int{"TID": tid}

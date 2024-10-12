@@ -46,9 +46,9 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 
 	switch paquete.Motivo {
 	case "desalojo":
-		go planCorto.ReadyToExec()
-		planCorto.InsertarHiloReady(paquete.Tcb)
-	case "bloq":
+		planCorto.InsertarHiloReady(globalvar.ColaExec)
+		globalvar.ColaExec = nil
+		planCorto.ReadyToExec()
 	}
 }
 

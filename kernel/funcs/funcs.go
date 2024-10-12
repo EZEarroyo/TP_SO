@@ -77,11 +77,11 @@ func MandarHiloCPU(pid int, tid int) {
 
 // Genera una interrupcion en CPU para q devuelva el hilo en ejecucion. Cuando devuelve, lo hace con motivo de "desalojo"
 func DesalojarHilo() {
-	paquete := globalvar.Paquete_string{
-		Param: "desalojo",
+	paquete := globalvar.Paquete_bool{
+		Param: true,
 	}
 	var wg sync.WaitGroup
-	apisSend.EnviarPaquete[globalvar.Paquete_string](paquete, "cpu", "Interrupcion", &wg, false)
+	apisSend.EnviarPaquete[globalvar.Paquete_bool](paquete, "cpu", "Interrupcion", &wg, false)
 }
 
 //---------------------- HILOS ------------------------\\

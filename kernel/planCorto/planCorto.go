@@ -76,25 +76,51 @@ func InsertarMulticolas(nuevoHilo *globalvar.Tcb) {
 	}
 	// Inserta el hilo en la cola de prioridad correspondiente
 	globalvar.ColaMultiPrio[nuevoHilo.Prioridad] = append(globalvar.ColaMultiPrio[nuevoHilo.Prioridad], nuevoHilo)
+	ChequearDesalojo()
+}
+func ChequearDesalojo() {
+	for i := 0; i <= globalvar.PrioridadMinima; i++ {
+		if len(globalvar.ColaMultiPrio[i]) != 0 && i < globalvar.ColaExec.Prioridad {
+			interrupcion = true
+			break // o return
+		}
+	}
 }
 
-var quantumCompletado bool = true
+func SeleccionarColaPrioritaria() {
+	/*
+		for i := 0; i <= globalvar.PrioridadMinima; i++ {
+			if len(globalvar.ColaMultiPrio[i]) != 0 {
+				interrupcion = true
+				time.Sleep(300 * time.Millisecond)
+				RRMulticola(i)
+				break // o return
+			}
+		}
+	*/
+}
 
-func RRMulticola() {
+var quantumCompletado bool = false
+var interrupcion bool = false
+
+func RRMulticola(i int) {
 	var wgQuantum sync.WaitGroup
 	for {
-		var interrupcion bool = true
 
 		funcs.MandarHiloCPU(0, 0)
 		//esperamos el quantum
 		go WaitQuantum(&wgQuantum)
 		for {
-			if quantumCompletado {
+			if interrupcion {
 				funcs.DesalojarHilo()
+				interrupcion = false
+				wgQuantum.Done()
 				break
 			}
-			if interrupcion {
-				wgQuantum.Done()
+			if quantumCompletado {
+				quantumCompletado = false
+				globals.LogMin("finQuantum", globalvar.ColaExec.Pcb.Pid, globalvar.ColaExec.Tid, "")
+				funcs.DesalojarHilo()
 				break
 			}
 			time.Sleep(250 * time.Millisecond)
@@ -105,7 +131,12 @@ func RRMulticola() {
 func WaitQuantum(wgQuantum *sync.WaitGroup) {
 	wgQuantum.Add(1)
 	time.Sleep(time.Duration(globals.Config.Quantum))
+	//if wgQuantum != 0 {
+
+	/// USAR UN CHANNEL
+
 	quantumCompletado = true
+	//}
 	wgQuantum.Done()
 }
 
@@ -125,15 +156,17 @@ func WaitQuantum(wgQuantum *sync.WaitGroup) {
 
 func ReadyToExec() {
 	if globals.Config.SchedulerAlgorithm == "CMN" {
-
+		SeleccionarColaPrioritaria()
 	} else { // FIFO o PRIORIDADES
-		globalvar.ColaExec = globalvar.ColaReady[0]
-		if len(globalvar.ColaReady) > 1 {
-			globalvar.ColaReady = append(globalvar.ColaReady[:0], globalvar.ColaReady[1:]...)
-		} else {
-			globalvar.ColaReady = make([]*globalvar.Tcb, 0)
+		if len(globalvar.ColaReady) != 0 {
+			globalvar.ColaExec = globalvar.ColaReady[0]
+			if len(globalvar.ColaReady) > 1 {
+				globalvar.ColaReady = append(globalvar.ColaReady[:0], globalvar.ColaReady[1:]...)
+			} else {
+				globalvar.ColaReady = make([]*globalvar.Tcb, 0)
+			}
+			funcs.MandarHiloCPU(globalvar.ColaExec.Tid, globalvar.ColaExec.Pcb.Pid)
 		}
-		funcs.MandarHiloCPU(globalvar.ColaExec.Tid, globalvar.ColaExec.Pcb.Pid)
 	}
 }
 
