@@ -54,6 +54,7 @@ type Paquete_Tcb struct {
 	Tcb *Tcb `json:"tcb"`
 }
 
+//el kernel no envia el hilo completo, sino TID y PID
 type Paquete_TidPid struct {
 	Tid int `json:"tid"`
 	Pid int `json:"pid"`

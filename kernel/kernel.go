@@ -35,6 +35,9 @@ func main() {
 	//development
 	mux.HandleFunc("GET /mostrarColas", apisSend.MostrarColas)
 
+	//mux.HandleFunc("POST /recibirTIDDeCPU", //agregarFuncionQueRecibe)
+
+
 	// Inicio //
 
 	port := fmt.Sprintf(":%d", globals.Config.Port)

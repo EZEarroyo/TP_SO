@@ -26,8 +26,10 @@ func main() {
 	mux.HandleFunc("/mensaje", commons.RecibirMensaje)
 	mux.HandleFunc("/handshake", commons.HandshakeHandler) // PARA MANEJAR EL HANDSHAKE
 	mux.HandleFunc("/recibirTIDPID", globals.RecibirHilo)  // Recibe TID y PID de KERNEL
+	mux.HandleFunc("/recibirInterrupcion", globals.pedirInterrupcionAKernel)  // Recibe la interrupcion de kernel
 
-	// Inicio //
+
+	// Inicio //d
 
 	// Obtiene el puerto desde la configuración cargada y lo
 	// formatea como una cadena para usarlo en el servidor HTTP.
