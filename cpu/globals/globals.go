@@ -586,7 +586,8 @@ func PedirInterrupcionAKernel(tid int) (bool, error) {
 	}
 
 	// Realizar la solicitud POST al Kernel
-	url := "http://localhost:8003/kernel/check-interrupt" //cambiar URL en base a kernel
+	//TODO: endpoint check-interrupt
+	url := fmt.Sprintf("http://%s:%d/check-interrupt", Config.IpKernel, Config.PortKernel)
 	resp, err := http.Post(url, "application/json", bytes.NewBuffer(solicitudJSON))
 	if err != nil {
 		log.Printf("Error al realizar la solicitud HTTP: %v", err)
@@ -631,7 +632,9 @@ func DevolverTIDAlKernel(tid int, msj string) error {
 	}
 
 	// Realizar la solicitud POST al Kernel
-	url := "http://localhost:8003/recibirTIDDeCPU"
+	//TODO: realizar funcion desde kernel que lo recibe
+	url := fmt.Sprintf("http://%s:%d/recibirTIDDeCPU", Config.IpKernel, Config.PortKernel)
+
 	resp, err := http.Post(url, "application/json", bytes.NewBuffer(solicitudJSON))
 	if err != nil {
 		log.Printf("Error al realizar la solicitud HTTP: %v", err)
