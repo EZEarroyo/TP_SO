@@ -162,8 +162,8 @@ func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
 
 func Fetch(unProceso *globalvar.ContextoEjecucion) (string, error) {
 
-	pid_proceso := unProceso.Tcb.Pcb.Pid
-	tid_proceso := unProceso.Tcb.Tid
+	pid_proceso := unProceso.Pid
+	tid_proceso := unProceso.Tid
 	pc_proceso := unProceso.Registros.PC
 
 	log.Printf("## TID: %d - FETCH - Program counter: %d", tid_proceso, pc_proceso)
@@ -203,7 +203,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			valor := strings.TrimRight(palabras[2], "\n") //le saca el espacio a la celda
 
-			log.Printf("TID: %d - Ejecutando: SET - %s %s", unProceso.Tcb.Tid, registro, valor)
+			log.Printf("TID: %d - Ejecutando: SET - %s %s", unProceso.Tid, registro, valor)
 
 			valorInt, err := strconv.Atoi(valor) //convierte el tercer valor de "palabras" de string a int
 
@@ -220,7 +220,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			log.Printf("Registros: %+v", unProceso.Registros) //BORRAR
 
-			log.Printf("TID: %d - Ejecutado SET - %s = %d", unProceso.Tcb.Tid, registro, valorInt32)
+			log.Printf("TID: %d - Ejecutado SET - %s = %d", unProceso.Tid, registro, valorInt32)
 
 		case "SUM":
 
@@ -229,7 +229,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			registroDestino := palabras[1]
 			registroOrigen := strings.TrimRight(palabras[2], "\n")
 
-			log.Printf("TID: %d - Ejecutando: SUM - %s %s", unProceso.Tcb.Tid, registroDestino, registroOrigen)
+			log.Printf("TID: %d - Ejecutando: SUM - %s %s", unProceso.Tid, registroDestino, registroOrigen)
 
 			valorDestino, err := ObtenerValorDeRegistro(registroDestino, unProceso)
 
@@ -250,7 +250,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			SetearValorRegistro(registroDestino, unProceso, suma)
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado SUM - %s = %d", unProceso.Tcb.Tid, registroDestino, suma)
+			log.Printf("TID: %d - Ejecutado SUM - %s = %d", unProceso.Tid, registroDestino, suma)
 
 		case "SUB":
 
@@ -259,7 +259,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			registroDestino := palabras[1]
 			registroOrigen := strings.TrimRight(palabras[2], "\n")
 
-			log.Printf("TID: %d - Ejecutando: SUB - %s %s", unProceso.Tcb.Tid, registroDestino, registroOrigen)
+			log.Printf("TID: %d - Ejecutando: SUB - %s %s", unProceso.Tid, registroDestino, registroOrigen)
 
 			var valorDestino, valorOrigen uint32
 			var err error
@@ -283,7 +283,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			SetearValorRegistro(registroDestino, unProceso, resta)
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado SUB - %s = %d", unProceso.Tcb.Tid, registroDestino, resta)
+			log.Printf("TID: %d - Ejecutado SUB - %s = %d", unProceso.Tid, registroDestino, resta)
 
 		case "JNZ":
 
@@ -301,7 +301,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			valorRegistro, err := ObtenerValorDeRegistro(registro, unProceso)
 
-			log.Printf("TID: %d - Ejecutando: JNZ - %s %s", unProceso.Tcb.Tid, registro, instruccion)
+			log.Printf("TID: %d - Ejecutando: JNZ - %s %s", unProceso.Tid, registro, instruccion)
 
 			if err != nil {
 				log.Println("Error al obtener valor de registro")
@@ -310,9 +310,9 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			if valorRegistro != 0 {
 				unProceso.Registros.PC = valorInt32
-				log.Printf("TID: %d - Ejecutado JNZ, se ha actualizado el PC a %d", unProceso.Tcb.Tid, valorInt32)
+				log.Printf("TID: %d - Ejecutado JNZ, se ha actualizado el PC a %d", unProceso.Tid, valorInt32)
 			} else {
-				log.Printf("TID: %d - Ejecutado JNZ, el valor del registro es 0, no se ha actualizado el PC", unProceso.Tcb.Tid)
+				log.Printf("TID: %d - Ejecutado JNZ, el valor del registro es 0, no se ha actualizado el PC", unProceso.Tid)
 				unProceso.Registros.PC++
 			}
 			instruccionEjecutada = true
@@ -324,7 +324,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			registro := palabras[1]
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado LOG, el valor del registro es %s", unProceso.Tcb.Tid, registro)
+			log.Printf("TID: %d - Ejecutado LOG, el valor del registro es %s", unProceso.Tid, registro)
 
 		case "READ_MEM":
 
@@ -333,7 +333,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			registroDatos := palabras[1]
 			registroDireccion := strings.TrimRight(palabras[2], "\n")
 
-			log.Printf("TID: %d - Ejecutando: READ_MEM - %s %s", unProceso.Tcb.Tid, registroDatos, registroDireccion)
+			log.Printf("TID: %d - Ejecutando: READ_MEM - %s %s", unProceso.Tid, registroDatos, registroDireccion)
 
 			// Obtener la dirección lógica del registroDireccion
 			// (falta verificar si la direccion logica es lo mismo que el valor del registro)
@@ -366,7 +366,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			}
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado READ_MEM - %s = %d", unProceso.Tcb.Tid, registroDatos, valorMemoria)
+			log.Printf("TID: %d - Ejecutado READ_MEM - %s = %d", unProceso.Tid, registroDatos, valorMemoria)
 
 		case "WRITE_MEM":
 
@@ -376,7 +376,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			registroDatos := palabras[1]
 			registroDireccion := strings.TrimRight(palabras[2], "\n")
 
-			log.Printf("TID: %d - Ejecutando: WRITE_MEM - %s %s", unProceso.Tcb.Tid, registroDatos, registroDireccion)
+			log.Printf("TID: %d - Ejecutando: WRITE_MEM - %s %s", unProceso.Tid, registroDatos, registroDireccion)
 
 			direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
 
@@ -410,14 +410,14 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			}
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado WRITE_MEM - Valor %d escrito en la dirección física %d", unProceso.Tcb.Tid, valorDatos, direccionFisica)
+			log.Printf("TID: %d - Ejecutado WRITE_MEM - Valor %d escrito en la dirección física %d", unProceso.Tid, valorDatos, direccionFisica)
 
 		case "DUMP_MEMORY":
 			unProceso.Registros.PC++
 			DumpMemory(&unProceso.Tcb)
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado DUMP_MEMORY", unProceso.Tcb.Tid)
+			log.Printf("TID: %d - Ejecutado DUMP_MEMORY", unProceso.Tid)
 
 		case "IO":
 			unProceso.Registros.PC++
@@ -426,10 +426,10 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 				log.Println("Error al convertir el tiempo a entero:", err)
 				return nil, err
 			}
-			log.Printf("TID: %d - Ejecutando: IO - El valor del tiempo es %d", unProceso.Tcb.Tid, palabras[1])
+			log.Printf("TID: %d - Ejecutando: IO - El valor del tiempo es %d", unProceso.Tid, palabras[1])
 			IO(&unProceso.Tcb, tiempo)
 
-			log.Printf("TID: %d - Ejecutado IO - El valor del tiempo es %d", unProceso.Tcb.Tid, tiempo)
+			log.Printf("TID: %d - Ejecutado IO - El valor del tiempo es %d", unProceso.Tid, tiempo)
 
 		case "PROCESS_CREATE":
 			unProceso.Registros.PC++
@@ -447,7 +447,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			ProcessCreate(&unProceso.Tcb, archivo, tamanio, prioridad)
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado PROCESS_CREATE - El archivo es %s, el tamaño es %d y la prioridad es %d", unProceso.Tcb.Tid, archivo, tamanio, prioridad)
+			log.Printf("TID: %d - Ejecutado PROCESS_CREATE - El archivo es %s, el tamaño es %d y la prioridad es %d", unProceso.Tid, archivo, tamanio, prioridad)
 
 		case "THREAD_CREATE":
 			unProceso.Registros.PC++
@@ -460,7 +460,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			ThreadCreate(&unProceso.Tcb, archivo, prioridad)
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado THREAD_CREATE - El archivo es %s y la prioridad es %d", unProceso.Tcb.Tid, archivo, prioridad)
+			log.Printf("TID: %d - Ejecutado THREAD_CREATE - El archivo es %s y la prioridad es %d", unProceso.Tid, archivo, prioridad)
 
 		case "THREAD_JOIN":
 			unProceso.Registros.PC++
@@ -472,7 +472,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			ThreadJoin(&unProceso.Tcb, tid)
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado THREAD_JOIN - El TID es %d", unProceso.Tcb.Tid, tid)
+			log.Printf("TID: %d - Ejecutado THREAD_JOIN - El TID es %d", unProceso.Tid, tid)
 
 		case "THREAD_CANCEL":
 			unProceso.Registros.PC++
@@ -484,7 +484,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			ThreadCancel(&unProceso.Tcb, tid)
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado THREAD_CANCEL - El TID es %d", unProceso.Tcb.Tid, tid)
+			log.Printf("TID: %d - Ejecutado THREAD_CANCEL - El TID es %d", unProceso.Tid, tid)
 
 		case "MUTEX_CREATE":
 			unProceso.Registros.PC++
@@ -492,7 +492,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			MutexCreate(&unProceso.Tcb, recurso)
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado MUTEX_CREATE - El recurso es %s", unProceso.Tcb.Tid, recurso)
+			log.Printf("TID: %d - Ejecutado MUTEX_CREATE - El recurso es %s", unProceso.Tid, recurso)
 
 		case "MUTEX_LOCK":
 			unProceso.Registros.PC++
@@ -500,7 +500,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			MutexLock(&unProceso.Tcb, recurso)
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado MUTEX_LOCK - El recurso es %s", unProceso.Tcb.Tid, recurso)
+			log.Printf("TID: %d - Ejecutado MUTEX_LOCK - El recurso es %s", unProceso.Tid, recurso)
 
 		case "MUTEX_UNLOCK":
 			unProceso.Registros.PC++
@@ -508,24 +508,24 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			MutexUnlock(&unProceso.Tcb, recurso)
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado MUTEX_UNLOCK - El recurso es %s", unProceso.Tcb.Tid, recurso)
+			log.Printf("TID: %d - Ejecutado MUTEX_UNLOCK - El recurso es %s", unProceso.Tid, recurso)
 
 		case "THREAD_EXIT":
 			unProceso.Registros.PC++
 			ThreadExit(&unProceso.Tcb)
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado THREAD_EXIT", unProceso.Tcb.Tid)
+			log.Printf("TID: %d - Ejecutado THREAD_EXIT", unProceso.Tid)
 
 		case "PROCESS_EXIT":
 			unProceso.Registros.PC++
 			ProcessExit(&unProceso.Tcb)
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado PROCESS_EXIT", unProceso.Tcb.Tid)
+			log.Printf("TID: %d - Ejecutado PROCESS_EXIT", unProceso.Tid)
 		}
 		if instruccionEjecutada {
-			log.Printf("## TID: %d - Actualizo contexto de ejecucion", unProceso.Tcb.Tid)
+			log.Printf("## TID: %d - Actualizo contexto de ejecucion", unProceso.Tid)
 
 			return nil, err
 		}
@@ -536,17 +536,17 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 func CheckInterrupt(unProceso *globalvar.ContextoEjecucion) (bool, error) {
 
-	respuesta, err1 := PedirInterrupcionAKernel(unProceso.Tcb.Tid)
+	respuesta, err1 := PedirInterrupcionAKernel(unProceso.Tid)
 
 	if err1 != nil {
 		log.Printf("Error al codificar la solicitud JSON: %v", err1)
 		return false, err1
 	}
 
-	log.Printf("PID: %d, TID: %d - Verificando si hay interrupción", unProceso.Tcb.Pcb.Pid, unProceso.Tcb.Tid)
+	log.Printf("PID: %d, TID: %d - Verificando si hay interrupción", unProceso.Pid, unProceso.Tid)
 
 	if respuesta {
-		log.Printf("PID: %d, TID: %d - Se ha detectado una interrupción", unProceso.Tcb.Pcb.Pid, unProceso.Tcb.Tid)
+		log.Printf("PID: %d, TID: %d - Se ha detectado una interrupción", unProceso.Pid, unProceso.Tid)
 
 		// Guardar el contexto de ejecución en memoria
 		err := GuardarContextoEnMemoria(unProceso)
@@ -555,20 +555,20 @@ func CheckInterrupt(unProceso *globalvar.ContextoEjecucion) (bool, error) {
 			return false, err
 		}
 
-		err2 := DevolverTIDAlKernel(unProceso.Tcb.Tid, "Interrupción detectada")
+		err2 := DevolverTIDAlKernel(unProceso.Tid, "Interrupción detectada")
 
 		if err2 != nil {
 			log.Println("Error al guardar el contexto en memoria")
 			return false, err2
 		}
 
-		log.Printf("PID: %d, TID: %d - Contexto guardado y devuelto al Kernel", unProceso.Tcb.Pcb.Pid, unProceso.Tcb.Tid)
+		log.Printf("PID: %d, TID: %d - Contexto guardado y devuelto al Kernel", unProceso.Pid, unProceso.Tid)
 
 		return true, nil
 	}
 
 	//No hay interrupción, continuar con la ejecución
-	log.Printf("PID: %d, TID: %d - No se ha detectado interrupción", unProceso.Tcb.Pcb.Pid, unProceso.Tcb.Tid)
+	log.Printf("PID: %d, TID: %d - No se ha detectado interrupción", unProceso.Pid, unProceso.Tid)
 
 	// Retornar false indicando que no hubo interrupción
 	return false, nil
@@ -678,7 +678,7 @@ func GuardarContextoEnMemoria(unProceso *globalvar.ContextoEjecucion) error {
 		return fmt.Errorf("respuesta no exitosa de memoria: %s", resp.Status)
 	}
 
-	log.Printf("contexto de ejecucion del PID %d devuelto a memoria exitosamente.", unProceso.Tcb.Pcb.Pid)
+	log.Printf("contexto de ejecucion del PID %d devuelto a memoria exitosamente.", unProceso.Pid)
 	return nil
 
 }

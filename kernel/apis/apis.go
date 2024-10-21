@@ -16,7 +16,7 @@ import (
 // ------------------ Recibir Funciones ---------------\\
 
 func DesbloqHilo(w http.ResponseWriter, r *http.Request) {
-	var paquete globalvar.Paquete_Tcb
+	var paquete globals.Paquete_Tcb
 	err := commons.DecodificarJSON(w, r, &paquete)
 	if err != nil {
 		return
@@ -46,8 +46,8 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 
 	switch paquete.Motivo {
 	case "desalojo":
-		planCorto.InsertarHiloReady(globalvar.ColaExec)
-		globalvar.ColaExec = nil
+		planCorto.InsertarHiloReady(globals.ColaExec)
+		globals.ColaExec = nil
 		planCorto.ReadyToExec()
 	}
 }
@@ -80,7 +80,7 @@ func RecibirSyscall(w http.ResponseWriter, r *http.Request) {
 }
 
 // Clasifica la Syscall y ejecuta segun corresponda
-func Syscall(motivo string, TcbSolicitante *globalvar.Tcb, params []string) {
+func Syscall(motivo string, TcbSolicitante *globals.Tcb, params []string) {
 
 	globals.LogMin("syscall", TcbSolicitante.Pcb.Pid, TcbSolicitante.Tid, motivo)
 	switch motivo {

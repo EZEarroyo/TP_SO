@@ -1,26 +1,10 @@
 package globalvar
 
-import "sync"
-
-type Pcb struct {
-	Pid   int
-	Tid   []int
-	Mutex []sync.Mutex
-}
-type Tcb struct {
+type ContextoEjecucion struct {
 	Tid       int
-	Prioridad int
-	Pcb       *Pcb
-	//instrucciones en caso de dejarlas en el tcb y NO en archivo
-	Instrucciones []string
+	Pid       int
+	Registros Registros
 }
-
-type NewProc struct {
-	Pcb       *Pcb
-	Prioridad int
-	Espacio   int
-}
-
 type Registros struct {
 	PC     uint32 `json:"pc"`
 	AX     uint32 `json:"ax"`
@@ -35,26 +19,7 @@ type Registros struct {
 	Limite uint32 `json:"limite"`
 }
 
-type ContextoEjecucion struct {
-	Tcb       Tcb
-	Registros Registros
-}
-
-var ColaNew []NewProc = []NewProc{}
-var ColaReady []*Tcb = []*Tcb{}
-var ColaMultiPrio [][]*Tcb = [][]*Tcb{} // ColaMultiPrio [Prioridad][Hilos]
-var ColaExec *Tcb
-var ColaBlock []*Tcb = []*Tcb{}
-var ColaExit []*Tcb = []*Tcb{}
-var ContProcesos int = 0
-
-var PrioridadMinima int = 8
-
-type Paquete_Tcb struct {
-	Tcb *Tcb `json:"tcb"`
-}
-
-//el kernel no envia el hilo completo, sino TID y PID
+// el kernel no envia el hilo completo, sino TID y PID
 type Paquete_TidPid struct {
 	Tid int `json:"tid"`
 	Pid int `json:"pid"`
@@ -62,7 +27,7 @@ type Paquete_TidPid struct {
 
 type Paquete_Syscall struct {
 	Motivo string `json:"motivo"`
-	Tcb    *Tcb   `json:"tcb"`
+	//Tcb    *Tcb   `json:"tcb"` 			// ACTUALIZAR SYSCALLS
 	Param0 string `json:"param0,omitempty"`
 	Param1 string `json:"param1,omitempty"`
 	Param2 string `json:"param2,omitempty"`

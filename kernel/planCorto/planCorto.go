@@ -6,7 +6,6 @@ import (
 
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
-	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
 var encolar_ready sync.Mutex
@@ -14,7 +13,7 @@ var encolar_ready sync.Mutex
 //----------------- Planificador Corto ----------------\\
 
 // Se debe pasar el tipo de algoritmo por parametro para no generar un buble de dependencias
-func InsertarHiloReady(hilo *globalvar.Tcb) {
+func InsertarHiloReady(hilo *globals.Tcb) {
 	switch globals.Config.SchedulerAlgorithm {
 	case "FIFO":
 		InsertarFifo(hilo)
@@ -25,25 +24,25 @@ func InsertarHiloReady(hilo *globalvar.Tcb) {
 	}
 }
 
-func InsertarFifo(nuevoHilo *globalvar.Tcb) {
+func InsertarFifo(nuevoHilo *globals.Tcb) {
 
 	encolar_ready.Lock()
-	globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo)
+	globals.ColaReady = append(globals.ColaReady, nuevoHilo)
 	encolar_ready.Unlock()
 }
 
-func InsertarPrioridades(nuevoHilo *globalvar.Tcb) { //Inserta un hilo nuevo y ordena la cola
+func InsertarPrioridades(nuevoHilo *globals.Tcb) { //Inserta un hilo nuevo y ordena la cola
 
 	encolar_ready.Lock()
 
-	globalvar.ColaReady = append(globalvar.ColaReady, nuevoHilo)
-	readyAnterior := append(globalvar.ColaReady[:0:0], globalvar.ColaReady...)
-	var aux []*globalvar.Tcb
-	globalvar.ColaReady = make([]*globalvar.Tcb, 0)
+	globals.ColaReady = append(globals.ColaReady, nuevoHilo)
+	readyAnterior := append(globals.ColaReady[:0:0], globals.ColaReady...)
+	var aux []*globals.Tcb
+	globals.ColaReady = make([]*globals.Tcb, 0)
 
 	// Ordena la colaReady segun la prioridad
 	// Cuando se encuentran prioridades iguales se decide por FIFO
-	for i := 0; i < globalvar.PrioridadMinima; i++ {
+	for i := 0; i < globals.PrioridadMinima; i++ {
 		for j := 0; j < len(readyAnterior); j++ {
 			if readyAnterior[j].Prioridad == i {
 				aux = append(aux, readyAnterior[j])
@@ -51,36 +50,36 @@ func InsertarPrioridades(nuevoHilo *globalvar.Tcb) { //Inserta un hilo nuevo y o
 				j--
 			}
 		}
-		globalvar.ColaReady = append(globalvar.ColaReady, aux...)
-		aux = make([]*globalvar.Tcb, 0)
+		globals.ColaReady = append(globals.ColaReady, aux...)
+		aux = make([]*globals.Tcb, 0)
 	}
 
 	encolar_ready.Unlock()
-	if len(globalvar.ColaReady) > 0 && globalvar.ColaExec != nil {
-		if globalvar.ColaReady[0].Prioridad < globalvar.ColaExec.Prioridad {
+	if len(globals.ColaReady) > 0 && globals.ColaExec != nil {
+		if globals.ColaReady[0].Prioridad < globals.ColaExec.Prioridad {
 			funcs.DesalojarHilo()
 		}
 	}
 }
-func InsertarMulticolas(nuevoHilo *globalvar.Tcb) {
+func InsertarMulticolas(nuevoHilo *globals.Tcb) {
 	// Instancia las colas de prioridad en caso de no existir todavia
 	// len() devuelve la cantidad de ranuras existentes. Cuenta el 0 como uno mas, si tenemos 7 prioridades, necesitamos 8 ranuras
-	// Estando hecho deberia ser: len() == k+1 && globalvar.PrioridadMinima == k
-	if len(globalvar.ColaMultiPrio) <= globalvar.PrioridadMinima {
-		for i := len(globalvar.ColaMultiPrio) - 1; i <= globalvar.PrioridadMinima; i++ {
-			if len(globalvar.ColaMultiPrio) <= i { // Si la cola de prioridad no existe, crea una vacia
-				sliceVacio := []*globalvar.Tcb{}
-				globalvar.ColaMultiPrio = append(globalvar.ColaMultiPrio, sliceVacio)
+	// Estando hecho deberia ser: len() == k+1 && globals.PrioridadMinima == k
+	if len(globals.ColaMultiPrio) <= globals.PrioridadMinima {
+		for i := len(globals.ColaMultiPrio) - 1; i <= globals.PrioridadMinima; i++ {
+			if len(globals.ColaMultiPrio) <= i { // Si la cola de prioridad no existe, crea una vacia
+				sliceVacio := []*globals.Tcb{}
+				globals.ColaMultiPrio = append(globals.ColaMultiPrio, sliceVacio)
 			}
 		}
 	}
 	// Inserta el hilo en la cola de prioridad correspondiente
-	globalvar.ColaMultiPrio[nuevoHilo.Prioridad] = append(globalvar.ColaMultiPrio[nuevoHilo.Prioridad], nuevoHilo)
+	globals.ColaMultiPrio[nuevoHilo.Prioridad] = append(globals.ColaMultiPrio[nuevoHilo.Prioridad], nuevoHilo)
 	ChequearDesalojo()
 }
 func ChequearDesalojo() {
-	for i := 0; i <= globalvar.PrioridadMinima; i++ {
-		if len(globalvar.ColaMultiPrio[i]) != 0 && i < globalvar.ColaExec.Prioridad {
+	for i := 0; i <= globals.PrioridadMinima; i++ {
+		if len(globals.ColaMultiPrio[i]) != 0 && i < globals.ColaExec.Prioridad {
 			interrupcion = true
 			break // o return
 		}
@@ -89,8 +88,8 @@ func ChequearDesalojo() {
 
 func SeleccionarColaPrioritaria() {
 	/*
-		for i := 0; i <= globalvar.PrioridadMinima; i++ {
-			if len(globalvar.ColaMultiPrio[i]) != 0 {
+		for i := 0; i <= globals.PrioridadMinima; i++ {
+			if len(globals.ColaMultiPrio[i]) != 0 {
 				interrupcion = true
 				time.Sleep(300 * time.Millisecond)
 				RRMulticola(i)
@@ -119,7 +118,7 @@ func RRMulticola(i int) {
 			}
 			if quantumCompletado {
 				quantumCompletado = false
-				globals.LogMin("finQuantum", globalvar.ColaExec.Pcb.Pid, globalvar.ColaExec.Tid, "")
+				globals.LogMin("finQuantum", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, "")
 				funcs.DesalojarHilo()
 				break
 			}
@@ -158,24 +157,24 @@ func ReadyToExec() {
 	if globals.Config.SchedulerAlgorithm == "CMN" {
 		SeleccionarColaPrioritaria()
 	} else { // FIFO o PRIORIDADES
-		if len(globalvar.ColaReady) != 0 {
-			globalvar.ColaExec = globalvar.ColaReady[0]
-			if len(globalvar.ColaReady) > 1 {
-				globalvar.ColaReady = append(globalvar.ColaReady[:0], globalvar.ColaReady[1:]...)
+		if len(globals.ColaReady) != 0 {
+			globals.ColaExec = globals.ColaReady[0]
+			if len(globals.ColaReady) > 1 {
+				globals.ColaReady = append(globals.ColaReady[:0], globals.ColaReady[1:]...)
 			} else {
-				globalvar.ColaReady = make([]*globalvar.Tcb, 0)
+				globals.ColaReady = make([]*globals.Tcb, 0)
 			}
-			funcs.MandarHiloCPU(globalvar.ColaExec.Tid, globalvar.ColaExec.Pcb.Pid)
+			funcs.MandarHiloCPU(globals.ColaExec.Tid, globals.ColaExec.Pcb.Pid)
 		}
 	}
 }
 
 /*
-func BloquearHilo(hilo *globalvar.Tcb, motivo string) {
+func BloquearHilo(hilo *globals.Tcb, motivo string) {
 
-	globalvar.ColaBlock = append(globalvar.ColaBlock, globalvar.ColaExec)
+	globals.ColaBlock = append(globals.ColaBlock, globals.ColaExec)
 }
-func BlockToReady(hilo *globalvar.Tcb) {
+func BlockToReady(hilo *globals.Tcb) {
 
 }
 */

@@ -4,6 +4,7 @@ import (
 	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
+	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
@@ -18,7 +19,7 @@ func InformarAMemoria[t any](instancia any, mensaje string) bool {
 }
 
 // Notifica a Memoria que debe hacer un DumpMemory sobre el proceso
-func DumpMemory(hilo *globalvar.Tcb) {
+func DumpMemory(hilo *globals.Tcb) {
 	paquete := globalvar.Paquete_TidPid{
 		Tid: hilo.Tid,
 		Pid: hilo.Pcb.Pid,
@@ -87,8 +88,8 @@ func DesalojarHilo() {
 //---------------------- HILOS ------------------------\\
 
 func ExisteHilo(tid int) bool {
-	/*	for i := 0; i < len(globalvar.colaReady); i++ {
-			if globalvar.colaReady[i].Tid == tid {
+	/*	for i := 0; i < len(globals.colaReady); i++ {
+			if globals.colaReady[i].Tid == tid {
 				return true
 			}
 		}
@@ -98,22 +99,22 @@ func ExisteHilo(tid int) bool {
 
 //---------------------- MUTEX ------------------------\\
 
-func CrearMutex(pcb *globalvar.Pcb) {
+func CrearMutex(pcb *globals.Pcb) {
 
 }
-func ExisteMutex(pcb *globalvar.Pcb, mutexBuscado int) bool {
+func ExisteMutex(pcb *globals.Pcb, mutexBuscado int) bool {
 	// mutexBuscado debe ser comparado con mutex.sema
 	return true
 }
-func EstadoMutex(pcb *globalvar.Tcb, mutexBuscado int) int { // devuelve el hilo que tiene el mutex tomado. en caso de estar libre devolver -1
+func EstadoMutex(pcb *globals.Tcb, mutexBuscado int) int { // devuelve el hilo que tiene el mutex tomado. en caso de estar libre devolver -1
 	// mutexBuscado debe ser comparado con mutex.sema
 	return 0
 }
 
 // ------------------ Extra Multicolas --------------------\\
 func EncontrarColaPrioritaria() int {
-	for i := 0; i <= globalvar.PrioridadMinima; i++ {
-		if len(globalvar.ColaMultiPrio[i]) != 0 {
+	for i := 0; i <= globals.PrioridadMinima; i++ {
+		if len(globals.ColaMultiPrio[i]) != 0 {
 			return i
 		}
 	}

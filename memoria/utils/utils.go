@@ -191,15 +191,8 @@ func DevolverInstruccionACPU(w http.ResponseWriter, r *http.Request) {
 
 var contextos = []globalvar.ContextoEjecucion{
 	{
-		Tcb: globalvar.Tcb{
-			Tid:       1,
-			Prioridad: 5,
-			Pcb: &globalvar.Pcb{
-				Pid:   100,
-				Tid:   []int{1, 2, 3},
-				Mutex: []sync.Mutex{},
-			},
-		},
+		Tid: 1,
+		Pid: 100,
 		Registros: globalvar.Registros{
 			PC:     0,
 			AX:     1,
@@ -219,7 +212,7 @@ var contextos = []globalvar.ContextoEjecucion{
 // Función para buscar el contexto de ejecución
 func buscarContexto(pid int, tid int) *globalvar.ContextoEjecucion {
 	for _, contexto := range contextos {
-		if contexto.Tcb.Pcb.Pid == pid && contexto.Tcb.Tid == tid {
+		if contexto.Pid == pid && contexto.Tid == tid {
 			return &contexto
 		}
 	}

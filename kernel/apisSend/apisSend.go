@@ -58,10 +58,10 @@ func EnviarPaquete[tipoPaquete any](paquete tipoPaquete, destino string, url str
 // ----------------- Mensajes a Kernel ----------------\\
 
 // Generar una Syscall propia para ejecutar funciones simultaneamente al programa actual
-func GenerarSyscall(name string, tcb *globalvar.Tcb, params []string) {
+func GenerarSyscall(name string, tcb *globals.Tcb, params []string) {
 	paquete := globalvar.Paquete_Syscall{
 		Motivo: name,
-		Tcb:    tcb,
+		//Tcb:    tcb,
 		Param0: params[0],
 		Param1: params[1],
 		Param2: params[2],
@@ -80,8 +80,8 @@ func GenerarSyscall(name string, tcb *globalvar.Tcb, params []string) {
 }
 
 // Bloquear un Hilo simultaneamente al programa actual
-func GenerarBloqHilo(tcb *globalvar.Tcb) {
-	paquete := globalvar.Paquete_Tcb{
+func GenerarBloqHilo(tcb *globals.Tcb) {
+	paquete := globals.Paquete_Tcb{
 		Tcb: tcb,
 	}
 	body, err := json.Marshal(paquete)
@@ -93,8 +93,8 @@ func GenerarBloqHilo(tcb *globalvar.Tcb) {
 }
 
 // Desbloquear un Hilo simultaneamente al programa actual
-func GenerarDesbloqHilo(tcb *globalvar.Tcb) {
-	paquete := globalvar.Paquete_Tcb{
+func GenerarDesbloqHilo(tcb *globals.Tcb) {
+	paquete := globals.Paquete_Tcb{
 		Tcb: tcb,
 	}
 	body, err := json.Marshal(paquete)
@@ -108,10 +108,10 @@ func GenerarDesbloqHilo(tcb *globalvar.Tcb) {
 // EXTRAS
 func MostrarColas(w http.ResponseWriter, r *http.Request) {
 	respuesta, err := json.Marshal(map[string]interface{}{
-		"ready":    globalvar.ColaReady,
-		"blocked":  globalvar.ColaBlock,
-		"running":  globalvar.ColaExec,
-		"finished": globalvar.ColaExit,
+		"ready":    globals.ColaReady,
+		"blocked":  globals.ColaBlock,
+		"running":  globals.ColaExec,
+		"finished": globals.ColaExit,
 	})
 	if err != nil {
 		http.Error(w, "Error al codificar los datos como JSON", http.StatusInternalServerError)
@@ -119,9 +119,9 @@ func MostrarColas(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusOK)
 	w.Write(respuesta)
-	log.Printf("ColaNew: %d", len(globalvar.ColaNew))
-	log.Printf("ColaReady: %d", len(globalvar.ColaReady))
-	log.Printf("ColaBlock: %d", len(globalvar.ColaBlock))
-	log.Printf("ColaExit: %d", len(globalvar.ColaExit))
+	log.Printf("ColaNew: %d", len(globals.ColaNew))
+	log.Printf("ColaReady: %d", len(globals.ColaReady))
+	log.Printf("ColaBlock: %d", len(globals.ColaBlock))
+	log.Printf("ColaExit: %d", len(globals.ColaExit))
 
 }
