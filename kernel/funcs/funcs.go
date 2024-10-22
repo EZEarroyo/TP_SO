@@ -28,7 +28,7 @@ func DumpMemory(hilo *globals.Tcb) {
 	res := apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "DumpMemory", &wg, true)
 	apisSend.GenerarBloqHilo(hilo)
 	wg.Wait()
-	if res == "200 OK" {
+	if res {
 		apisSend.GenerarDesbloqHilo(hilo)
 	} else {
 		apisSend.GenerarSyscall("THREAD_CANCEL", hilo, make([]string, 3)) // Finalizar Hilo
@@ -53,11 +53,7 @@ func SolicitarMemoria(espacio int) bool {
 	var wg sync.WaitGroup
 	res := apisSend.EnviarPaquete[globalvar.Paquete_int](paquete, "memoria", "SolicitudEspacio", &wg, true)
 	wg.Wait()
-	if res == "200 OK" {
-		return true
-	} else {
-		return false
-	}
+	return res
 }
 
 func InformarMemoria() {
@@ -119,4 +115,41 @@ func EncontrarColaPrioritaria() int {
 		}
 	}
 	return -1
+}
+
+// ------------------ EXTRAS --------------------\\
+
+/*
+func BuscarEstadoPorCola(cola *[]*globals.Tcb) string {
+	switch cola {
+	case &globals.ColaReady:
+		return "READY"
+	case &globals.ColaBlock:
+		return "BLOCKED"
+	case &globals.ColaExec:
+		return "EXEC"
+	case &globals.ColaExit:
+		return "EXIT"
+	default:
+		fmt.Printf("Cola desconocida")
+		return ""
+	}
+}
+*/
+
+func BuscarProcesoPorPid(pid int) *globals.Pcb {
+	for _, proceso := range globals.ColaProcesos {
+		if proceso.Pid == pid {
+			return proceso
+		}
+	}
+	return nil
+}
+func BuscarHiloPorPidYTid(cola *[]*globals.Tcb, pid int, Tid int) *globals.Tcb {
+	for _, tcb := range *cola {
+		if tcb.Pcb.Pid == pid && tcb.Tid == Tid {
+			return tcb
+		}
+	}
+	return nil
 }

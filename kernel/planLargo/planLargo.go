@@ -2,8 +2,10 @@ package planLargo
 
 import (
 	"fmt"
+	"log"
 	"sync"
 
+	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/kernel/planCorto"
@@ -15,37 +17,46 @@ var encolar_new sync.Mutex
 
 //----------------- PROCESOS ----------------\\
 
-func CrearProceso(espacio int, prioridad int) {
-
-	crear_proceso.Lock()
-
+func CrearProceso(path string, tamanio int, prioridad int) {
 	nuevoProceso := &globals.Pcb{
-		Pid:   globals.ContProcesos,
-		Tid:   make([]int, 0),
-		Mutex: make([]sync.Mutex, 0),
+		Pid:          globals.ContProcesos,
+		ContadorTids: 0,
+		Tids:         []*globals.Tcb{},
+		Mutexs:       []globals.Mutex_type{},
+		Estado:       "NEW",
+		Path:         path,
 	}
 	globals.ContProcesos++
 
-	crear_proceso.Unlock()
-
+	// Añadir el proceso a la cola PROCESS de forma segura
+	globals.Mutex_ColaProcesos.Lock()
+	globals.ColaProcesos = append(globals.ColaProcesos, nuevoProceso) // Mover el proceso a la cola READY
+	globals.Mutex_ColaProcesos.Unlock()
 	globals.LogMin("crearProc", nuevoProceso.Pid, 0, "")
 
 	if len(globals.ColaNew) == 0 {
-		if funcs.SolicitarMemoria(espacio) { // Si hay memoria disponible se crea el hilo, sino se encola el proceso a NEW
-			CrearHilo(0, prioridad, nuevoProceso)
+		if funcs.SolicitarMemoria(tamanio) { // Si hay memoria disponible se crea el hilo, sino se encola el proceso a NEW
+			CrearHilo(nuevoProceso, prioridad, nuevoProceso.Path)
 			return
 		}
 	}
-	encolar_new.Lock()
-	x := globals.NewProc{
-		Pcb:       nuevoProceso,
-		Prioridad: prioridad,
-		Espacio:   espacio,
+
+	// Añadir el proceso a la cola NEW de forma segura
+	x := &globals.NewProc{
+		Pcb:            nuevoProceso,
+		PrioridadHilo0: prioridad,
+		Tamanio:        tamanio,
 	}
+	globals.Mutex_ColaNew.Lock()
 	globals.ColaNew = append(globals.ColaNew, x)
-	encolar_new.Unlock()
+	globals.Mutex_ColaNew.Unlock()
+
+	// Notificar al planificador que hay un nuevo proceso en la cola NEW
+	globals.SemaforoColaNew <- struct{}{}
 }
-func FinalizarProceso(proceso *globals.Pcb) {
+
+/*
+unc FinalizarProceso(proceso *globals.Pcb) {
 	//INFORMAR A MEMORIA -> faltaimplementar
 	respuesta := funcs.InformarAMemoria[*globals.Pcb](proceso, "finProc")
 	if respuesta {
@@ -63,15 +74,37 @@ func FinalizarProceso(proceso *globals.Pcb) {
 	globals.LogMin("finProc", proceso.Pid, 0, "")
 	ActualizarNew()
 }
+*/
+
+// FINALIZAR_PROCESO
+func FinalizarProceso(pid int) {
+	// colas que deben ser revisadas
+	if apisSend.InformarMemoriaProceso(pid) {
+		for i, cola := range globals.ColaProcesos {
+			if cola.Pid == pid {
+				for _, hilo := range globals.ColaProcesos[i].Tids {
+					FinalizarHilo(hilo.Pcb.Pid, hilo.Tid)
+				}
+				globals.ColaProcesos = append(globals.ColaProcesos[:i], globals.ColaProcesos[i+1:]...)
+				break
+			}
+		}
+		// Liberar memoria después de mover todos los hilos
+		ActualizarNew()
+		fmt.Printf("## Finaliza el proceso %d y se libera memoria\n", pid)
+		globals.LogMin("finProc", pid, 0, "")
+	}
+}
+
 func ActualizarNew() {
 	if len(globals.ColaNew) > 0 {
-		espacio := globals.ColaNew[0].Espacio
-		if funcs.SolicitarMemoria(espacio) {
+		if funcs.SolicitarMemoria(globals.ColaNew[0].Tamanio) {
 			crear_hilo.Lock()
 
-			var nuevoProceso globals.NewProc
+			var nuevoProceso *globals.NewProc
 			nuevoProceso, globals.ColaNew = globals.ColaNew[0], globals.ColaNew[1:] // El primer elemento lo saca de ColaNew y lo pone en NuevoProceso
-			CrearHilo(0, nuevoProceso.Prioridad, nuevoProceso.Pcb)
+			CrearHilo(0, nuevoProceso.PrioridadHilo0, nuevoProceso.Pcb)
+
 			crear_hilo.Unlock()
 		}
 	}
@@ -79,26 +112,48 @@ func ActualizarNew() {
 
 //----------------- HILOS ----------------\\
 
-func CrearHilo(tid int, prio int, pcb *globals.Pcb) {
-	hilo := &globals.Tcb{
-		Tid:       tid,
-		Prioridad: prio,
-		Pcb:       pcb,
+// CREAR_HILO
+func CrearHilo(proceso *globals.Pcb, prioridad int, path string) {
+	nuevoHilo := &globals.Tcb{
+		Tid:       proceso.ContadorTids, // Tid autoincremental dentro del proceso
+		Prioridad: prioridad,
+		Estado:    "READY",
+		Pcb:       proceso, // Referencia al Pcb (proceso) al que pertenece este hilo
+		Path:      path,
 	}
-	pcb.Tid = append(pcb.Tid, tid)
-	globals.LogMin("crearHilo", hilo.Pcb.Pid, hilo.Tid, "")
-	if hilo.Prioridad > globals.PrioridadMinima {
-		globals.PrioridadMinima = hilo.Prioridad
-	}
-	planCorto.InsertarHiloReady(hilo)
+	proceso.Tids = append(proceso.Tids, nuevoHilo)
+	proceso.ContadorTids++
+	planCorto.InsertarHiloReady(nuevoHilo)
+	globals.LogMin("crearHilo", nuevoHilo.Pcb.Pid, nuevoHilo.Tid, "")
 }
-func FinalizarHilo(hilo *globals.Tcb) {
-	respuesta := funcs.InformarAMemoria[*globals.Tcb](hilo, "finHilo")
-	if respuesta {
-		// Pasar de Block a Ready a todos los hilos bloqueados por MUTEX o THREAD_JOIN
+
+// FINALIZAR_HILO
+func FinalizarHilo(pid int, Tid int) {
+	// Informar a Memoria la finalización del hilo
+	if funcs.InformarMemoria(pid, Tid) {
+
+		var tcbActual *globals.Tcb
+		var colaActual *[]*globals.Tcb
+		//if globals.ColaExec
+		colas := []*[]*globals.Tcb{&globals.ColaReady, &globals.ColaBlock, &globals.ColaExec}
+		for _, cola := range colas {
+			tcbActual = funcs.BuscarHiloPorPidYTid(cola, pid, Tid)
+			if tcbActual != nil {
+				colaActual = cola
+				break
+			}
+		}
+		if tcbActual == nil {
+			log.Printf("Hilo (%d:%d) no encontrado\n", pid, Tid)
+			return
+		}
+		// Mover el hilo a ColaExit
+		planCorto.MoverHilo(tcbActual, colaActual, &globals.ColaExit)
+		planCorto.DesbloquearHilosBloqueados() // FALTA!!
+		fmt.Printf("## (%d:%d) Hilo finalizado - Estado: EXIT\n", tcbActual.Pcb.Pid, tcbActual.Tid)
 	}
-	globals.LogMin("finHilo", hilo.Pcb.Pid, hilo.Tid, "")
 }
+
 func BloquearHilo(tcb *globals.Tcb, motivo string) {
 	globals.LogMin("bloq", tcb.Pcb.Pid, tcb.Tid, motivo)
 
