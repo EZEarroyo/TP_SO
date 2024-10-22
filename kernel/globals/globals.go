@@ -37,11 +37,12 @@ type Mutex_type struct {
 	idTcb int
 }
 type Tcb struct {
-	Tid       int    `json:"tid"` // Identificador único del hilo.
-	Prioridad int    `json:"prioridad"`
-	Estado    string `json:"estado"` // Estado del hilo: READY, EXEC, BLOCKED, EXIT.
-	Pcb       *Pcb   `json:"pid"`    // Referencia al PCB (proceso) al que pertenece este hilo.
-	Path      string `json:"path"`   // Path del archivo ejecutable.
+	Tid             int    `json:"tid"` // Identificador único del hilo.
+	Prioridad       int    `json:"prioridad"`
+	Estado          string `json:"estado"` // Estado del hilo: READY, EXEC, BLOCKED, EXIT.
+	Pcb             *Pcb   `json:"pid"`    // Referencia al PCB (proceso) al que pertenece este hilo.
+	Path            string `json:"path"`   // Path del archivo ejecutable.
+	HilosBloqueados []*Tcb `json:"hilosbloqueados"`
 }
 type NewProc struct {
 	Pcb            *Pcb
@@ -92,6 +93,9 @@ var SemaforoColaNew = make(chan struct{}, 1)   // Semáforo para NEW queue
 var SemaforoColaReady = make(chan struct{}, 1) // Semáforo para READY queue
 
 // ------------- Logs Minimos y Obligatorios --------------\\
+
+// MOTIVOS: "syscall" -- "crearProc" -- "crearHilo" -- "bloq" -- "finIO" -- "finQuantum" -- "finProc" --  "finHilo"
+// __________ syscall y bloq tiene param string
 func LogMin(motivo string, pidInt int, tidInt int, param string) {
 	pid := strconv.Itoa(pidInt)
 	var str string

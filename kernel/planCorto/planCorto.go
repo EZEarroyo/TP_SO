@@ -183,3 +183,81 @@ func BlockToReady(hilo *globals.Tcb) {
 
 }
 */
+
+func MoverHilo(hilo *globals.Tcb, destino string) {
+	SacarHiloDeCola(hilo)
+	hilo.Estado = destino
+	switch destino { //READY, EXEC, BLOCKED, EXIT
+	case "READY":
+		globals.Mutex_ColaReady.Lock()
+		InsertarHiloReady(hilo)
+		globals.Mutex_ColaReady.Unlock()
+	case "BLOCK":
+		globals.Mutex_ColaBlock.Lock()
+		globals.ColaBlock = append(globals.ColaBlock, hilo)
+		globals.Mutex_ColaBlock.Unlock()
+	case "EXIT":
+		globals.Mutex_ColaExit.Lock()
+		globals.ColaExit = append(globals.ColaExit, hilo)
+		globals.Mutex_ColaExit.Unlock()
+	case "EXEC":
+		globals.Mutex_ColaExec.Lock()
+		globals.ColaExec = hilo
+		funcs.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
+		globals.Mutex_ColaExec.Unlock()
+	}
+}
+func SacarHiloDeCola(hilo *globals.Tcb) {
+	switch hilo.Estado {
+	case "READY":
+		globals.Mutex_ColaReady.Lock()
+		for i, encolado := range globals.ColaReady {
+			if encolado.Tid == hilo.Tid && encolado.Pcb.Pid == hilo.Pcb.Pid {
+				globals.ColaReady = append(globals.ColaReady[:i], globals.ColaReady[i+1:]...)
+				break
+			}
+		}
+		globals.Mutex_ColaReady.Unlock()
+	case "BLOCKED":
+		globals.Mutex_ColaBlock.Lock()
+		for i, encolado := range globals.ColaBlock {
+			if encolado.Tid == hilo.Tid && encolado.Pcb.Pid == hilo.Pcb.Pid {
+				globals.ColaBlock = append(globals.ColaBlock[:i], globals.ColaBlock[i+1:]...)
+				break
+			}
+		}
+		globals.Mutex_ColaBlock.Unlock()
+	case "EXEC":
+		globals.Mutex_ColaExec.Lock()
+		if globals.ColaExec.Tid == hilo.Tid && globals.ColaExec.Pcb.Pid == hilo.Pcb.Pid {
+			globals.ColaExec = nil
+		}
+		globals.Mutex_ColaExec.Unlock()
+	}
+}
+
+/*
+func MoverHilo(tcb *globals.Tcb, colaActual *[]*globals.Tcb, nuevaCola *[]*globals.Tcb) {
+	nuevoEstado := funcs.BuscarEstadoPorCola(nuevaCola)
+	tcb.Estado = nuevoEstado
+	SacarHiloDeCola(colaActual, tcb.Pcb.Pid, tcb.Tid)
+	if nuevoEstado == "READY" {
+		InsertarHiloReady(tcb)
+	} else {
+		*nuevaCola = append(*nuevaCola, tcb)
+	}
+	fmt.Printf("## (%d:%d) Hilo pasa a %s\n", tcb.Pcb.Pid, tcb.Tid, nuevoEstado)
+}
+
+func SacarHiloDeCola(cola *[]*globals.Tcb, pid int, Tid int) bool {
+	for i, hilo := range *cola {
+		if hilo.Pcb.Pid == pid && hilo.Tid == Tid {
+			*cola = append((*cola)[:i], (*cola)[i+1:]...)
+			fmt.Printf("## (%d:%d) Hilo eliminado\n", pid, Tid)
+			return true
+		}
+	}
+	fmt.Printf("## (%d:%d) Hilo no encontrado\n", pid, Tid)
+	return false
+}
+*/

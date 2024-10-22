@@ -154,11 +154,37 @@ func BuscarProcesoPorPid(pid int) *globals.Pcb {
 	}
 	return nil
 }
-func BuscarHiloPorPidYTid(cola *[]*globals.Tcb, pid int, Tid int) *globals.Tcb {
-	for _, tcb := range *cola {
-		if tcb.Pcb.Pid == pid && tcb.Tid == Tid {
-			return tcb
+
+/*
+	func BuscarHiloPorPidYTid(cola *[]*globals.Tcb, pid int, Tid int) *globals.Tcb {
+		for _, tcb := range *cola {
+			if tcb.Pcb.Pid == pid && tcb.Tid == Tid {
+				return tcb
+			}
 		}
+		return nil
+	}
+*/
+func BuscarHiloPorPidYTid(cola string, pid int, Tid int) *globals.Tcb {
+	switch cola {
+	case "READY":
+		globals.Mutex_ColaReady.Lock()
+		for _, tcb := range globals.ColaReady {
+			if tcb.Pcb.Pid == pid && tcb.Tid == Tid {
+				globals.Mutex_ColaReady.Unlock()
+				return tcb
+			}
+		}
+		globals.Mutex_ColaReady.Unlock()
+	case "BLOCK":
+		globals.Mutex_ColaBlock.Lock()
+		for _, tcb := range globals.ColaBlock {
+			if tcb.Pcb.Pid == pid && tcb.Tid == Tid {
+				globals.Mutex_ColaBlock.Unlock()
+				return tcb
+			}
+		}
+		globals.Mutex_ColaBlock.Unlock()
 	}
 	return nil
 }
