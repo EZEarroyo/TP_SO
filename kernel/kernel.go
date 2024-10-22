@@ -22,21 +22,26 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /mensaje", commons.RecibirMensaje)
-	// Agregar más adelante otros handleFunc que hagan falta
 	mux.HandleFunc("/handshake", commons.HandshakeHandler)
 
 	// Externas
 	mux.HandleFunc("POST /Syscall", apis.RecibirSyscall)
 	mux.HandleFunc("POST /DevolverHilo", apis.RecibirHiloDevuelto)
 
+	// Syscalls
+	mux.HandleFunc("POST /PROCESS_CREATE", apis.HandleProcessCreate)
+	mux.HandleFunc("POST /PROCESS_EXIT", apis.HandlerProcessExit)
+	mux.HandleFunc("POST /THREAD_CREATE", apis.HandlerThreadCreate)
+	mux.HandleFunc("POST /THREAD_JOIN", apis.HandlerThreadJoin) // FALTA IMPLEMENTAR
+	mux.HandleFunc("DELETE /THREAD_EXIT", apis.HandlerThreadExit)
+	mux.HandleFunc("DELETE /THREAD_CANCEL", apis.HandlerThreadCancel)
+
 	// Internas
 	mux.HandleFunc("POST /BloqHilo", apis.BloqHilo)
 	mux.HandleFunc("POST /DesbloqHilo", apis.DesbloqHilo)
-	//development
+
+	// Testing
 	mux.HandleFunc("GET /mostrarColas", apisSend.MostrarColas)
-
-	//mux.HandleFunc("POST /recibirTIDDeCPU", //agregarFuncionQueRecibe)
-
 
 	// Inicio //
 

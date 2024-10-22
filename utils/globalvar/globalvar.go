@@ -58,3 +58,63 @@ type Path_proceso struct {
 	Tid  int    `json:"tid"`
 	Path string `json:"path"`
 }
+
+//----------------- Structs para Syscalls ----------------\\
+
+type Request_PROCESS_CREATE struct {
+	NombreArchivo  string `json:"archivo"`
+	Tamanio        int    `json:"tamanio"`
+	PrioridadHilo0 int    `json:"prioridad"`
+}
+
+type Request_PROCESS_EXIT struct {
+	Pid int `json:"pid"`
+	Tid int `json:"tid"`
+}
+
+type Request_THREAD_CREATE struct {
+	Pid           int    `json:"pid"`
+	NombreArchivo string `json:"archivo"`
+	Prioridad     int    `json:"prioridad"`
+}
+
+type Request_THREAD_JOIN struct {
+	PidInvocador int `json:"pidInvocador"`
+	TidInvocador int `json:"tidInvocador"`
+	PidBuscado   int `json:"pidBuscado"`
+	TidBuscado   int `json:"tidBuscado"`
+}
+
+type Request_THREAD_CANCEL struct {
+	Pid int `json:"pid"`
+	Tid int `json:"tid"`
+}
+
+type Request_THREAD_EXIT struct {
+	Pid int `json:"pid"`
+	Tid int `json:"tid"`
+}
+
+type Request_MUTEX_CREATE struct {
+	Pid int `json:"pid"`
+}
+
+type Request_MUTEX_LOCK struct {
+	Pid         int    `json:"pid"`
+	Tid         int    `json:"tid"`
+	NombreMutex string `json:"nombreMutex"`
+}
+
+type Request_MUTEX_UNLOCK struct {
+	Pid         int    `json:"pid"`
+	Tid         int    `json:"tid"`
+	NombreMutex string `json:"nombreMutex"`
+}
+
+type Request_DUMP_MEMORY struct {
+	Dump bool `json:"dump"`
+}
+
+type Request_IO struct {
+	Tiempo int `json:"tiempo"`
+}

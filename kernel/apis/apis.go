@@ -143,3 +143,86 @@ func Syscall(motivo string, TcbSolicitante *globals.Tcb, params []string) {
 		time.Sleep(time.Duration(milisegundos))
 	}
 }
+
+func HandleProcessCreate(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Request_PROCESS_CREATE
+	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+		return
+	}
+
+	go planLargo.CrearProceso(req.NombreArchivo, req.Tamanio, req.PrioridadHilo0)
+	w.WriteHeader(http.StatusOK)
+}
+func HandlerProcessExit(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Request_PROCESS_EXIT
+	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+		return
+	}
+
+	if req.Tid == 0 {
+		go planLargo.FinalizarProceso(req.Pid)
+		w.WriteHeader(http.StatusOK)
+	} else {
+		log.Printf("El Hilo solicitante (%s:%s) no cumple con la condicion de ser Hilo Main (0)", req.Pid, req.Tid)
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte("El Hilo solicitante no cumple con la condicion de ser Hilo Main (0)"))
+	}
+}
+func HandlerThreadCreate(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Request_THREAD_CREATE
+	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+		return
+	}
+	globals.Mutex_ColaProcesos.Lock()
+	for _, pcb := range globals.ColaProcesos {
+		if pcb.Pid == req.Pid {
+			globals.Mutex_ColaProcesos.Unlock()
+			go planLargo.CrearHilo(pcb, req.Prioridad, req.NombreArchivo)
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+	}
+	globals.Mutex_ColaProcesos.Unlock()
+	log.Printf("No se encontro el Proceso '%s' para crear el Hilo\n", req.Pid)
+	w.WriteHeader(http.StatusBadRequest)
+	_, _ = w.Write([]byte("No se encontro el Proceso para crear el Hilo"))
+}
+
+// ----------
+// ----------
+// ----------
+
+func HandlerThreadJoin(w http.ResponseWriter, r *http.Request) { // FALTA IMPLEMENTAR
+
+	w.WriteHeader(http.StatusOK)
+}
+
+// ----------
+// ----------
+// ----------
+
+func HandlerThreadCancel(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Request_THREAD_CANCEL
+	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+		return
+	}
+	go planLargo.FinalizarHilo(req.Pid, req.Tid)
+	w.WriteHeader(http.StatusOK)
+}
+func HandlerThreadExit(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Request_THREAD_EXIT
+	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+		return
+	}
+	globals.Mutex_ColaExec.Lock()
+	if req.Pid == globals.ColaExec.Pcb.Pid && req.Tid == globals.ColaExec.Tid {
+		globals.Mutex_ColaExec.Unlock()
+		go planLargo.FinalizarHilo(req.Pid, req.Tid)
+		w.WriteHeader(http.StatusOK)
+	} else {
+		log.Printf("El Hilo recibido (%s:%s) no coincide con el Hilo ejecutando (%s:%s)", req.Pid, req.Tid, globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid)
+		globals.Mutex_ColaExec.Unlock()
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte("El Hilo recibido no coincide con el Hilo ejecutando"))
+	}
+}
