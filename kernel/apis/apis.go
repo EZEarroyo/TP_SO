@@ -3,8 +3,9 @@ package apis
 import (
 	"log"
 	"net/http"
-	"time"
+	"sync"
 
+	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/kernel/planCorto"
@@ -14,7 +15,7 @@ import (
 )
 
 // ------------------ Recibir Funciones ---------------\\
-
+/*
 func DesbloqHilo(w http.ResponseWriter, r *http.Request) {
 	var paquete globals.Paquete_Tcb
 	err := commons.DecodificarJSON(w, r, &paquete)
@@ -35,6 +36,7 @@ func BloqHilo(w http.ResponseWriter, r *http.Request) {
 
 	go planLargo.BloquearHilo(paquete.Tcb, paquete.Motivo)
 }
+*/
 
 func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 	var paquete globalvar.Paquete_Syscall
@@ -53,7 +55,7 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 }
 
 // ---------------------- SYSCALLS ---------------------\\
-
+/*
 // Decodifica el paquete recibido para procesar la Syscall
 func RecibirSyscall(w http.ResponseWriter, r *http.Request) {
 	var paquete globalvar.Paquete_Syscall
@@ -143,6 +145,9 @@ func Syscall(motivo string, TcbSolicitante *globals.Tcb, params []string) {
 		time.Sleep(time.Duration(milisegundos))
 	}
 }
+*/
+
+// ---------------------- SYSCALLS ---------------------\\
 
 func HandleProcessCreate(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Request_PROCESS_CREATE
@@ -159,48 +164,30 @@ func HandlerProcessExit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if req.Tid == 0 {
-		go planLargo.FinalizarProceso(req.Pid)
-		w.WriteHeader(http.StatusOK)
-	} else {
-		log.Printf("El Hilo solicitante (%s:%s) no cumple con la condicion de ser Hilo Main (0)", req.Pid, req.Tid)
+	if req.Tid != 0 {
+		log.Printf("El Hilo solicitante (%d:%d) no cumple con la condicion de ser Hilo Main (0)", req.Pid, req.Tid)
 		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte("El Hilo solicitante no cumple con la condicion de ser Hilo Main (0)"))
+		return
 	}
+	go planLargo.FinalizarProceso(req.Pid)
+	w.WriteHeader(http.StatusOK)
 }
 func HandlerThreadCreate(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Request_THREAD_CREATE
 	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
 		return
 	}
-	globals.Mutex_ColaProcesos.Lock()
-	for _, pcb := range globals.ColaProcesos {
-		if pcb.Pid == req.Pid {
-			globals.Mutex_ColaProcesos.Unlock()
-			go planLargo.CrearHilo(pcb, req.Prioridad, req.NombreArchivo)
-			w.WriteHeader(http.StatusOK)
-			return
-		}
+	pcb := funcs.BuscarProcesoPorPid(req.Pid)
+	if pcb == nil {
+		log.Printf("No se encontro el Proceso '%d' para crear el Hilo\n", req.Pid)
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte("No se encontro el Proceso para crear el Hilo"))
+		return
 	}
-	globals.Mutex_ColaProcesos.Unlock()
-	log.Printf("No se encontro el Proceso '%s' para crear el Hilo\n", req.Pid)
-	w.WriteHeader(http.StatusBadRequest)
-	_, _ = w.Write([]byte("No se encontro el Proceso para crear el Hilo"))
-}
-
-// ----------
-// ----------
-// ----------
-
-func HandlerThreadJoin(w http.ResponseWriter, r *http.Request) { // FALTA IMPLEMENTAR
-
+	go planLargo.CrearHilo(pcb, req.Prioridad, req.NombreArchivo)
 	w.WriteHeader(http.StatusOK)
 }
-
-// ----------
-// ----------
-// ----------
-
 func HandlerThreadCancel(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Request_THREAD_CANCEL
 	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
@@ -220,9 +207,124 @@ func HandlerThreadExit(w http.ResponseWriter, r *http.Request) {
 		go planLargo.FinalizarHilo(req.Pid, req.Tid)
 		w.WriteHeader(http.StatusOK)
 	} else {
-		log.Printf("El Hilo recibido (%s:%s) no coincide con el Hilo ejecutando (%s:%s)", req.Pid, req.Tid, globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid)
+		log.Printf("El Hilo recibido (%d:%d) no coincide con el Hilo ejecutando (%d:%d)", req.Pid, req.Tid, globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid)
 		globals.Mutex_ColaExec.Unlock()
 		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte("El Hilo recibido no coincide con el Hilo ejecutando"))
 	}
 }
+func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
+	globals.Mutex_ColaExec.Lock()
+	hilo := globals.ColaExec
+	globals.Mutex_ColaExec.Unlock()
+	paquete := globalvar.Paquete_TidPid{
+		Pid: hilo.Pcb.Pid,
+		Tid: hilo.Tid,
+	}
+
+	var wg sync.WaitGroup
+	res := apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "DumpMemory", &wg, true)
+	planCorto.MoverHilo(hilo, "BLOCK")
+	wg.Wait()
+	if res {
+		planCorto.MoverHilo(hilo, "READY")
+	} else {
+		planLargo.FinalizarProceso(paquete.Pid)
+	}
+	/*
+		En este apartado solamente se tendrá la instrucción DUMP_MEMORY.
+		Esta syscall le solicita a la memoria, junto al PID y TID que lo solicitó, que haga un Dump del proceso.
+		Esta syscall bloqueará al hilo que la invocó hasta que el módulo memoria confirme la finalización de la operación,
+			- En caso de error, el proceso se enviará a EXIT.
+			- Caso contrario, el hilo se desbloquea normalmente pasando a READY.
+	*/
+	w.WriteHeader(http.StatusOK)
+}
+func HandlerIO(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Request_IO
+	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+		return
+	}
+	globals.Mutex_ColaExec.Lock()
+	hilo := globals.ColaExec
+	globals.Mutex_ColaExec.Unlock()
+
+	go planCorto.InsertarIO(hilo, req.Tiempo)
+
+	planCorto.ReadyToExec()
+	w.WriteHeader(http.StatusOK)
+}
+
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// -------------------------------------------\\
+// ---------------------- FALTA IMPLEMENTAR ---------------------\\
+
+func HandlerThreadJoin(w http.ResponseWriter, r *http.Request) { // FALTA IMPLEMENTAR
+
+	w.WriteHeader(http.StatusOK)
+}
+func HandlerMutexCreate(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Request_MUTEX_CREATE
+	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+		return
+	}
+	pcb := funcs.BuscarProcesoPorPid(req.Pid)
+	if pcb == nil {
+		log.Printf("No se encontro el Proceso '%d' para crear el Mutex\n", req.Pid)
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte("No se encontro el Proceso para crear el Mutex"))
+		return
+	}
+	go planLargo.CrearMutex(pcb, req.NombreMutex)
+	w.WriteHeader(http.StatusOK)
+}
+func HandlerMutexLock(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Request_MUTEX_LOCK
+	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+		return
+	}
+	pcb := funcs.BuscarProcesoPorPid(req.Pid)
+	if pcb == nil {
+		log.Printf("No se encontro el Proceso '%d' para bloquear el Mutex\n", req.Pid)
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte("No se encontro el Proceso para bloquear el Mutex"))
+		return
+	}
+	planLargo.MutexLock(pcb, req.NombreMutex, req.Tid)
+	w.WriteHeader(http.StatusOK)
+}
+func HandlerMutexUnlock(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Request_MUTEX_LOCK
+	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+		return
+	}
+	pcb := funcs.BuscarProcesoPorPid(req.Pid)
+	if pcb == nil {
+		log.Printf("No se encontro el Proceso '%d' para bloquear el Mutex\n", req.Pid)
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = w.Write([]byte("No se encontro el Proceso para bloquear el Mutex"))
+		return
+	}
+	planLargo.MutexUnlock(pcb, req.NombreMutex, req.Tid)
+	w.WriteHeader(http.StatusOK)
+}
+
+/*
+- THREAD_JOIN, esta syscall recibe como parámetro un TID, mueve el hilo que la invocó al estado BLOCK hasta que el TID pasado por parámetro finalice. En caso de que el TID pasado por parámetro no exista o ya haya finalizado, esta syscall no hace nada y el hilo que la invocó continuará su ejecución.
+- MUTEX_CREATE, crea un nuevo mutex para el proceso sin asignar a ningún hilo.
+- MUTEX_LOCK, se deberá verificar primero que exista el mutex solicitado y en caso de que exista y el mismo no se encuentre tomado se deberá asignar dicho mutex al hilo correspondiente. En caso de que el mutex se encuentre tomado, el hilo que realizó MUTEX_LOCK se bloqueará en la cola de bloqueados correspondiente a dicho mutex.
+- MUTEX_UNLOCK, se deberá verificar primero que exista el mutex solicitado y esté tomado por el hilo que realizó la syscall. En caso de que corresponda, se deberá desbloquear al primer hilo de la cola de bloqueados de ese mutex y le asignará el mutex al hilo recién desbloqueado. Una vez hecho esto, se devuelve la ejecución al hilo que realizó la syscall MUTEX_UNLOCK. En caso de que el hilo que realiza la syscall no tenga asignado el mutex, no realizará ningún desbloqueo.
+*/

@@ -10,7 +10,6 @@ import (
 
 //----------------- Planificador Corto ----------------\\
 
-// Se debe pasar el tipo de algoritmo por parametro para no generar un buble de dependencias
 func InsertarHiloReady(hilo *globals.Tcb) {
 	switch globals.Config.SchedulerAlgorithm {
 	case "FIFO":
@@ -200,11 +199,13 @@ func MoverHilo(hilo *globals.Tcb, destino string) {
 		globals.Mutex_ColaExit.Lock()
 		globals.ColaExit = append(globals.ColaExit, hilo)
 		globals.Mutex_ColaExit.Unlock()
-	case "EXEC":
-		globals.Mutex_ColaExec.Lock()
-		globals.ColaExec = hilo
-		funcs.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
-		globals.Mutex_ColaExec.Unlock()
+		/*
+			case "EXEC":
+				globals.Mutex_ColaExec.Lock()
+				globals.ColaExec = hilo
+				funcs.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
+				globals.Mutex_ColaExec.Unlock()
+		*/
 	}
 }
 func SacarHiloDeCola(hilo *globals.Tcb) {
@@ -233,6 +234,7 @@ func SacarHiloDeCola(hilo *globals.Tcb) {
 			globals.ColaExec = nil
 		}
 		globals.Mutex_ColaExec.Unlock()
+		go ReadyToExec()
 	}
 }
 
@@ -261,3 +263,22 @@ func SacarHiloDeCola(cola *[]*globals.Tcb, pid int, Tid int) bool {
 	return false
 }
 */
+
+func InsertarIO(hilo *globals.Tcb, tiempo int) {
+	globals.Mutex_ColaIO.Lock()
+	globals.ColaIO = append(globals.ColaIO, &globals.IO_type{Tcb: hilo, Tiempo: tiempo})
+	globals.Mutex_ColaIO.Unlock()
+}
+func IO() {
+	var hilo *globals.IO_type
+	globals.Mutex_ColaIO.Lock()
+	hilo, globals.ColaIO = globals.ColaIO[0], globals.ColaIO[1:]
+	globals.Mutex_ColaIO.Unlock()
+
+	time.Sleep(time.Duration(hilo.Tiempo))
+	/*
+	   	Kernel simulará la existencia de un único dispositivo de Entrada Salida
+	    	- El cual atenderá las peticiones bajo el algoritmo FIFO.
+	     	- Esta syscall recibe como parámetro la cantidad de milisegundos que el hilo va a permanecer haciendo la operación de entrada/salida.
+	*/
+}

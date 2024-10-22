@@ -33,8 +33,14 @@ type Pcb struct {
 	Path         string       // Path del archivo ejecutable.
 }
 type Mutex_type struct {
-	Mutex sync.Mutex
-	idTcb int
+	Mutex       sync.Mutex
+	NombreMutex string
+	idTcb       int
+}
+type NewProc struct {
+	Pcb            *Pcb
+	PrioridadHilo0 int
+	Tamanio        int
 }
 type Tcb struct {
 	Tid             int    `json:"tid"` // Identificador único del hilo.
@@ -44,10 +50,9 @@ type Tcb struct {
 	Path            string `json:"path"`   // Path del archivo ejecutable.
 	HilosBloqueados []*Tcb `json:"hilosbloqueados"`
 }
-type NewProc struct {
-	Pcb            *Pcb
-	PrioridadHilo0 int
-	Tamanio        int
+type IO_type struct {
+	Tcb    *Tcb `json:"tcb"`
+	Tiempo int  `json:"tiempo"`
 }
 
 type Paquete_Tcb struct {
@@ -71,6 +76,7 @@ var ColaMultiPrio [][]*Tcb = [][]*Tcb{} // ColaMultiPrio [Prioridad][Hilos]
 var ColaExec *Tcb = nil
 var ColaBlock []*Tcb = []*Tcb{}
 var ColaExit []*Tcb = []*Tcb{}
+var ColaIO []*IO_type = []*IO_type{}
 
 // ------------- Variables Globales --------------\\
 
@@ -87,6 +93,7 @@ var Mutex_ColaReady sync.Mutex
 var Mutex_ColaExec sync.Mutex
 var Mutex_ColaBlock sync.Mutex
 var Mutex_ColaExit sync.Mutex
+var Mutex_ColaIO sync.Mutex
 
 // Canal utilizado como semáforo para despertar al planificador
 var SemaforoColaNew = make(chan struct{}, 1)   // Semáforo para NEW queue

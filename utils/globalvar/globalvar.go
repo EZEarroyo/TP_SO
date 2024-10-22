@@ -96,7 +96,8 @@ type Request_THREAD_EXIT struct {
 }
 
 type Request_MUTEX_CREATE struct {
-	Pid int `json:"pid"`
+	Pid         int    `json:"pid"`
+	NombreMutex string `json:"nombreMutex"`
 }
 
 type Request_MUTEX_LOCK struct {

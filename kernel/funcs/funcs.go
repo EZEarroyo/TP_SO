@@ -45,30 +45,6 @@ func SolicitarMemoria(tamanio int) bool {
 	return res
 }
 
-// Notifica a Memoria que debe hacer un DumpMemory sobre el proceso
-func DumpMemory(hilo *globals.Tcb) {
-	paquete := globalvar.Paquete_TidPid{
-		Tid: hilo.Tid,
-		Pid: hilo.Pcb.Pid,
-	}
-	var wg sync.WaitGroup
-	res := apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "DumpMemory", &wg, true)
-	apisSend.GenerarBloqHilo(hilo)
-	wg.Wait()
-	if res {
-		apisSend.GenerarDesbloqHilo(hilo)
-	} else {
-		apisSend.GenerarSyscall("THREAD_CANCEL", hilo, make([]string, 3)) // Finalizar Hilo
-	}
-	/*
-		En este apartado solamente se tendrá la instrucción DUMP_MEMORY.
-		Esta syscall le solicita a la memoria, junto al PID y TID que lo solicitó, que haga un Dump del proceso.
-		Esta syscall bloqueará al hilo que la invocó hasta que el módulo memoria confirme la finalización de la operación,
-			- En caso de error, el proceso se enviará a EXIT.
-			- Caso contrario, el hilo se desbloquea normalmente pasando a READY.
-	*/
-}
-
 //---------------------- CPU --------------------------\\
 
 // Prepara paquete para mandar un Hilo a CPU para su ejecucion
@@ -147,11 +123,14 @@ func BuscarEstadoPorCola(cola *[]*globals.Tcb) string {
 */
 
 func BuscarProcesoPorPid(pid int) *globals.Pcb {
+	globals.Mutex_ColaProcesos.Lock()
 	for _, proceso := range globals.ColaProcesos {
 		if proceso.Pid == pid {
+			globals.Mutex_ColaProcesos.Unlock()
 			return proceso
 		}
 	}
+	globals.Mutex_ColaProcesos.Unlock()
 	return nil
 }
 

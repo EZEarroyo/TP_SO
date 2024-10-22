@@ -3,16 +3,11 @@ package planLargo
 import (
 	"fmt"
 	"log"
-	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/kernel/planCorto"
 )
-
-var crear_hilo sync.Mutex
-var crear_proceso sync.Mutex
-var encolar_new sync.Mutex
 
 //----------------- PROCESOS ----------------\\
 
@@ -54,7 +49,6 @@ func CrearProceso(path string, tamanio int, prioridad int) {
 	globals.SemaforoColaNew <- struct{}{}
 }
 
-// FINALIZAR_PROCESO
 func FinalizarProceso(pid int) {
 	if funcs.InformarMemoriaProceso(pid) {
 		for i, cola := range globals.ColaProcesos {
@@ -88,7 +82,6 @@ func ActualizarNew() {
 
 //----------------- HILOS ----------------\\
 
-// CREAR_HILO
 func CrearHilo(proceso *globals.Pcb, prioridad int, path string) {
 	nuevoHilo := &globals.Tcb{
 		Tid:       proceso.ContadorTids, // Tid autoincremental dentro del proceso
@@ -103,7 +96,6 @@ func CrearHilo(proceso *globals.Pcb, prioridad int, path string) {
 	globals.LogMin("crearHilo", nuevoHilo.Pcb.Pid, nuevoHilo.Tid, "")
 }
 
-// FINALIZAR_HILO
 func FinalizarHilo(pid int, tid int) {
 	// Informar a Memoria la finalización del hilo
 	if funcs.InformarMemoriaHilo(pid, tid) {
@@ -112,7 +104,7 @@ func FinalizarHilo(pid int, tid int) {
 			tcbActual = globals.ColaExec
 			if len(globals.ColaExec.HilosBloqueados) > 0 { // Mover A READY todos los hilos bloqueados por ese TID.
 				for _, hilo := range globals.ColaExec.HilosBloqueados {
-					planCorto.MoverHilo(hilo, "Ready")
+					planCorto.MoverHilo(hilo, "READY")
 				}
 			}
 		} else {
@@ -137,7 +129,7 @@ func FinalizarHilo(pid int, tid int) {
 			}
 			if len(tcbActual.HilosBloqueados) > 0 {
 				for _, hilo := range tcbActual.HilosBloqueados {
-					planCorto.MoverHilo(hilo, "Ready")
+					planCorto.MoverHilo(hilo, "READY")
 				}
 			}
 		}
@@ -154,4 +146,16 @@ func BloquearHilo(tcb *globals.Tcb, motivo string) {
 
 func DesbloquearHilo(tcb *globals.Tcb) {
 	fmt.Println("Desencolar de Bloq y pasar a Ready")
+}
+
+//----------------- Mutex ----------------\\
+
+func CrearMutex(pcb *globals.Pcb, nombreMutex string) {
+
+}
+func MutexLock(pcb *globals.Pcb, nombreMutex string, tid int) {
+
+}
+func MutexUnlock(pcb *globals.Pcb, nombreMutex string, tid int) {
+
 }
