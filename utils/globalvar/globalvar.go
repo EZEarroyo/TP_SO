@@ -73,20 +73,14 @@ type Request_PROCESS_EXIT struct {
 }
 
 type Request_THREAD_CREATE struct {
-	Pid           int    `json:"pid"`
 	NombreArchivo string `json:"archivo"`
 	Prioridad     int    `json:"prioridad"`
 }
 
 type Request_THREAD_JOIN struct {
-	PidInvocador int `json:"pidInvocador"`
-	TidInvocador int `json:"tidInvocador"`
-	PidBuscado   int `json:"pidBuscado"`
-	TidBuscado   int `json:"tidBuscado"`
+	Tid int `json:"Tid"`
 }
-
 type Request_THREAD_CANCEL struct {
-	Pid int `json:"pid"`
 	Tid int `json:"tid"`
 }
 
