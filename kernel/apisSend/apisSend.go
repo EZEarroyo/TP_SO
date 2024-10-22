@@ -129,24 +129,3 @@ func MostrarColas(w http.ResponseWriter, r *http.Request) {
 	log.Printf("ColaExit: %d", len(globals.ColaExit))
 
 }
-
-func InformarMemoriaProceso(pid int) bool {
-	var wg sync.WaitGroup
-	paquete := globals.Paquete_int{
-		Param: pid,
-	}
-	res := EnviarPaquete[globals.Paquete_int](paquete, "memoria", "FinalizarProceso", &wg, true)
-	wg.Wait()
-	return res
-}
-
-func InformarMemoriaHilo(pid int, tid int) bool {
-	var wg sync.WaitGroup
-	paquete := globalvar.Paquete_TidPid{
-		Pid: pid,
-		Tid: tid,
-	}
-	res := EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "FinalizarHilo", &wg, true)
-	wg.Wait()
-	return res
-}

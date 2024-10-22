@@ -10,12 +10,39 @@ import (
 
 //---------------------- MEMORIA ----------------------\\
 
-func InformarAMemoria[t any](instancia any, mensaje string) bool {
-	// instancia puede ser un TCB o un PCB
-	// Informar a memoria sobre el mensaje
-	// Recibir la respuesta de memoria
-	var respuesta bool = true
-	return respuesta
+func InformarMemoriaProceso(pid int) bool {
+	var wg sync.WaitGroup
+	paquete := globals.Paquete_int{
+		Param: pid,
+	}
+	res := apisSend.EnviarPaquete[globals.Paquete_int](paquete, "memoria", "FinalizarProceso", &wg, true)
+	wg.Wait()
+	return res
+}
+
+func InformarMemoriaHilo(pid int, tid int) bool {
+	var wg sync.WaitGroup
+	paquete := globalvar.Paquete_TidPid{
+		Pid: pid,
+		Tid: tid,
+	}
+	res := apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "FinalizarHilo", &wg, true)
+	wg.Wait()
+	return res
+}
+
+// Pregunta a memoria si tiene espacio disponible
+func SolicitarMemoria(tamanio int) bool {
+	return true
+	//Seteamos en treu para testear
+	//ANDA falta implementar la comunicacion con memoria
+	paquete := globalvar.Paquete_int{
+		Param: tamanio,
+	}
+	var wg sync.WaitGroup
+	res := apisSend.EnviarPaquete[globalvar.Paquete_int](paquete, "memoria", "SolicitudEspacio", &wg, true)
+	wg.Wait()
+	return res
 }
 
 // Notifica a Memoria que debe hacer un DumpMemory sobre el proceso
@@ -40,24 +67,6 @@ func DumpMemory(hilo *globals.Tcb) {
 			- En caso de error, el proceso se enviará a EXIT.
 			- Caso contrario, el hilo se desbloquea normalmente pasando a READY.
 	*/
-}
-
-// Pregunta a memoria si tiene espacio disponible
-func SolicitarMemoria(espacio int) bool {
-	return true
-	//Seteamos en treu para testear
-	//ANDA falta implementar la comunicacion con memoria
-	paquete := globalvar.Paquete_int{
-		Param: espacio,
-	}
-	var wg sync.WaitGroup
-	res := apisSend.EnviarPaquete[globalvar.Paquete_int](paquete, "memoria", "SolicitudEspacio", &wg, true)
-	wg.Wait()
-	return res
-}
-
-func InformarMemoria() {
-	// Creacion/Destruccion de Proceso/Hilo
 }
 
 //---------------------- CPU --------------------------\\

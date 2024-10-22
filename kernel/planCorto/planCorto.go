@@ -8,8 +8,6 @@ import (
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 )
 
-var encolar_ready sync.Mutex
-
 //----------------- Planificador Corto ----------------\\
 
 // Se debe pasar el tipo de algoritmo por parametro para no generar un buble de dependencias
@@ -25,15 +23,14 @@ func InsertarHiloReady(hilo *globals.Tcb) {
 }
 
 func InsertarFifo(nuevoHilo *globals.Tcb) {
-
-	encolar_ready.Lock()
+	globals.Mutex_ColaReady.Lock()
 	globals.ColaReady = append(globals.ColaReady, nuevoHilo)
-	encolar_ready.Unlock()
+	globals.Mutex_ColaReady.Unlock()
 }
 
 func InsertarPrioridades(nuevoHilo *globals.Tcb) { //Inserta un hilo nuevo y ordena la cola
 
-	encolar_ready.Lock()
+	globals.Mutex_ColaReady.Lock()
 
 	globals.ColaReady = append(globals.ColaReady, nuevoHilo)
 	readyAnterior := append(globals.ColaReady[:0:0], globals.ColaReady...)
@@ -54,12 +51,16 @@ func InsertarPrioridades(nuevoHilo *globals.Tcb) { //Inserta un hilo nuevo y ord
 		aux = make([]*globals.Tcb, 0)
 	}
 
-	encolar_ready.Unlock()
+	globals.Mutex_ColaExec.Lock()
 	if len(globals.ColaReady) > 0 && globals.ColaExec != nil {
 		if globals.ColaReady[0].Prioridad < globals.ColaExec.Prioridad {
+			globals.Mutex_ColaReady.Unlock()
+			globals.Mutex_ColaExec.Unlock()
 			funcs.DesalojarHilo()
 		}
 	}
+	globals.Mutex_ColaReady.Unlock()
+	globals.Mutex_ColaExec.Unlock()
 }
 func InsertarMulticolas(nuevoHilo *globals.Tcb) {
 	// Instancia las colas de prioridad en caso de no existir todavia
@@ -157,13 +158,17 @@ func ReadyToExec() {
 	if globals.Config.SchedulerAlgorithm == "CMN" {
 		SeleccionarColaPrioritaria()
 	} else { // FIFO o PRIORIDADES
+		globals.Mutex_ColaReady.Lock()
 		if len(globals.ColaReady) != 0 {
+			globals.Mutex_ColaExec.Lock()
 			globals.ColaExec = globals.ColaReady[0]
 			if len(globals.ColaReady) > 1 {
 				globals.ColaReady = append(globals.ColaReady[:0], globals.ColaReady[1:]...)
 			} else {
 				globals.ColaReady = make([]*globals.Tcb, 0)
 			}
+			globals.Mutex_ColaExec.Unlock()
+			globals.Mutex_ColaReady.Unlock()
 			funcs.MandarHiloCPU(globals.ColaExec.Tid, globals.ColaExec.Pcb.Pid)
 		}
 	}

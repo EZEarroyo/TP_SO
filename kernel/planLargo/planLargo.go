@@ -5,7 +5,6 @@ import (
 	"log"
 	"sync"
 
-	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/kernel/planCorto"
@@ -55,43 +54,22 @@ func CrearProceso(path string, tamanio int, prioridad int) {
 	globals.SemaforoColaNew <- struct{}{}
 }
 
-/*
-unc FinalizarProceso(proceso *globals.Pcb) {
-	//INFORMAR A MEMORIA -> faltaimplementar
-	respuesta := funcs.InformarAMemoria[*globals.Pcb](proceso, "finProc")
-	if respuesta {
-		colas := []*[]*globals.Tcb{&globals.ColaReady, &globals.ColaBlock}
-		for _, cola := range colas {
-			for j := 0; j < len(*cola); j++ {
-				if (*cola)[j].Pcb.Pid == proceso.Pid {
-					globals.ColaExit = append(globals.ColaExit, (*cola)[j])
-					*cola = append((*cola)[:j], (*cola)[j+1:]...)
-					j--
-				}
-			}
-		}
-	}
-	globals.LogMin("finProc", proceso.Pid, 0, "")
-	ActualizarNew()
-}
-*/
-
 // FINALIZAR_PROCESO
 func FinalizarProceso(pid int) {
-	// colas que deben ser revisadas
-	if apisSend.InformarMemoriaProceso(pid) {
+	if funcs.InformarMemoriaProceso(pid) {
 		for i, cola := range globals.ColaProcesos {
 			if cola.Pid == pid {
 				for _, hilo := range globals.ColaProcesos[i].Tids {
 					FinalizarHilo(hilo.Pcb.Pid, hilo.Tid)
 				}
+				globals.Mutex_ColaProcesos.Lock()
 				globals.ColaProcesos = append(globals.ColaProcesos[:i], globals.ColaProcesos[i+1:]...)
+				globals.Mutex_ColaProcesos.Unlock()
 				break
 			}
 		}
 		// Liberar memoria después de mover todos los hilos
 		ActualizarNew()
-		fmt.Printf("## Finaliza el proceso %d y se libera memoria\n", pid)
 		globals.LogMin("finProc", pid, 0, "")
 	}
 }
@@ -99,13 +77,11 @@ func FinalizarProceso(pid int) {
 func ActualizarNew() {
 	if len(globals.ColaNew) > 0 {
 		if funcs.SolicitarMemoria(globals.ColaNew[0].Tamanio) {
-			crear_hilo.Lock()
-
 			var nuevoProceso *globals.NewProc
+			globals.Mutex_ColaNew.Lock()
 			nuevoProceso, globals.ColaNew = globals.ColaNew[0], globals.ColaNew[1:] // El primer elemento lo saca de ColaNew y lo pone en NuevoProceso
-			CrearHilo(0, nuevoProceso.PrioridadHilo0, nuevoProceso.Pcb)
-
-			crear_hilo.Unlock()
+			globals.Mutex_ColaNew.Unlock()
+			CrearHilo(nuevoProceso.Pcb, nuevoProceso.PrioridadHilo0, nuevoProceso.Pcb.Path)
 		}
 	}
 }
