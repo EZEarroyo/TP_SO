@@ -9,7 +9,9 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
+	"github.com/sisoputnfrba/tp-golang/utils/commons"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
@@ -412,25 +414,6 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			log.Printf("TID: %d - Ejecutado WRITE_MEM - Valor %d escrito en la dirección física %d", unProceso.Tid, valorDatos, direccionFisica)
 
-		case "DUMP_MEMORY":
-			unProceso.Registros.PC++
-			DumpMemory(&unProceso.Tcb)
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado DUMP_MEMORY", unProceso.Tid)
-
-		case "IO":
-			unProceso.Registros.PC++
-			tiempo, err := strconv.Atoi(palabras[1])
-			if err != nil {
-				log.Println("Error al convertir el tiempo a entero:", err)
-				return nil, err
-			}
-			log.Printf("TID: %d - Ejecutando: IO - El valor del tiempo es %d", unProceso.Tid, palabras[1])
-			IO(&unProceso.Tcb, tiempo)
-
-			log.Printf("TID: %d - Ejecutado IO - El valor del tiempo es %d", unProceso.Tid, tiempo)
-
 		case "PROCESS_CREATE":
 			unProceso.Registros.PC++
 			archivo := palabras[1]
@@ -444,11 +427,27 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 				log.Println("Error al convertir la prioridad a entero:", err)
 				return nil, err
 			}
-			ProcessCreate(&unProceso.Tcb, archivo, tamanio, prioridad)
+
+			paquete := globalvar.Request_PROCESS_CREATE{
+				NombreArchivo:  archivo,
+				Tamanio:        tamanio,
+				PrioridadHilo0: prioridad,
+			}
+			EnviarSyscall[globalvar.Request_PROCESS_CREATE](paquete, "PROCESS_CREATE")
+
 			instruccionEjecutada = true
 
 			log.Printf("TID: %d - Ejecutado PROCESS_CREATE - El archivo es %s, el tamaño es %d y la prioridad es %d", unProceso.Tid, archivo, tamanio, prioridad)
 
+		case "PROCESS_EXIT":
+			unProceso.Registros.PC++
+
+			paquete := globalvar.Request_PROCESS_EXIT{}
+			EnviarSyscall[globalvar.Request_PROCESS_EXIT](paquete, "PROCESS_EXIT")
+
+			instruccionEjecutada = true
+
+			log.Printf("TID: %d - Ejecutado PROCESS_EXIT", unProceso.Tid)
 		case "THREAD_CREATE":
 			unProceso.Registros.PC++
 			archivo := palabras[1]
@@ -457,7 +456,13 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 				log.Println("Error al convertir la prioridad a entero:", err)
 				return nil, err
 			}
-			ThreadCreate(&unProceso.Tcb, archivo, prioridad)
+
+			paquete := globalvar.Request_THREAD_CREATE{
+				NombreArchivo: archivo,
+				Prioridad:     prioridad,
+			}
+			EnviarSyscall[globalvar.Request_THREAD_CREATE](paquete, "THREAD_CREATE")
+
 			instruccionEjecutada = true
 
 			log.Printf("TID: %d - Ejecutado THREAD_CREATE - El archivo es %s y la prioridad es %d", unProceso.Tid, archivo, prioridad)
@@ -469,7 +474,12 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 				log.Println("Error al convertir el TID a entero:", err)
 				return nil, err
 			}
-			ThreadJoin(&unProceso.Tcb, tid)
+
+			paquete := globalvar.Request_THREAD_JOIN{
+				Tid: tid,
+			}
+			EnviarSyscall[globalvar.Request_THREAD_JOIN](paquete, "THREAD_JOIN")
+
 			instruccionEjecutada = true
 
 			log.Printf("TID: %d - Ejecutado THREAD_JOIN - El TID es %d", unProceso.Tid, tid)
@@ -481,15 +491,35 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 				log.Println("Error al convertir el TID a entero:", err)
 				return nil, err
 			}
-			ThreadCancel(&unProceso.Tcb, tid)
+
+			paquete := globalvar.Request_THREAD_CANCEL{
+				Tid: tid,
+			}
+			EnviarSyscall[globalvar.Request_THREAD_CANCEL](paquete, "THREAD_CANCEL")
+
 			instruccionEjecutada = true
 
 			log.Printf("TID: %d - Ejecutado THREAD_CANCEL - El TID es %d", unProceso.Tid, tid)
 
+		case "THREAD_EXIT":
+			unProceso.Registros.PC++
+
+			paquete := globalvar.Request_THREAD_EXIT{}
+			EnviarSyscall[globalvar.Request_THREAD_EXIT](paquete, "THREAD_EXIT")
+
+			instruccionEjecutada = true
+
+			log.Printf("TID: %d - Ejecutado THREAD_EXIT", unProceso.Tid)
+
 		case "MUTEX_CREATE":
 			unProceso.Registros.PC++
 			recurso := palabras[1]
-			MutexCreate(&unProceso.Tcb, recurso)
+
+			paquete := globalvar.Request_MUTEX_CREATE{
+				Recurso: recurso,
+			}
+			EnviarSyscall[globalvar.Request_MUTEX_CREATE](paquete, "MUTEX_CREATE")
+
 			instruccionEjecutada = true
 
 			log.Printf("TID: %d - Ejecutado MUTEX_CREATE - El recurso es %s", unProceso.Tid, recurso)
@@ -497,7 +527,12 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 		case "MUTEX_LOCK":
 			unProceso.Registros.PC++
 			recurso := palabras[1]
-			MutexLock(&unProceso.Tcb, recurso)
+
+			paquete := globalvar.Request_MUTEX_LOCK{
+				Recurso: recurso,
+			}
+			EnviarSyscall[globalvar.Request_MUTEX_LOCK](paquete, "MUTEX_LOCK")
+
 			instruccionEjecutada = true
 
 			log.Printf("TID: %d - Ejecutado MUTEX_LOCK - El recurso es %s", unProceso.Tid, recurso)
@@ -505,24 +540,42 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 		case "MUTEX_UNLOCK":
 			unProceso.Registros.PC++
 			recurso := palabras[1]
-			MutexUnlock(&unProceso.Tcb, recurso)
+
+			paquete := globalvar.Request_MUTEX_UNLOCK{
+				Recurso: recurso,
+			}
+			EnviarSyscall[globalvar.Request_MUTEX_UNLOCK](paquete, "MUTEX_UNLOCK")
+
 			instruccionEjecutada = true
 
 			log.Printf("TID: %d - Ejecutado MUTEX_UNLOCK - El recurso es %s", unProceso.Tid, recurso)
 
-		case "THREAD_EXIT":
+		case "DUMP_MEMORY":
 			unProceso.Registros.PC++
-			ThreadExit(&unProceso.Tcb)
+
+			paquete := globalvar.Request_DUMP_MEMORY{}
+			EnviarSyscall[globalvar.Request_DUMP_MEMORY](paquete, "DUMP_MEMORY")
+
 			instruccionEjecutada = true
 
-			log.Printf("TID: %d - Ejecutado THREAD_EXIT", unProceso.Tid)
+			log.Printf("TID: %d - Ejecutado DUMP_MEMORY", unProceso.Tid)
 
-		case "PROCESS_EXIT":
+		case "IO":
 			unProceso.Registros.PC++
-			ProcessExit(&unProceso.Tcb)
-			instruccionEjecutada = true
+			tiempo, err := strconv.Atoi(palabras[1])
+			if err != nil {
+				log.Println("Error al convertir el tiempo a entero:", err)
+				return nil, err
+			}
+			log.Printf("TID: %d - Ejecutando: IO - El valor del tiempo es %s", unProceso.Tid, palabras[1])
 
-			log.Printf("TID: %d - Ejecutado PROCESS_EXIT", unProceso.Tid)
+			paquete := globalvar.Request_IO{
+				Tiempo: tiempo,
+			}
+			EnviarSyscall[globalvar.Request_IO](paquete, "IO")
+
+			log.Printf("TID: %d - Ejecutado IO - El valor del tiempo es %d", unProceso.Tid, tiempo)
+
 		}
 		if instruccionEjecutada {
 			log.Printf("## TID: %d - Actualizo contexto de ejecucion", unProceso.Tid)
@@ -773,96 +826,126 @@ func ObtenerValorDeRegistro(registro string, unProceso *globalvar.ContextoEjecuc
 
 //Manejo de syscalls
 
-func enviarSyscallRequest(paquete globalvar.Paquete_Syscall) error {
-	url := fmt.Sprintf("http://%s:%d/Syscall", Config.IpKernel, Config.PortKernel)
+func EnviarSyscall[tipoPaquete any](paquete tipoPaquete, destino string) bool {
 
-	log.Printf("Enviando syscall al Kernel: %+v", paquete)
-	requestBody, err := json.Marshal(paquete)
-	if err != nil {
-		return err
-	}
+	ip := Config.IpKernel
+	port := Config.PortKernel
+	for {
+		if commons.Handshake(ip, port) {
+			body, err := json.Marshal(paquete)
+			if err != nil {
+				log.Printf("Error al formatear el paquete: %s", err.Error())
+			}
 
-	resp, err := http.Post(url, "application/json", bytes.NewBuffer(requestBody))
-	if err != nil {
-		return fmt.Errorf("error enviando solicitud al kernel: %v", err)
-	}
-	defer resp.Body.Close()
+			url := fmt.Sprintf("http://%s:%d/%s", ip, port, destino)
+			resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
+			if err != nil {
+				log.Printf("Error enviando paquete a ip:%s puerto:%d", ip, port)
+			}
+			log.Printf("Respuesta sobre el paquete enviado: %s", resp.Status)
 
-	log.Printf("Respuesta del Kernel: %v", resp)
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("kernel returned status code %d", resp.StatusCode)
-	}
-
-	return nil
-}
-
-func Syscall(motivo string, TcbSolicitante *globalvar.Tcb, params []string) {
-	paquete := globalvar.Paquete_Syscall{
-		Motivo: motivo,
-		Tcb:    TcbSolicitante,
-	}
-
-	if len(params) > 0 {
-		paquete.Param0 = params[0]
-	}
-	if len(params) > 1 {
-		paquete.Param1 = params[1]
-	}
-	if len(params) > 2 {
-		paquete.Param2 = params[2]
-	}
-
-	err := enviarSyscallRequest(paquete)
-	if err != nil {
-		log.Printf("Error enviando syscall al Kernel: %v", err)
-		return
+			if resp.Status == "200 OK" {
+				return true
+			} else {
+				return false
+			}
+		}
+		log.Println("Handshake cpu-kernel fallido")
+		time.Sleep(time.Duration(1000) * time.Millisecond)
 	}
 }
 
-func DumpMemory(TcbSolicitante *globalvar.Tcb) {
-	Syscall("DUMP_MEMORY", TcbSolicitante, []string{})
-}
+/*
+	func enviarSyscallRequest(paquete globalvar.Paquete_Syscall) error {
+		url := fmt.Sprintf("http://%s:%d/Syscall", Config.IpKernel, Config.PortKernel)
 
-func IO(TcbSolicitante *globalvar.Tcb, tiempo int) {
-	Syscall("IO", TcbSolicitante, []string{fmt.Sprintf("%d", tiempo)})
-}
+		log.Printf("Enviando syscall al Kernel: %+v", paquete)
+		requestBody, err := json.Marshal(paquete)
+		if err != nil {
+			return err
+		}
 
-func ProcessCreate(TcbSolicitante *globalvar.Tcb, archivo string, tamanio int, prioridad int) {
-	Syscall("PROCESS_CREATE", TcbSolicitante, []string{archivo, fmt.Sprintf("%d", tamanio), fmt.Sprintf("%d", prioridad)})
-}
+		resp, err := http.Post(url, "application/json", bytes.NewBuffer(requestBody))
+		if err != nil {
+			return fmt.Errorf("error enviando solicitud al kernel: %v", err)
+		}
+		defer resp.Body.Close()
 
-func ThreadCreate(TcbSolicitante *globalvar.Tcb, archivo string, prioridad int) {
-	Syscall("THREAD_CREATE", TcbSolicitante, []string{archivo, fmt.Sprintf("%d", prioridad)})
-}
+		log.Printf("Respuesta del Kernel: %v", resp)
+		if resp.StatusCode != http.StatusOK {
+			return fmt.Errorf("kernel returned status code %d", resp.StatusCode)
+		}
 
-func ThreadJoin(TcbSolicitante *globalvar.Tcb, tid int) {
-	Syscall("THREAD_JOIN", TcbSolicitante, []string{fmt.Sprintf("%d", tid)})
-}
+		return nil
+	}
 
-func ThreadCancel(TcbSolicitante *globalvar.Tcb, tid int) {
-	Syscall("THREAD_CANCEL", TcbSolicitante, []string{fmt.Sprintf("%d", tid)})
-}
+	func Syscall(motivo string, TcbSolicitante *globalvar.Tcb, params []string) {
+		paquete := globalvar.Paquete_Syscall{
+			Motivo: motivo,
+			Tcb:    TcbSolicitante,
+		}
 
-func MutexCreate(TcbSolicitante *globalvar.Tcb, recurso string) {
-	Syscall("MUTEX_CREATE", TcbSolicitante, []string{recurso})
-}
+		if len(params) > 0 {
+			paquete.Param0 = params[0]
+		}
+		if len(params) > 1 {
+			paquete.Param1 = params[1]
+		}
+		if len(params) > 2 {
+			paquete.Param2 = params[2]
+		}
 
-func MutexLock(TcbSolicitante *globalvar.Tcb, recurso string) {
-	Syscall("MUTEX_LOCK", TcbSolicitante, []string{recurso})
-}
+		err := enviarSyscallRequest(paquete)
+		if err != nil {
+			log.Printf("Error enviando syscall al Kernel: %v", err)
+			return
+		}
+	}
 
-func MutexUnlock(TcbSolicitante *globalvar.Tcb, recurso string) {
-	Syscall("MUTEX_UNLOCK", TcbSolicitante, []string{recurso})
-}
+	func ProcessCreate(TcbSolicitante *globalvar.Tcb, archivo string, tamanio int, prioridad int) {
+		Syscall("PROCESS_CREATE", TcbSolicitante, []string{archivo, fmt.Sprintf("%d", tamanio), fmt.Sprintf("%d", prioridad)})
+	}
 
-func ThreadExit(TcbSolicitante *globalvar.Tcb) {
-	Syscall("THREAD_EXIT", TcbSolicitante, []string{})
-}
+	func DumpMemory(TcbSolicitante *globalvar.Tcb) {
+		Syscall("DUMP_MEMORY", TcbSolicitante, []string{})
+	}
 
-func ProcessExit(TcbSolicitante *globalvar.Tcb) {
-	Syscall("PROCESS_EXIT", TcbSolicitante, []string{})
-}
+	func IO(TcbSolicitante *globalvar.Tcb, tiempo int) {
+		Syscall("IO", TcbSolicitante, []string{fmt.Sprintf("%d", tiempo)})
+	}
 
+	func ThreadCreate(TcbSolicitante *globalvar.Tcb, archivo string, prioridad int) {
+		Syscall("THREAD_CREATE", TcbSolicitante, []string{archivo, fmt.Sprintf("%d", prioridad)})
+	}
+
+	func ThreadJoin(TcbSolicitante *globalvar.Tcb, tid int) {
+		Syscall("THREAD_JOIN", TcbSolicitante, []string{fmt.Sprintf("%d", tid)})
+	}
+
+	func ThreadCancel(TcbSolicitante *globalvar.Tcb, tid int) {
+		Syscall("THREAD_CANCEL", TcbSolicitante, []string{fmt.Sprintf("%d", tid)})
+	}
+
+	func MutexCreate(TcbSolicitante *globalvar.Tcb, recurso string) {
+		Syscall("MUTEX_CREATE", TcbSolicitante, []string{recurso})
+	}
+
+	func MutexLock(TcbSolicitante *globalvar.Tcb, recurso string) {
+		Syscall("MUTEX_LOCK", TcbSolicitante, []string{recurso})
+	}
+
+	func MutexUnlock(TcbSolicitante *globalvar.Tcb, recurso string) {
+		Syscall("MUTEX_UNLOCK", TcbSolicitante, []string{recurso})
+	}
+
+	func ThreadExit(TcbSolicitante *globalvar.Tcb) {
+		Syscall("THREAD_EXIT", TcbSolicitante, []string{})
+	}
+
+	func ProcessExit(TcbSolicitante *globalvar.Tcb) {
+		Syscall("PROCESS_EXIT", TcbSolicitante, []string{})
+	}
+*/
 func LeerDeMemoria(direccionFisica uint32) (uint32, error) {
 	// FALTA IMPLEMENTAR
 	return 0, nil

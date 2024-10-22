@@ -67,10 +67,7 @@ type Request_PROCESS_CREATE struct {
 	PrioridadHilo0 int    `json:"prioridad"`
 }
 
-type Request_PROCESS_EXIT struct {
-	Pid int `json:"pid"`
-	Tid int `json:"tid"`
-}
+type Request_PROCESS_EXIT struct{}
 
 type Request_THREAD_CREATE struct {
 	NombreArchivo string `json:"archivo"`
@@ -84,31 +81,21 @@ type Request_THREAD_CANCEL struct {
 	Tid int `json:"tid"`
 }
 
-type Request_THREAD_EXIT struct {
-	Pid int `json:"pid"`
-	Tid int `json:"tid"`
-}
+type Request_THREAD_EXIT struct{}
 
 type Request_MUTEX_CREATE struct {
-	Pid         int    `json:"pid"`
-	NombreMutex string `json:"nombreMutex"`
+	Recurso string `json:"recurso"`
 }
 
 type Request_MUTEX_LOCK struct {
-	Pid         int    `json:"pid"`
-	Tid         int    `json:"tid"`
-	NombreMutex string `json:"nombreMutex"`
+	Recurso string `json:"recurso"`
 }
 
 type Request_MUTEX_UNLOCK struct {
-	Pid         int    `json:"pid"`
-	Tid         int    `json:"tid"`
-	NombreMutex string `json:"nombreMutex"`
+	Recurso string `json:"recurso"`
 }
 
-type Request_DUMP_MEMORY struct {
-	Dump bool `json:"dump"`
-}
+type Request_DUMP_MEMORY struct{}
 
 type Request_IO struct {
 	Tiempo int `json:"tiempo"`

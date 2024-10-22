@@ -102,23 +102,7 @@ func FinalizarHilo(pid int, tid int) {
 		var tcbActual *globals.Tcb
 		if globals.ColaExec.Tid == tid && globals.ColaExec.Pcb.Pid == pid {
 			tcbActual = globals.ColaExec
-			if len(globals.ColaExec.HilosBloqueados) > 0 { // Mover A READY todos los hilos bloqueados por ese TID.
-				for _, hilo := range globals.ColaExec.HilosBloqueados {
-					planCorto.MoverHilo(hilo, "READY")
-				}
-			}
 		} else {
-			/*
-				var colaActual *[]*globals.Tcb
-				colas := []*[]*globals.Tcb{&globals.ColaReady, &globals.ColaBlock}
-				for _, cola := range colas {
-					tcbActual = funcs.BuscarHiloPorPidYTid(cola, pid, tid)
-					if tcbActual != nil {
-						colaActual = cola
-						break
-					}
-				}
-			*/
 			tcbActual = funcs.BuscarHiloPorPidYTid("READY", pid, tid)
 			if tcbActual == nil {
 				tcbActual = funcs.BuscarHiloPorPidYTid("BLOCK", pid, tid)
@@ -127,10 +111,10 @@ func FinalizarHilo(pid int, tid int) {
 				log.Printf("Hilo (%d:%d) no encontrado\n", pid, tid)
 				return
 			}
-			if len(tcbActual.HilosBloqueados) > 0 {
-				for _, hilo := range tcbActual.HilosBloqueados {
-					planCorto.MoverHilo(hilo, "READY")
-				}
+		}
+		if len(tcbActual.HilosBloqueados) > 0 {
+			for _, hilo := range tcbActual.HilosBloqueados {
+				DesbloquearHilo(hilo)
 			}
 		}
 		planCorto.MoverHilo(tcbActual, "EXIT")
@@ -146,16 +130,17 @@ func BloquearHilo(tcb *globals.Tcb, motivo string) {
 
 func DesbloquearHilo(tcb *globals.Tcb) {
 	fmt.Println("Desencolar de Bloq y pasar a Ready")
+	planCorto.MoverHilo(tcb, "READY")
 }
 
 //----------------- Mutex ----------------\\
 
-func CrearMutex(pcb *globals.Pcb, nombreMutex string) {
+func CrearMutex(pcb *globals.Pcb, recurso string) {
 
 }
-func MutexLock(pcb *globals.Pcb, nombreMutex string, tid int) {
+func MutexLock(pcb *globals.Pcb, recurso string, tid int) {
 
 }
-func MutexUnlock(pcb *globals.Pcb, nombreMutex string, tid int) {
+func MutexUnlock(pcb *globals.Pcb, recurso string, tid int) {
 
 }

@@ -31,19 +31,19 @@ func main() {
 	mux.HandleFunc("POST /PROCESS_CREATE", apis.HandleProcessCreate)
 	mux.HandleFunc("POST /PROCESS_EXIT", apis.HandlerProcessExit)
 	mux.HandleFunc("POST /THREAD_CREATE", apis.HandlerThreadCreate)
-	mux.HandleFunc("DELETE /THREAD_EXIT", apis.HandlerThreadExit)
-	mux.HandleFunc("DELETE /THREAD_CANCEL", apis.HandlerThreadCancel)
-	mux.HandleFunc("POST /DUMP_MEMORY", apis.HandlerDumpMemory)
-	mux.HandleFunc("POST /IO", apis.HandlerIO)
+	mux.HandleFunc("POST /THREAD_JOIN", apis.HandlerThreadJoin)
+	mux.HandleFunc("POST /THREAD_CANCEL", apis.HandlerThreadCancel)
+	mux.HandleFunc("POST /THREAD_EXIT", apis.HandlerThreadExit)
 
-	mux.HandleFunc("POST /THREAD_JOIN", apis.HandlerThreadJoin)   // FALTA IMPLEMENTAR
 	mux.HandleFunc("POST /MUTEX_CREATE", apis.HandlerMutexCreate) // FALTA IMPLEMENTAR
 	mux.HandleFunc("POST /MUTEX_LOCK", apis.HandlerMutexLock)     // FALTA IMPLEMENTAR
 	mux.HandleFunc("POST /MUTEX_UNLOCK", apis.HandlerMutexUnlock) // FALTA IMPLEMENTAR
 
+	mux.HandleFunc("POST /DUMP_MEMORY", apis.HandlerDumpMemory)
+	mux.HandleFunc("POST /IO", apis.HandlerIO)
+
 	// Internas
 	/*
-		mux.HandleFunc("POST /Syscall", apis.RecibirSyscall)
 		mux.HandleFunc("POST /BloqHilo", apis.BloqHilo)
 		mux.HandleFunc("POST /DesbloqHilo", apis.DesbloqHilo)
 	*/

@@ -173,16 +173,6 @@ func ReadyToExec() {
 	}
 }
 
-/*
-func BloquearHilo(hilo *globals.Tcb, motivo string) {
-
-	globals.ColaBlock = append(globals.ColaBlock, globals.ColaExec)
-}
-func BlockToReady(hilo *globals.Tcb) {
-
-}
-*/
-
 func MoverHilo(hilo *globals.Tcb, destino string) {
 	SacarHiloDeCola(hilo)
 	hilo.Estado = destino
@@ -199,13 +189,6 @@ func MoverHilo(hilo *globals.Tcb, destino string) {
 		globals.Mutex_ColaExit.Lock()
 		globals.ColaExit = append(globals.ColaExit, hilo)
 		globals.Mutex_ColaExit.Unlock()
-		/*
-			case "EXEC":
-				globals.Mutex_ColaExec.Lock()
-				globals.ColaExec = hilo
-				funcs.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
-				globals.Mutex_ColaExec.Unlock()
-		*/
 	}
 }
 func SacarHiloDeCola(hilo *globals.Tcb) {
@@ -238,33 +221,11 @@ func SacarHiloDeCola(hilo *globals.Tcb) {
 	}
 }
 
-/*
-func MoverHilo(tcb *globals.Tcb, colaActual *[]*globals.Tcb, nuevaCola *[]*globals.Tcb) {
-	nuevoEstado := funcs.BuscarEstadoPorCola(nuevaCola)
-	tcb.Estado = nuevoEstado
-	SacarHiloDeCola(colaActual, tcb.Pcb.Pid, tcb.Tid)
-	if nuevoEstado == "READY" {
-		InsertarHiloReady(tcb)
-	} else {
-		*nuevaCola = append(*nuevaCola, tcb)
-	}
-	fmt.Printf("## (%d:%d) Hilo pasa a %s\n", tcb.Pcb.Pid, tcb.Tid, nuevoEstado)
-}
-
-func SacarHiloDeCola(cola *[]*globals.Tcb, pid int, Tid int) bool {
-	for i, hilo := range *cola {
-		if hilo.Pcb.Pid == pid && hilo.Tid == Tid {
-			*cola = append((*cola)[:i], (*cola)[i+1:]...)
-			fmt.Printf("## (%d:%d) Hilo eliminado\n", pid, Tid)
-			return true
-		}
-	}
-	fmt.Printf("## (%d:%d) Hilo no encontrado\n", pid, Tid)
-	return false
-}
-*/
-
 func InsertarIO(hilo *globals.Tcb, tiempo int) {
+	globals.Mutex_ColaIO.Lock()
+	globals.ColaIO = append(globals.ColaIO, &globals.IO_type{Tcb: hilo, Tiempo: tiempo})
+	globals.Mutex_ColaIO.Unlock()
+
 	globals.Mutex_ColaIO.Lock()
 	globals.ColaIO = append(globals.ColaIO, &globals.IO_type{Tcb: hilo, Tiempo: tiempo})
 	globals.Mutex_ColaIO.Unlock()
