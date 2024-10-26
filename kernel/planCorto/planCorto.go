@@ -251,6 +251,9 @@ func SacarHiloDeCola(hilo *globals.Tcb) {
 
 func BloquearHilo(hilo *globals.Tcb, motivo string) {
 	globals.LogMin("bloq", hilo.Pcb.Pid, hilo.Tid, motivo)
+	if hilo.Estado == "EXEC" {
+		go funcs.DesalojarHilo(motivo)
+	}
 	MoverHilo(hilo, "BLOCK")
 }
 

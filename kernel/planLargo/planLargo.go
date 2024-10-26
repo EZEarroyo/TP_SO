@@ -125,11 +125,91 @@ func FinalizarHilo(pid int, tid int) {
 //----------------- Mutex ----------------\\
 
 func CrearMutex(pcb *globals.Pcb, recurso string) {
-
+	mutex := globals.Mutex_type{
+		NombreMutex: recurso,
+		Estado:      false,
+		Tid:         -1,
+		Bloqueados:  make([]int, 0),
+	}
+	pcb.Mutexs = append(pcb.Mutexs, mutex)
 }
 func MutexLock(pcb *globals.Pcb, recurso string, tid int) {
+	i := BuscarMutex(pcb, recurso)
+	if i == -1 {
+		log.Println("El mutex "+recurso+" del proceso %d no existe", pcb.Pid)
+		FinalizarHilo(pcb.Pid, tid)
+		return
+	}
+	status := CheckMutex(pcb.Mutexs[i], tid)
+	if status == 1 {
+		log.Println("ERROR. El mutex "+recurso+" del proceso %d esta tomado por el hilo solicitante (%d)", pcb.Pid, tid)
+		return
+	}
+	if status == 0 {
+		pcb.Mutexs[i].Estado = true
+		pcb.Mutexs[i].Tid = tid
+	} else {
+		pcb.Mutexs[i].Bloqueados = append(pcb.Mutexs[i].Bloqueados, tid)
+
+		globals.Mutex_ColaExec.Lock()
+		tcbActual := globals.ColaExec
+		globals.Mutex_ColaExec.Unlock()
+		planCorto.BloquearHilo(tcbActual, "MUTEX")
+	}
 
 }
 func MutexUnlock(pcb *globals.Pcb, recurso string, tid int) {
+	i := BuscarMutex(pcb, recurso)
+	if i == -1 {
+		log.Println("El mutex "+recurso+" del proceso %d no existe", pcb.Pid)
+		FinalizarHilo(pcb.Pid, tid)
+		return
+	}
+	if CheckMutex(pcb.Mutexs[i], tid) != 1 {
+		log.Println("El mutex "+recurso+" del proceso %d no esta tomado por el hilo %d", pcb.Pid, tid)
+		return
+	}
 
+	if len(pcb.Mutexs[i].Bloqueados) == 0 {
+		pcb.Mutexs[i].Estado = false
+		pcb.Mutexs[i].Tid = -1
+		return
+	}
+
+	var HiloADesbloquear int
+
+	if len(pcb.Mutexs[i].Bloqueados) > 1 {
+		HiloADesbloquear, pcb.Mutexs[i].Bloqueados = pcb.Mutexs[i].Bloqueados[0], pcb.Mutexs[i].Bloqueados[1:]
+	} else {
+		HiloADesbloquear, pcb.Mutexs[i].Bloqueados = pcb.Mutexs[i].Bloqueados[0], make([]int, 0)
+	}
+
+	hilo := funcs.BuscarHiloPorPidYTid("BLOCK", pcb.Pid, HiloADesbloquear)
+	if hilo == nil {
+		return
+	}
+	pcb.Mutexs[i].Tid = HiloADesbloquear
+	planCorto.DesbloquearHilo(hilo)
+}
+
+// DEVUELVE: '0' No esta tomado ----- '1' Si esta tomado por este Hilo ----- '2' Si esta tomado por otro Hilo
+func CheckMutex(mutex globals.Mutex_type, tid int) int {
+	if !mutex.Estado {
+		return 0
+	}
+	if mutex.Tid == tid {
+		return 1
+	} else {
+		return 2
+	}
+}
+
+// Devuelve la posicion del mutex. Devuelve -1 si no existe
+func BuscarMutex(pcb *globals.Pcb, recurso string) int {
+	for i, mutex := range pcb.Mutexs {
+		if mutex.NombreMutex == recurso {
+			return i
+		}
+	}
+	return -1
 }

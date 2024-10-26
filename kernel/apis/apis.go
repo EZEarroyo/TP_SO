@@ -243,7 +243,7 @@ func HandlerMutexLock(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
-	planLargo.MutexLock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
+	go planLargo.MutexLock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
 	w.WriteHeader(http.StatusOK)
 }
 func HandlerMutexUnlock(w http.ResponseWriter, r *http.Request) {
@@ -256,7 +256,7 @@ func HandlerMutexUnlock(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
-	planLargo.MutexUnlock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
+	go planLargo.MutexUnlock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
 	w.WriteHeader(http.StatusOK)
 }
 

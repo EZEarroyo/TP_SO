@@ -33,9 +33,10 @@ type Pcb struct {
 	Path         string
 }
 type Mutex_type struct {
-	Mutex       sync.Mutex
 	NombreMutex string
-	idTcb       int
+	Estado      bool
+	Tid         int
+	Bloqueados  []int
 }
 type NewProc struct {
 	Pcb            *Pcb
