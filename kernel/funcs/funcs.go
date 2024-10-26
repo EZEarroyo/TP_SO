@@ -33,9 +33,6 @@ func InformarMemoriaHilo(pid int, tid int) bool {
 
 // Pregunta a memoria si tiene espacio disponible
 func SolicitarMemoria(tamanio int) bool {
-	return true
-	//Seteamos en treu para testear
-	//ANDA falta implementar la comunicacion con memoria
 	paquete := globalvar.Paquete_Tamanio{
 		Tamanio: tamanio,
 	}
@@ -58,10 +55,12 @@ func MandarHiloCPU(pid int, tid int) {
 }
 
 // Genera una interrupcion en CPU para q devuelva el hilo en ejecucion. Cuando devuelve, lo hace con motivo de "desalojo"
-func DesalojarHilo() {
-	paquete := globalvar.Paquete_Desalojo{}
+func DesalojarHilo(motivo string) {
+	paquete := globalvar.Paquete_Motivo{
+		Motivo: motivo,
+	}
 	var wg sync.WaitGroup
-	apisSend.EnviarPaquete[globalvar.Paquete_Desalojo](paquete, "cpu", "Interrupcion", &wg, false)
+	apisSend.EnviarPaquete[globalvar.Paquete_Motivo](paquete, "cpu", "Interrupcion", &wg, false)
 }
 
 //---------------------- HILOS ------------------------\\

@@ -34,7 +34,7 @@ func InsertarPrioridades(nuevoHilo *globals.Tcb) {
 	globals.Mutex_ColaReady.Unlock()
 	globals.Mutex_ColaExec.Lock()
 	if nuevoHilo.Prioridad < globals.ColaExec.Prioridad {
-		go funcs.DesalojarHilo()
+		go funcs.DesalojarHilo("Prioridad")
 	}
 	globals.Mutex_ColaExec.Unlock()
 }
@@ -97,29 +97,31 @@ var quantumCompletado bool = false
 var interrupcion bool = false
 
 func RRMulticola(i int) {
-	var wgQuantum sync.WaitGroup
-	for {
-
-		funcs.MandarHiloCPU(0, 0)
-		//esperamos el quantum
-		go WaitQuantum(&wgQuantum)
+	/*
+		var wgQuantum sync.WaitGroup
 		for {
-			if interrupcion {
-				funcs.DesalojarHilo()
-				interrupcion = false
-				wgQuantum.Done()
-				break
+
+			funcs.MandarHiloCPU(0, 0)
+			//esperamos el quantum
+			go WaitQuantum(&wgQuantum)
+			for {
+				if interrupcion {
+					funcs.DesalojarHilo()
+					interrupcion = false
+					wgQuantum.Done()
+					break
+				}
+				if quantumCompletado {
+					quantumCompletado = false
+					globals.LogMin("finQuantum", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, "")
+					funcs.DesalojarHilo()
+					break
+				}
+				time.Sleep(250 * time.Millisecond)
 			}
-			if quantumCompletado {
-				quantumCompletado = false
-				globals.LogMin("finQuantum", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, "")
-				funcs.DesalojarHilo()
-				break
-			}
-			time.Sleep(250 * time.Millisecond)
+			wgQuantum.Wait()
 		}
-		wgQuantum.Wait()
-	}
+	*/
 }
 func WaitQuantum(wgQuantum *sync.WaitGroup) {
 	wgQuantum.Add(1)

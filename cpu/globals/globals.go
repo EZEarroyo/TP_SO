@@ -26,6 +26,8 @@ type ModuleConfig struct {
 
 var Config *ModuleConfig
 var Registros *globalvar.Registros
+var HayInterrupcion bool = false
+var MotivoInterrupcion string = ""
 
 func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 
@@ -147,18 +149,13 @@ func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
 		log.Printf("Instrucción obtenida: %s", instruccion)
 
 		// Execute
-		procesoEjecutado, err := EjecutarProceso(contexto)
+		EjecutarProceso(contexto)
 		if err != nil {
 			log.Println("Error en la ejecución:", err)
 			break
 		}
 
-		// Check Interrupt
-		interrupcion, err := CheckInterrupt(procesoEjecutado)
-		if interrupcion {
-			log.Println("Interrupción detectada")
-			break
-		}
+		CheckInterrupt(*contexto)
 	}
 }
 
@@ -181,14 +178,14 @@ func Fetch(unProceso *globalvar.ContextoEjecucion) (string, error) {
 }
 
 // EXECUTE
-func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.ContextoEjecucion, error) {
+func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) {
 
 	for {
 		instruccion, err := Fetch(unProceso)
 
 		if err != nil {
 			log.Println("Error al obtener instruccion")
-			return nil, err
+			return
 		}
 
 		//palabras es un slice con cada palabra de "instruccion" en una celda distinta
@@ -211,7 +208,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			if err != nil {
 				fmt.Println("Error al convertir el string a entero:", err)
-				return nil, err
+				return
 			}
 
 			valorInt32 := uint32(valorInt)
@@ -237,14 +234,14 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			if err != nil {
 				log.Println("Error al obtener valor de registro")
-				return nil, err
+				return
 			}
 
 			valorOrigen, err := ObtenerValorDeRegistro(registroOrigen, unProceso)
 
 			if err != nil {
 				log.Println("Error al obtener valor de registro")
-				return nil, err
+				return
 			}
 
 			suma := valorDestino + valorOrigen
@@ -270,14 +267,14 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			if err != nil {
 				log.Println("Error al obtener valor de registro")
-				return nil, err
+				return
 			}
 
 			valorOrigen, err = ObtenerValorDeRegistro(registroOrigen, unProceso)
 
 			if err != nil {
 				log.Println("Error al obtener valor de registro")
-				return nil, err
+				return
 			}
 
 			resta := valorDestino - valorOrigen
@@ -296,7 +293,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			if err != nil {
 				fmt.Println("Error al convertir el string a entero:", err)
-				return nil, err
+				return
 			}
 
 			valorInt32 := uint32(valorInt)
@@ -307,7 +304,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			if err != nil {
 				log.Println("Error al obtener valor de registro")
-				return nil, err
+				return
 			}
 
 			if valorRegistro != 0 {
@@ -342,7 +339,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
 			if err != nil {
 				log.Println("Error al obtener la dirección lógica del registro")
-				return nil, err
+				return
 			}
 
 			// FALTA IMPLEMENTAR MMU
@@ -350,21 +347,21 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			direccionFisica, err := TraducirDireccionLogicaAFisica(direccionLogica)
 			if err != nil {
 				log.Println("Error al traducir dirección lógica a física")
-				return nil, err
+				return
 			}
 
 			// Busca con la dir fisica de la RAM el valor en la memoria (no ram)
 			valorMemoria, err := LeerDeMemoria(direccionFisica)
 			if err != nil {
 				log.Println("Error al leer memoria")
-				return nil, err
+				return
 			}
 
 			// Almacenar el valor leído en el registro de destino
 			err = SetearValorRegistro(registroDatos, unProceso, valorMemoria)
 			if err != nil {
 				log.Println("Error al setear el valor en el registro")
-				return nil, err
+				return
 			}
 			instruccionEjecutada = true
 
@@ -384,7 +381,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			if err != nil {
 				log.Println("Error al obtener valor de registro de direccion")
-				return nil, err
+				return
 			}
 
 			// Traducir la dirección lógica a dirección física de la RAM
@@ -392,7 +389,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			if err != nil {
 				log.Println("Error al traducir direccion logica a fisica")
-				return nil, err
+				return
 			}
 
 			// Obtener el valor del registro de datos
@@ -400,7 +397,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			if err != nil {
 				log.Println("Error al obtener valor de registro de datos")
-				return nil, err
+				return
 			}
 
 			// Escribir el valor en la memoria en la dirección física
@@ -408,7 +405,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 
 			if err != nil {
 				log.Println("Error al escribir en memoria")
-				return nil, err
+				return
 			}
 			instruccionEjecutada = true
 
@@ -420,12 +417,12 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			tamanio, err := strconv.Atoi(palabras[2])
 			if err != nil {
 				log.Println("Error al convertir el tamaño a entero:", err)
-				return nil, err
+				return
 			}
 			prioridad, err := strconv.Atoi(palabras[3])
 			if err != nil {
 				log.Println("Error al convertir la prioridad a entero:", err)
-				return nil, err
+				return
 			}
 
 			paquete := globalvar.Request_PROCESS_CREATE{
@@ -433,7 +430,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 				Tamanio:        tamanio,
 				PrioridadHilo0: prioridad,
 			}
-			EnviarSyscall[globalvar.Request_PROCESS_CREATE](paquete, "PROCESS_CREATE")
+			EnviarKernel[globalvar.Request_PROCESS_CREATE](paquete, "PROCESS_CREATE")
 
 			instruccionEjecutada = true
 
@@ -443,7 +440,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			unProceso.Registros.PC++
 
 			paquete := globalvar.Request_PROCESS_EXIT{}
-			EnviarSyscall[globalvar.Request_PROCESS_EXIT](paquete, "PROCESS_EXIT")
+			EnviarKernel[globalvar.Request_PROCESS_EXIT](paquete, "PROCESS_EXIT")
 
 			instruccionEjecutada = true
 
@@ -454,14 +451,14 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			prioridad, err := strconv.Atoi(palabras[2])
 			if err != nil {
 				log.Println("Error al convertir la prioridad a entero:", err)
-				return nil, err
+				return
 			}
 
 			paquete := globalvar.Request_THREAD_CREATE{
 				NombreArchivo: archivo,
 				Prioridad:     prioridad,
 			}
-			EnviarSyscall[globalvar.Request_THREAD_CREATE](paquete, "THREAD_CREATE")
+			EnviarKernel[globalvar.Request_THREAD_CREATE](paquete, "THREAD_CREATE")
 
 			instruccionEjecutada = true
 
@@ -472,13 +469,13 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			tid, err := strconv.Atoi(palabras[1])
 			if err != nil {
 				log.Println("Error al convertir el TID a entero:", err)
-				return nil, err
+				return
 			}
 
 			paquete := globalvar.Request_THREAD_JOIN{
 				Tid: tid,
 			}
-			EnviarSyscall[globalvar.Request_THREAD_JOIN](paquete, "THREAD_JOIN")
+			EnviarKernel[globalvar.Request_THREAD_JOIN](paquete, "THREAD_JOIN")
 
 			instruccionEjecutada = true
 
@@ -489,13 +486,13 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			tid, err := strconv.Atoi(palabras[1])
 			if err != nil {
 				log.Println("Error al convertir el TID a entero:", err)
-				return nil, err
+				return
 			}
 
 			paquete := globalvar.Request_THREAD_CANCEL{
 				Tid: tid,
 			}
-			EnviarSyscall[globalvar.Request_THREAD_CANCEL](paquete, "THREAD_CANCEL")
+			EnviarKernel[globalvar.Request_THREAD_CANCEL](paquete, "THREAD_CANCEL")
 
 			instruccionEjecutada = true
 
@@ -505,7 +502,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			unProceso.Registros.PC++
 
 			paquete := globalvar.Request_THREAD_EXIT{}
-			EnviarSyscall[globalvar.Request_THREAD_EXIT](paquete, "THREAD_EXIT")
+			EnviarKernel[globalvar.Request_THREAD_EXIT](paquete, "THREAD_EXIT")
 
 			instruccionEjecutada = true
 
@@ -518,7 +515,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			paquete := globalvar.Request_MUTEX_CREATE{
 				Recurso: recurso,
 			}
-			EnviarSyscall[globalvar.Request_MUTEX_CREATE](paquete, "MUTEX_CREATE")
+			EnviarKernel[globalvar.Request_MUTEX_CREATE](paquete, "MUTEX_CREATE")
 
 			instruccionEjecutada = true
 
@@ -531,7 +528,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			paquete := globalvar.Request_MUTEX_LOCK{
 				Recurso: recurso,
 			}
-			EnviarSyscall[globalvar.Request_MUTEX_LOCK](paquete, "MUTEX_LOCK")
+			EnviarKernel[globalvar.Request_MUTEX_LOCK](paquete, "MUTEX_LOCK")
 
 			instruccionEjecutada = true
 
@@ -544,7 +541,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			paquete := globalvar.Request_MUTEX_UNLOCK{
 				Recurso: recurso,
 			}
-			EnviarSyscall[globalvar.Request_MUTEX_UNLOCK](paquete, "MUTEX_UNLOCK")
+			EnviarKernel[globalvar.Request_MUTEX_UNLOCK](paquete, "MUTEX_UNLOCK")
 
 			instruccionEjecutada = true
 
@@ -554,7 +551,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			unProceso.Registros.PC++
 
 			paquete := globalvar.Request_DUMP_MEMORY{}
-			EnviarSyscall[globalvar.Request_DUMP_MEMORY](paquete, "DUMP_MEMORY")
+			EnviarKernel[globalvar.Request_DUMP_MEMORY](paquete, "DUMP_MEMORY")
 
 			instruccionEjecutada = true
 
@@ -565,175 +562,58 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) (*globalvar.Context
 			tiempo, err := strconv.Atoi(palabras[1])
 			if err != nil {
 				log.Println("Error al convertir el tiempo a entero:", err)
-				return nil, err
+				return
 			}
 			log.Printf("TID: %d - Ejecutando: IO - El valor del tiempo es %s", unProceso.Tid, palabras[1])
 
 			paquete := globalvar.Request_IO{
 				Tiempo: tiempo,
 			}
-			EnviarSyscall[globalvar.Request_IO](paquete, "IO")
+			EnviarKernel[globalvar.Request_IO](paquete, "IO")
 
 			log.Printf("TID: %d - Ejecutado IO - El valor del tiempo es %d", unProceso.Tid, tiempo)
 
 		}
 		if instruccionEjecutada {
 			log.Printf("## TID: %d - Actualizo contexto de ejecucion", unProceso.Tid)
-
-			return nil, err
+			return
 		}
-
 	}
-	return unProceso, nil
 }
 
-func CheckInterrupt(unProceso *globalvar.ContextoEjecucion) (bool, error) {
-
-	respuesta, err1 := PedirInterrupcionAKernel(unProceso.Tid)
-
-	if err1 != nil {
-		log.Printf("Error al codificar la solicitud JSON: %v", err1)
-		return false, err1
+func UpdateInterrupt(w http.ResponseWriter, r *http.Request) {
+	var paquete globalvar.Paquete_Motivo
+	err := commons.DecodificarJSON(w, r, &paquete)
+	if err != nil {
+		return
 	}
 
-	log.Printf("PID: %d, TID: %d - Verificando si hay interrupción", unProceso.Pid, unProceso.Tid)
+	HayInterrupcion = true
+	MotivoInterrupcion = paquete.Motivo
 
-	if respuesta {
+	w.WriteHeader(http.StatusOK)
+}
+func CheckInterrupt(contexto globalvar.ContextoEjecucion) {
+	if !HayInterrupcion {
+		return
+	}
+	HayInterrupcion = false
+	GuardarContexto(contexto)
+	DevolverTID()
+	/*
 		log.Printf("PID: %d, TID: %d - Se ha detectado una interrupción", unProceso.Pid, unProceso.Tid)
-
-		// Guardar el contexto de ejecución en memoria
-		err := GuardarContextoEnMemoria(unProceso)
-		if err != nil {
-			log.Println("Error al guardar el contexto en memoria")
-			return false, err
-		}
-
-		err2 := DevolverTIDAlKernel(unProceso.Tid, "Interrupción detectada")
-
-		if err2 != nil {
-			log.Println("Error al guardar el contexto en memoria")
-			return false, err2
-		}
-
 		log.Printf("PID: %d, TID: %d - Contexto guardado y devuelto al Kernel", unProceso.Pid, unProceso.Tid)
-
-		return true, nil
-	}
-
-	//No hay interrupción, continuar con la ejecución
-	log.Printf("PID: %d, TID: %d - No se ha detectado interrupción", unProceso.Pid, unProceso.Tid)
-
-	// Retornar false indicando que no hubo interrupción
-	return false, nil
-
+	*/
 }
-
-func PedirInterrupcionAKernel(tid int) (bool, error) {
-
-	// Crear el cuerpo de la solicitud con el TID
-	solicitud := map[string]int{"TID": tid}
-	solicitudJSON, err := json.Marshal(solicitud)
-	if err != nil {
-		log.Printf("Error al codificar la solicitud JSON: %v", err)
-		return false, err
+func DevolverTID() {
+	paquete := globalvar.Paquete_Motivo{
+		Motivo: MotivoInterrupcion,
 	}
-
-	// Realizar la solicitud POST al Kernel
-	//TODO: endpoint check-interrupt
-	url := fmt.Sprintf("http://%s:%d/check-interrupt", Config.IpKernel, Config.PortKernel)
-	resp, err := http.Post(url, "application/json", bytes.NewBuffer(solicitudJSON))
-	if err != nil {
-		log.Printf("Error al realizar la solicitud HTTP: %v", err)
-		return false, err
-	}
-	defer resp.Body.Close()
-
-	// Verificar si la respuesta del Kernel es válida
-	if resp.StatusCode != http.StatusOK {
-		log.Printf("Respuesta no exitosa del Kernel: %s", resp.Status)
-		return false, fmt.Errorf("respuesta no exitosa del Kernel: %s", resp.Status)
-	}
-
-	// Decodificar la respuesta JSON del Kernel
-	var respuesta string
-	err = json.NewDecoder(resp.Body).Decode(&respuesta)
-	if err != nil {
-		log.Printf("Error al decodificar la respuesta del Kernel: %v", err)
-		return false, err
-	}
-
-	// Retornar si hay o no interrupción
-
-	if respuesta == "desalojo" {
-		return true, nil
-	} else {
-		return false, nil
-	}
+	MotivoInterrupcion = ""
+	EnviarKernel[globalvar.Paquete_Motivo](paquete, "DevolverHilo")
 }
-
-func DevolverTIDAlKernel(tid int, msj string) error {
-	// Crear el cuerpo de la solicitud con el TID y el contexto de ejecución (actualizado)
-	solicitud := map[string]interface{}{
-		"TID":     tid,
-		"mensaje": msj,
-	}
-
-	solicitudJSON, err := json.Marshal(solicitud)
-	if err != nil {
-		log.Printf("Error al codificar la solicitud JSON: %v", err)
-		return err
-	}
-
-	// Realizar la solicitud POST al Kernel
-	//TODO: realizar funcion desde kernel que lo recibe
-	url := fmt.Sprintf("http://%s:%d/recibirTIDDeCPU", Config.IpKernel, Config.PortKernel)
-
-	resp, err := http.Post(url, "application/json", bytes.NewBuffer(solicitudJSON))
-	if err != nil {
-		log.Printf("Error al realizar la solicitud HTTP: %v", err)
-		return err
-	}
-	defer resp.Body.Close()
-
-	// Verificar si la respuesta del Kernel fue exitosa
-	if resp.StatusCode != http.StatusOK {
-		log.Printf("Respuesta no exitosa del Kernel: %s", resp.Status)
-		return fmt.Errorf("respuesta no exitosa del Kernel: %s", resp.Status)
-	}
-
-	log.Printf("TID %d devuelto al Kernel exitosamente.", tid)
-	return nil
-}
-
-func GuardarContextoEnMemoria(unProceso *globalvar.ContextoEjecucion) error {
-
-	solicitud := map[string]interface{}{
-		"CONTEXTO": unProceso,
-	}
-
-	solicitudJSON, err := json.Marshal(solicitud)
-	if err != nil {
-		log.Printf("Error al codificar la solicitud JSON: %v", err)
-		return err
-	}
-
-	url := "http://localhost:8004/memoria/interrupt"
-	resp, err := http.Post(url, "application/json", bytes.NewBuffer(solicitudJSON))
-	if err != nil {
-		log.Printf("Error al realizar la solicitud HTTP: %v", err)
-		return err
-	}
-	defer resp.Body.Close()
-
-	// Verificar si la respuesta de memoria fue exitosa
-	if resp.StatusCode != http.StatusOK {
-		log.Printf("Respuesta no exitosa de memoria: %s", resp.Status)
-		return fmt.Errorf("respuesta no exitosa de memoria: %s", resp.Status)
-	}
-
-	log.Printf("contexto de ejecucion del PID %d devuelto a memoria exitosamente.", unProceso.Pid)
-	return nil
-
+func GuardarContexto(contexto globalvar.ContextoEjecucion) {
+	EnviarMemoria[globalvar.ContextoEjecucion](contexto, "interrupt")
 }
 
 func LoadConfig(path string) error {
@@ -826,7 +706,7 @@ func ObtenerValorDeRegistro(registro string, unProceso *globalvar.ContextoEjecuc
 
 //Manejo de syscalls
 
-func EnviarSyscall[tipoPaquete any](paquete tipoPaquete, destino string) bool {
+func EnviarKernel[tipoPaquete any](paquete tipoPaquete, destino string) bool {
 
 	ip := Config.IpKernel
 	port := Config.PortKernel
@@ -854,98 +734,35 @@ func EnviarSyscall[tipoPaquete any](paquete tipoPaquete, destino string) bool {
 		time.Sleep(time.Duration(1000) * time.Millisecond)
 	}
 }
+func EnviarMemoria[tipoPaquete any](paquete tipoPaquete, destino string) bool {
 
-/*
-	func enviarSyscallRequest(paquete globalvar.Paquete_Syscall) error {
-		url := fmt.Sprintf("http://%s:%d/Syscall", Config.IpKernel, Config.PortKernel)
+	ip := Config.IpMemory
+	port := Config.PortMemory
+	for {
+		if commons.Handshake(ip, port) {
+			body, err := json.Marshal(paquete)
+			if err != nil {
+				log.Printf("Error al formatear el paquete: %s", err.Error())
+			}
 
-		log.Printf("Enviando syscall al Kernel: %+v", paquete)
-		requestBody, err := json.Marshal(paquete)
-		if err != nil {
-			return err
+			url := fmt.Sprintf("http://%s:%d/%s", ip, port, destino)
+			resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
+			if err != nil {
+				log.Printf("Error enviando paquete a ip:%s puerto:%d", ip, port)
+			}
+			log.Printf("Respuesta sobre el paquete enviado: %s", resp.Status)
+
+			if resp.Status == "200 OK" {
+				return true
+			} else {
+				return false
+			}
 		}
-
-		resp, err := http.Post(url, "application/json", bytes.NewBuffer(requestBody))
-		if err != nil {
-			return fmt.Errorf("error enviando solicitud al kernel: %v", err)
-		}
-		defer resp.Body.Close()
-
-		log.Printf("Respuesta del Kernel: %v", resp)
-		if resp.StatusCode != http.StatusOK {
-			return fmt.Errorf("kernel returned status code %d", resp.StatusCode)
-		}
-
-		return nil
+		log.Println("Handshake cpu-memoria fallido")
+		time.Sleep(time.Duration(1000) * time.Millisecond)
 	}
+}
 
-	func Syscall(motivo string, TcbSolicitante *globalvar.Tcb, params []string) {
-		paquete := globalvar.Paquete_Syscall{
-			Motivo: motivo,
-			Tcb:    TcbSolicitante,
-		}
-
-		if len(params) > 0 {
-			paquete.Param0 = params[0]
-		}
-		if len(params) > 1 {
-			paquete.Param1 = params[1]
-		}
-		if len(params) > 2 {
-			paquete.Param2 = params[2]
-		}
-
-		err := enviarSyscallRequest(paquete)
-		if err != nil {
-			log.Printf("Error enviando syscall al Kernel: %v", err)
-			return
-		}
-	}
-
-	func ProcessCreate(TcbSolicitante *globalvar.Tcb, archivo string, tamanio int, prioridad int) {
-		Syscall("PROCESS_CREATE", TcbSolicitante, []string{archivo, fmt.Sprintf("%d", tamanio), fmt.Sprintf("%d", prioridad)})
-	}
-
-	func DumpMemory(TcbSolicitante *globalvar.Tcb) {
-		Syscall("DUMP_MEMORY", TcbSolicitante, []string{})
-	}
-
-	func IO(TcbSolicitante *globalvar.Tcb, tiempo int) {
-		Syscall("IO", TcbSolicitante, []string{fmt.Sprintf("%d", tiempo)})
-	}
-
-	func ThreadCreate(TcbSolicitante *globalvar.Tcb, archivo string, prioridad int) {
-		Syscall("THREAD_CREATE", TcbSolicitante, []string{archivo, fmt.Sprintf("%d", prioridad)})
-	}
-
-	func ThreadJoin(TcbSolicitante *globalvar.Tcb, tid int) {
-		Syscall("THREAD_JOIN", TcbSolicitante, []string{fmt.Sprintf("%d", tid)})
-	}
-
-	func ThreadCancel(TcbSolicitante *globalvar.Tcb, tid int) {
-		Syscall("THREAD_CANCEL", TcbSolicitante, []string{fmt.Sprintf("%d", tid)})
-	}
-
-	func MutexCreate(TcbSolicitante *globalvar.Tcb, recurso string) {
-		Syscall("MUTEX_CREATE", TcbSolicitante, []string{recurso})
-	}
-
-	func MutexLock(TcbSolicitante *globalvar.Tcb, recurso string) {
-		Syscall("MUTEX_LOCK", TcbSolicitante, []string{recurso})
-	}
-
-	func MutexUnlock(TcbSolicitante *globalvar.Tcb, recurso string) {
-		Syscall("MUTEX_UNLOCK", TcbSolicitante, []string{recurso})
-	}
-
-	func ThreadExit(TcbSolicitante *globalvar.Tcb) {
-		Syscall("THREAD_EXIT", TcbSolicitante, []string{})
-	}
-
-	func ProcessExit(TcbSolicitante *globalvar.Tcb) {
-		Syscall("PROCESS_EXIT", TcbSolicitante, []string{})
-	}
-*/
 func LeerDeMemoria(direccionFisica uint32) (uint32, error) {
 	// FALTA IMPLEMENTAR
 	return 0, nil

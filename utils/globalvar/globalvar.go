@@ -47,9 +47,7 @@ type Paquete_Pid struct {
 
 //------------ Structs CPU-KERNEL -----------\\
 
-type Paquete_Desalojo struct{}
-
-type Paquete_Hilo_Devuelto struct {
+type Paquete_Motivo struct {
 	Motivo string `json:"motivo"`
 }
 

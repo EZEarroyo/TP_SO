@@ -24,9 +24,9 @@ func main() {
 	// Cuando el servidor recibe una solicitud POST en la ruta /mensaje,
 	// va a ejecutar la función RecibirMensaje
 	mux.HandleFunc("/mensaje", commons.RecibirMensaje)
-	mux.HandleFunc("/handshake", commons.HandshakeHandler)                   // PARA MANEJAR EL HANDSHAKE
-	mux.HandleFunc("/recibirTIDPID", globals.RecibirHilo)                    // Recibe TID y PID de KERNEL
-	mux.HandleFunc("/recibirInterrupcion", globals.PedirInterrupcionAKernel) // Recibe la interrupcion de kernel
+	mux.HandleFunc("/handshake", commons.HandshakeHandler)        // PARA MANEJAR EL HANDSHAKE
+	mux.HandleFunc("/recibirTIDPID", globals.RecibirHilo)         // Recibe TID y PID de KERNEL
+	mux.HandleFunc("POST /Interrupcion", globals.UpdateInterrupt) // Recibe la interrupcion de kernel
 
 	// Inicio //d
 

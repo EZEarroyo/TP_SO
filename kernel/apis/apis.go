@@ -16,21 +16,33 @@ import (
 // ------------------ Recibir Funciones ---------------\\
 
 func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
-	var paquete globalvar.Paquete_Hilo_Devuelto
+	var paquete globalvar.Paquete_Motivo
 	err := commons.DecodificarJSON(w, r, &paquete)
 	if err != nil {
 		return
 	}
 	w.WriteHeader(http.StatusOK)
 
+	globals.Mutex_ColaExec.Lock()
+	hilo := globals.ColaExec
+	globals.Mutex_ColaExec.Unlock()
+
 	switch paquete.Motivo {
-	case "desalojo":
-		globals.Mutex_ColaExec.Lock()
-		hilo := globals.ColaExec
-		globals.Mutex_ColaExec.Unlock()
+	case "FinHilo":
+		planCorto.MoverHilo(hilo, "EXIT")
+	case "IO":
+		planCorto.MoverHilo(hilo, "BLOCK")
+	case "Mutex":
+		planCorto.MoverHilo(hilo, "BLOCK")
+	case "Join":
+		planCorto.MoverHilo(hilo, "BLOCK")
+	case "Quantum":
 		planCorto.MoverHilo(hilo, "READY")
-		planCorto.ReadyToExec()
+	case "Prioridad":
+		planCorto.MoverHilo(hilo, "READY")
 	}
+
+	planCorto.ReadyToExec()
 }
 
 // ---------------------- SYSCALLS ---------------------\\

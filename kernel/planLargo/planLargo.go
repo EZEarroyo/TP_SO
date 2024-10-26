@@ -103,6 +103,7 @@ func FinalizarHilo(pid int, tid int) {
 		globals.Mutex_ColaExec.Lock()
 		if globals.ColaExec.Tid == tid && globals.ColaExec.Pcb.Pid == pid {
 			tcbActual = globals.ColaExec
+			go funcs.DesalojarHilo("Syscall")
 			globals.Mutex_ColaExec.Unlock()
 		} else {
 			globals.Mutex_ColaExec.Unlock()
