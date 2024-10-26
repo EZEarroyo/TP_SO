@@ -145,14 +145,27 @@ func BuscarProcesoPorPid(pid int) *globals.Pcb {
 func BuscarHiloPorPidYTid(cola string, pid int, Tid int) *globals.Tcb {
 	switch cola {
 	case "READY":
-		globals.Mutex_ColaReady.Lock()
-		for _, tcb := range globals.ColaReady {
-			if tcb.Pcb.Pid == pid && tcb.Tid == Tid {
-				globals.Mutex_ColaReady.Unlock()
-				return tcb
+		if globals.Config.SchedulerAlgorithm == "CMN" {
+			globals.Mutex_Multicola.Lock()
+			for _, cola := range globals.ColaMultiPrio {
+				for _, hilo := range cola {
+					if hilo.Pcb.Pid == pid && hilo.Tid == Tid {
+						globals.Mutex_Multicola.Unlock()
+						return hilo
+					}
+				}
 			}
+			globals.Mutex_Multicola.Unlock()
+		} else {
+			globals.Mutex_ColaReady.Lock()
+			for _, tcb := range globals.ColaReady {
+				if tcb.Pcb.Pid == pid && tcb.Tid == Tid {
+					globals.Mutex_ColaReady.Unlock()
+					return tcb
+				}
+			}
+			globals.Mutex_ColaReady.Unlock()
 		}
-		globals.Mutex_ColaReady.Unlock()
 	case "BLOCK":
 		globals.Mutex_ColaBlock.Lock()
 		for _, tcb := range globals.ColaBlock {

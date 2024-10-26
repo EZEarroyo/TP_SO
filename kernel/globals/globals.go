@@ -81,6 +81,7 @@ var Mutex_ColaExec sync.Mutex
 var Mutex_ColaBlock sync.Mutex
 var Mutex_ColaExit sync.Mutex
 var Mutex_ColaIO sync.Mutex
+var Mutex_Multicola sync.Mutex
 
 // ------------- Semaforos --------------\\
 

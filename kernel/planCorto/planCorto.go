@@ -170,8 +170,14 @@ func SacarHiloDeCola(hilo *globals.Tcb) {
 	switch hilo.Estado {
 	case "READY":
 		if globals.Config.SchedulerAlgorithm == "CMN" {
-			SacarHiloMulticola(hilo)
-
+			globals.Mutex_Multicola.Lock()
+			for i, encolado := range globals.ColaMultiPrio[hilo.Prioridad] {
+				if encolado.Tid == hilo.Tid && encolado.Pcb.Pid == hilo.Pcb.Pid {
+					globals.ColaMultiPrio[hilo.Prioridad] = append(globals.ColaMultiPrio[hilo.Prioridad][:i], globals.ColaMultiPrio[hilo.Prioridad][i+1:]...)
+					break
+				}
+			}
+			globals.Mutex_Multicola.Unlock()
 		} else {
 			globals.Mutex_ColaReady.Lock()
 			for i, encolado := range globals.ColaReady {
