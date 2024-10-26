@@ -1,7 +1,6 @@
 package planLargo
 
 import (
-	"fmt"
 	"log"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
@@ -118,23 +117,12 @@ func FinalizarHilo(pid int, tid int) {
 		}
 		if len(tcbActual.HilosBloqueados) > 0 {
 			for _, hilo := range tcbActual.HilosBloqueados {
-				DesbloquearHilo(hilo)
+				planCorto.DesbloquearHilo(hilo)
 			}
 		}
 		planCorto.MoverHilo(tcbActual, "EXIT")
 		globals.LogMin("finHilo", tcbActual.Pcb.Pid, tcbActual.Tid, "")
 	}
-}
-
-func BloquearHilo(tcb *globals.Tcb, motivo string) {
-	globals.LogMin("bloq", tcb.Pcb.Pid, tcb.Tid, motivo)
-
-	globals.ColaBlock = append(globals.ColaBlock, globals.ColaExec)
-}
-
-func DesbloquearHilo(tcb *globals.Tcb) {
-	fmt.Println("Desencolar de Bloq y pasar a Ready")
-	planCorto.MoverHilo(tcb, "READY")
 }
 
 //----------------- Mutex ----------------\\

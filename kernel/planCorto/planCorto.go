@@ -8,6 +8,8 @@ import (
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 )
 
+var IO_Ejecutando bool = false
+
 //----------------- Planificador Corto ----------------\\
 
 func InsertarHiloReady(hilo *globals.Tcb) {
@@ -143,12 +145,9 @@ func ReadyToExec() {
 	}
 }
 
+// DESTINOS: "READY" -- "BLOCK" -- "EXIT" -- "EXEC"
 func MoverHilo(hilo *globals.Tcb, destino string) {
-	if globals.Config.SchedulerAlgorithm == "CMN" {
-		SacarHiloMulticola(hilo)
-	} else {
-		SacarHiloDeCola(hilo)
-	}
+	SacarHiloDeCola(hilo)
 	hilo.Estado = destino
 	switch destino { //READY, EXEC, BLOCKED, EXIT
 	case "READY":
@@ -170,14 +169,19 @@ func MoverHilo(hilo *globals.Tcb, destino string) {
 func SacarHiloDeCola(hilo *globals.Tcb) {
 	switch hilo.Estado {
 	case "READY":
-		globals.Mutex_ColaReady.Lock()
-		for i, encolado := range globals.ColaReady {
-			if encolado.Tid == hilo.Tid && encolado.Pcb.Pid == hilo.Pcb.Pid {
-				globals.ColaReady = append(globals.ColaReady[:i], globals.ColaReady[i+1:]...)
-				break
+		if globals.Config.SchedulerAlgorithm == "CMN" {
+			SacarHiloMulticola(hilo)
+
+		} else {
+			globals.Mutex_ColaReady.Lock()
+			for i, encolado := range globals.ColaReady {
+				if encolado.Tid == hilo.Tid && encolado.Pcb.Pid == hilo.Pcb.Pid {
+					globals.ColaReady = append(globals.ColaReady[:i], globals.ColaReady[i+1:]...)
+					break
+				}
 			}
+			globals.Mutex_ColaReady.Unlock()
 		}
-		globals.Mutex_ColaReady.Unlock()
 	case "BLOCKED":
 		globals.Mutex_ColaBlock.Lock()
 		for i, encolado := range globals.ColaBlock {
@@ -200,24 +204,47 @@ func SacarHiloMulticola(hilo *globals.Tcb) {
 }
 
 func InsertarIO(hilo *globals.Tcb, tiempo int) {
+
+	BloquearHilo(hilo, "IO")
 	globals.Mutex_ColaIO.Lock()
 	globals.ColaIO = append(globals.ColaIO, &globals.IO_type{Tcb: hilo, Tiempo: tiempo})
 	globals.Mutex_ColaIO.Unlock()
 
-	globals.Mutex_ColaIO.Lock()
-	globals.ColaIO = append(globals.ColaIO, &globals.IO_type{Tcb: hilo, Tiempo: tiempo})
-	globals.Mutex_ColaIO.Unlock()
+	if !IO_Ejecutando {
+		go IO()
+	}
 }
 func IO() {
-	var hilo *globals.IO_type
-	globals.Mutex_ColaIO.Lock()
-	hilo, globals.ColaIO = globals.ColaIO[0], globals.ColaIO[1:]
-	globals.Mutex_ColaIO.Unlock()
+	IO_Ejecutando = true
 
-	time.Sleep(time.Duration(hilo.Tiempo))
-	/*
-	   	Kernel simulará la existencia de un único dispositivo de Entrada Salida
-	    	- El cual atenderá las peticiones bajo el algoritmo FIFO.
-	     	- Esta syscall recibe como parámetro la cantidad de milisegundos que el hilo va a permanecer haciendo la operación de entrada/salida.
-	*/
+	for {
+		var hilo *globals.IO_type
+		globals.Mutex_ColaIO.Lock()
+		if len(globals.ColaIO) > 1 {
+			hilo, globals.ColaIO = globals.ColaIO[0], globals.ColaIO[1:]
+		} else {
+			hilo, globals.ColaIO = globals.ColaIO[0], make([]*globals.IO_type, 0)
+		}
+		globals.Mutex_ColaIO.Unlock()
+
+		time.Sleep(time.Duration(hilo.Tiempo))
+		DesbloquearHilo(hilo.Tcb)
+
+		globals.Mutex_ColaIO.Lock()
+		if len(globals.ColaIO) == 0 {
+			globals.Mutex_ColaIO.Unlock()
+			IO_Ejecutando = false
+			break
+		}
+		globals.Mutex_ColaIO.Unlock()
+	}
+}
+
+func BloquearHilo(hilo *globals.Tcb, motivo string) {
+	globals.LogMin("bloq", hilo.Pcb.Pid, hilo.Tid, motivo)
+	MoverHilo(hilo, "BLOCK")
+}
+
+func DesbloquearHilo(tcb *globals.Tcb) {
+	MoverHilo(tcb, "READY")
 }

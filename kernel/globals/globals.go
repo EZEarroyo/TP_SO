@@ -89,7 +89,7 @@ var SemaforoColaReady = make(chan struct{}, 1) // Semáforo para READY queue
 
 // ------------- Logs Minimos y Obligatorios --------------\\
 
-// MOTIVOS: "syscall" -- "crearProc" -- "crearHilo" -- "bloq" -- "finIO" -- "q	uantum" -- "finProc" --  "finHilo"
+// MOTIVOS: "syscall" -- "crearProc" -- "crearHilo" -- "bloq" -- "finIO" -- "quantum" -- "finProc" --  "finHilo"
 // __________ syscall y bloq tiene param string
 func LogMin(motivo string, pidInt int, tidInt int, param string) {
 	pid := strconv.Itoa(pidInt)

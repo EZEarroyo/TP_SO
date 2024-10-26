@@ -124,7 +124,7 @@ func HandlerThreadJoin(w http.ResponseWriter, r *http.Request) {
 		log.Printf("## THREAD_JOIN: Hilo %d ya ha finalizado, hilo %d continúa su ejecución\n", req.Tid, tcbActual.Tid)
 		return
 	}
-	planLargo.BloquearHilo(tcbActual, "bloq")
+	planCorto.BloquearHilo(tcbActual, "THREAD_JOIN")
 	hiloJoin.HilosBloqueados = append(hiloJoin.HilosBloqueados, tcbActual)
 
 	w.WriteHeader(http.StatusOK)
