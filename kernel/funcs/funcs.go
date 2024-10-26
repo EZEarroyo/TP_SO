@@ -52,6 +52,7 @@ func MandarHiloCPU(pid int, tid int) {
 	}
 	var wg sync.WaitGroup
 	apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "cpu", "RecibirHilo", &wg, false)
+	globals.Ejecutando = true
 }
 
 // Genera una interrupcion en CPU para q devuelva el hilo en ejecucion. Cuando devuelve, lo hace con motivo de "desalojo"

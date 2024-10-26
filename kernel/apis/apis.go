@@ -23,6 +23,8 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusOK)
 
+	globals.Ejecutando = false
+
 	globals.Mutex_ColaExec.Lock()
 	hilo := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
@@ -37,6 +39,7 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 	case "Join":
 		planCorto.MoverHilo(hilo, "BLOCK")
 	case "Quantum":
+		globals.LogMin("quantum", hilo.Pcb.Pid, hilo.Tid, "")
 		planCorto.MoverHilo(hilo, "READY")
 	case "Prioridad":
 		planCorto.MoverHilo(hilo, "READY")
@@ -48,6 +51,15 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 // ---------------------- SYSCALLS ---------------------\\
 
 func HandleProcessCreate(w http.ResponseWriter, r *http.Request) {
+	globals.Mutex_ColaExec.Lock()
+	tcbActual := globals.ColaExec
+	globals.Mutex_ColaExec.Unlock()
+	if tcbActual == nil {
+		globals.LogMin("syscall", 0, 0, "PROCESS_CREATE")
+	} else {
+		globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "PROCESS_CREATE")
+	}
+
 	var req globalvar.Request_PROCESS_CREATE
 	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
 		return
@@ -60,6 +72,7 @@ func HandlerProcessExit(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "PROCESS_EXIT")
 
 	if tcbActual.Tid == 0 {
 		go planLargo.FinalizarProceso(tcbActual.Pcb.Pid)
@@ -74,8 +87,9 @@ func HandlerProcessExit(w http.ResponseWriter, r *http.Request) {
 
 func HandlerThreadCreate(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
-	tcbActualPCB := globals.ColaExec.Pcb
+	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "THREAD_CREATE")
 
 	var req globalvar.Request_THREAD_CREATE
 
@@ -83,7 +97,8 @@ func HandlerThreadCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	planLargo.CrearHilo(tcbActualPCB, req.Prioridad, req.NombreArchivo)
+	go planLargo.CrearHilo(tcbActual.Pcb, req.Prioridad, req.NombreArchivo)
+
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -92,6 +107,8 @@ func HandlerThreadJoin(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "THREAD_JOIN")
+
 	var hiloJoin *globals.Tcb
 	for _, hilo := range tcbActual.Pcb.Tids {
 		if hilo.Tid == req.Tid {
@@ -115,27 +132,35 @@ func HandlerThreadJoin(w http.ResponseWriter, r *http.Request) {
 
 func HandlerThreadCancel(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
-	tcbActualPCB := globals.ColaExec.Pcb
+	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "THREAD_CANCEL")
+
 	var req globalvar.Request_THREAD_CANCEL
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
-	go planLargo.FinalizarHilo(tcbActualPCB.Pid, req.Tid)
+	go planLargo.FinalizarHilo(tcbActual.Pcb.Pid, req.Tid)
+
 	w.WriteHeader(http.StatusOK)
 }
 func HandlerThreadExit(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "THREAD_EXIT")
+
 	go planLargo.FinalizarHilo(tcbActual.Pcb.Pid, tcbActual.Tid)
 	planCorto.ReadyToExec()
+
 	w.WriteHeader(http.StatusOK)
 }
 func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "DUMP_MEMORY")
+
 	paquete := globalvar.Paquete_TidPid{
 		Pid: tcbActual.Pcb.Pid,
 		Tid: tcbActual.Tid,
@@ -157,12 +182,14 @@ func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 			- En caso de error, el proceso se enviará a EXIT.
 			- Caso contrario, el hilo se desbloquea normalmente pasando a READY.
 	*/
+
 	w.WriteHeader(http.StatusOK)
 }
 func HandlerIO(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "IO")
 
 	var req globalvar.Request_IO
 	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
@@ -172,6 +199,7 @@ func HandlerIO(w http.ResponseWriter, r *http.Request) {
 	go planCorto.InsertarIO(tcbActual, req.Tiempo)
 
 	planCorto.ReadyToExec()
+
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -196,6 +224,8 @@ func HandlerMutexCreate(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "MUTEX_CREATE")
+
 	var req globalvar.Request_MUTEX_CREATE
 	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
 		return
@@ -207,6 +237,8 @@ func HandlerMutexLock(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "MUTEX_LOCK")
+
 	var req globalvar.Request_MUTEX_LOCK
 	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
 		return
@@ -218,6 +250,8 @@ func HandlerMutexUnlock(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "MUTEX_UNLOCK")
+
 	var req globalvar.Request_MUTEX_LOCK
 	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
 		return

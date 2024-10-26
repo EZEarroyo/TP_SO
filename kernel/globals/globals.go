@@ -70,6 +70,7 @@ var ColaIO []*IO_type = []*IO_type{}
 
 var ContProcesos int = 0
 var PrioridadMinima int = 0
+var Ejecutando bool = false
 
 // ------------- Mutex --------------\\
 
@@ -88,7 +89,7 @@ var SemaforoColaReady = make(chan struct{}, 1) // Semáforo para READY queue
 
 // ------------- Logs Minimos y Obligatorios --------------\\
 
-// MOTIVOS: "syscall" -- "crearProc" -- "crearHilo" -- "bloq" -- "finIO" -- "finQuantum" -- "finProc" --  "finHilo"
+// MOTIVOS: "syscall" -- "crearProc" -- "crearHilo" -- "bloq" -- "finIO" -- "q	uantum" -- "finProc" --  "finHilo"
 // __________ syscall y bloq tiene param string
 func LogMin(motivo string, pidInt int, tidInt int, param string) {
 	pid := strconv.Itoa(pidInt)
@@ -109,7 +110,7 @@ func LogMin(motivo string, pidInt int, tidInt int, param string) {
 			str += "- Bloqueado por: " + param // <PTHREAD_JOIN / MUTEX / IO / DUMP_MEMORY>
 		case "finIO":
 			str += "Finalizó IO y pasa a READY"
-		case "finQuantum":
+		case "quantum":
 			str += "- Desalojado por fin de Quantum"
 		case "finHilo":
 			str += "Finaliza el hilo"

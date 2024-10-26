@@ -2,7 +2,6 @@ package planCorto
 
 import (
 	"log"
-	"sync"
 	"time"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
@@ -72,87 +71,55 @@ func InsertarMulticolas(nuevoHilo *globals.Tcb) {
 	ChequearDesalojo()
 }
 func ChequearDesalojo() {
-	for i := 0; i <= globals.PrioridadMinima; i++ {
-		if len(globals.ColaMultiPrio[i]) != 0 && i < globals.ColaExec.Prioridad {
-			interrupcion = true
-			break // o return
+	globals.Mutex_ColaExec.Lock()
+	for _, cola := range globals.ColaMultiPrio {
+		if len(cola) > 0 {
+			if cola[0].Prioridad < globals.ColaExec.Prioridad {
+
+				globals.Mutex_ColaExec.Unlock()
+				go funcs.DesalojarHilo("Prioridad")
+				return
+			}
 		}
 	}
+	globals.Mutex_ColaExec.Unlock()
 }
-
-func SeleccionarColaPrioritaria() {
-	/*
-		for i := 0; i <= globals.PrioridadMinima; i++ {
-			if len(globals.ColaMultiPrio[i]) != 0 {
-				interrupcion = true
-				time.Sleep(300 * time.Millisecond)
-				RRMulticola(i)
-				break // o return
-			}
+func SiguienteMultiColas() *globals.Tcb {
+	cola := SeleccionarColaPrioritaria()
+	if cola == nil {
+		return nil
+	}
+	return cola[0]
+}
+func SeleccionarColaPrioritaria() []*globals.Tcb {
+	for _, cola := range globals.ColaMultiPrio {
+		if len(cola) > 0 {
+			return cola
 		}
-	*/
+	}
+	return nil
 }
-
-var quantumCompletado bool = false
-var interrupcion bool = false
-
-func RRMulticola(i int) {
-	/*
-		var wgQuantum sync.WaitGroup
-		for {
-
-			funcs.MandarHiloCPU(0, 0)
-			//esperamos el quantum
-			go WaitQuantum(&wgQuantum)
-			for {
-				if interrupcion {
-					funcs.DesalojarHilo()
-					interrupcion = false
-					wgQuantum.Done()
-					break
-				}
-				if quantumCompletado {
-					quantumCompletado = false
-					globals.LogMin("finQuantum", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, "")
-					funcs.DesalojarHilo()
-					break
-				}
-				time.Sleep(250 * time.Millisecond)
-			}
-			wgQuantum.Wait()
-		}
-	*/
-}
-func WaitQuantum(wgQuantum *sync.WaitGroup) {
-	wgQuantum.Add(1)
+func WaitQuantum(hilo globals.Tcb) {
 	time.Sleep(time.Duration(globals.Config.Quantum))
-	//if wgQuantum != 0 {
-
-	/// USAR UN CHANNEL
-
-	quantumCompletado = true
-	//}
-	wgQuantum.Done()
+	globals.Mutex_ColaExec.Lock()
+	if globals.Ejecutando && globals.ColaExec.Tid == hilo.Tid && globals.ColaExec.Pcb.Pid == hilo.Pcb.Pid {
+		globals.Mutex_ColaExec.Unlock()
+		funcs.DesalojarHilo("Quantum")
+		return
+	}
+	globals.Mutex_ColaExec.Unlock()
 }
-
-/*
-	Consigna Multicolas:
-	Se elegirá al siguiente hilo a ejecutar según el siguiente esquema de colas multinivel:
-		- Se tendrá una cola por cada nivel de prioridad existente entre los hilos del sistema.
-		- El algoritmo entre colas es de prioridades con desalojo (mismo funcionamiento anteriormente explicado).
-		- Cada cola implementará un algoritmo Round Robin con un quantum (Q) definido por archivo de configuración.
-		- Al llegar un hilo a ready se posiciona siempre al final de la cola que le corresponda. Esto aplica también al desalojo entre colas, es decir, al desalojar un hilo por la llegada de otro de más prioridad, se pondrá al final de su respectiva cola (al igual que si hubiera sido desalojado por quantum).
-
-	Cuando esta ejecutando una cola de prioridad se maneja por Round Robin dentro de esa cola
-	Si llega una cola de mayor prioridad, se desaloja y ejecuta la cola de mayor prioridad
-*/
 
 // ---------------------- Ejecucion --------------------\\
 
 func ReadyToExec() {
 	var hilo *globals.Tcb
 	if globals.Config.SchedulerAlgorithm == "CMN" {
-		SeleccionarColaPrioritaria()
+		hilo = SiguienteMultiColas()
+		if hilo == nil {
+			log.Println("No se ha encontrado un hilo para ejecutar (ColaReady Vacia)")
+			return
+		}
 	} else if globals.Config.SchedulerAlgorithm == "FIFO" {
 		globals.Mutex_ColaReady.Lock()
 		if len(globals.ColaReady) == 0 {
@@ -171,10 +138,17 @@ func ReadyToExec() {
 	}
 	go funcs.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
 	MoverHilo(hilo, "EXEC")
+	if globals.Config.SchedulerAlgorithm == "CMN" {
+		go WaitQuantum(*hilo)
+	}
 }
 
 func MoverHilo(hilo *globals.Tcb, destino string) {
-	SacarHiloDeCola(hilo)
+	if globals.Config.SchedulerAlgorithm == "CMN" {
+		SacarHiloMulticola(hilo)
+	} else {
+		SacarHiloDeCola(hilo)
+	}
 	hilo.Estado = destino
 	switch destino { //READY, EXEC, BLOCKED, EXIT
 	case "READY":
@@ -220,6 +194,9 @@ func SacarHiloDeCola(hilo *globals.Tcb) {
 		}
 		globals.Mutex_ColaExec.Unlock()
 	}
+}
+func SacarHiloMulticola(hilo *globals.Tcb) {
+
 }
 
 func InsertarIO(hilo *globals.Tcb, tiempo int) {
