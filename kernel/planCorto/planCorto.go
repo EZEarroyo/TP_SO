@@ -39,7 +39,7 @@ func InsertarPrioridades(nuevoHilo *globals.Tcb) {
 	}
 	globals.Mutex_ColaExec.Unlock()
 }
-func SiguientePrioridades() *globals.Tcb { //Inserta un hilo nuevo y ordena la cola
+func SiguientePrioridades() *globals.Tcb {
 	globals.Mutex_ColaReady.Lock()
 	if len(globals.ColaReady) > 0 {
 		hilo := globals.ColaReady[0]
@@ -55,6 +55,8 @@ func SiguientePrioridades() *globals.Tcb { //Inserta un hilo nuevo y ordena la c
 	globals.Mutex_ColaReady.Unlock()
 	return nil
 }
+
+// ---------------------- MULTICOLAS --------------------\\
 
 func InsertarMulticolas(nuevoHilo *globals.Tcb) {
 	// Instancia las colas de prioridad en caso de no existir todavia
@@ -145,11 +147,52 @@ func ReadyToExec() {
 	}
 }
 
+// ------------------ IN/OUT --------------------\\
+
+func InsertarIO(hilo *globals.Tcb, tiempo int) {
+
+	BloquearHilo(hilo, "IO")
+	globals.Mutex_ColaIO.Lock()
+	globals.ColaIO = append(globals.ColaIO, &globals.IO_type{Tcb: hilo, Tiempo: tiempo})
+	globals.Mutex_ColaIO.Unlock()
+
+	if !IO_Ejecutando {
+		go IO()
+	}
+}
+func IO() {
+	IO_Ejecutando = true
+
+	for {
+		var hilo *globals.IO_type
+		globals.Mutex_ColaIO.Lock()
+		if len(globals.ColaIO) > 1 {
+			hilo, globals.ColaIO = globals.ColaIO[0], globals.ColaIO[1:]
+		} else {
+			hilo, globals.ColaIO = globals.ColaIO[0], make([]*globals.IO_type, 0)
+		}
+		globals.Mutex_ColaIO.Unlock()
+
+		time.Sleep(time.Duration(hilo.Tiempo))
+		DesbloquearHilo(hilo.Tcb)
+
+		globals.Mutex_ColaIO.Lock()
+		if len(globals.ColaIO) == 0 {
+			globals.Mutex_ColaIO.Unlock()
+			IO_Ejecutando = false
+			break
+		}
+		globals.Mutex_ColaIO.Unlock()
+	}
+}
+
+// ------------------ MOVIMIENTO ENTRE COLAS --------------------\\
+
 // DESTINOS: "READY" -- "BLOCK" -- "EXIT" -- "EXEC"
 func MoverHilo(hilo *globals.Tcb, destino string) {
 	SacarHiloDeCola(hilo)
 	hilo.Estado = destino
-	switch destino { //READY, EXEC, BLOCKED, EXIT
+	switch destino {
 	case "READY":
 		InsertarHiloReady(hilo)
 	case "BLOCK":
@@ -203,46 +246,6 @@ func SacarHiloDeCola(hilo *globals.Tcb) {
 			globals.ColaExec = nil
 		}
 		globals.Mutex_ColaExec.Unlock()
-	}
-}
-func SacarHiloMulticola(hilo *globals.Tcb) {
-
-}
-
-func InsertarIO(hilo *globals.Tcb, tiempo int) {
-
-	BloquearHilo(hilo, "IO")
-	globals.Mutex_ColaIO.Lock()
-	globals.ColaIO = append(globals.ColaIO, &globals.IO_type{Tcb: hilo, Tiempo: tiempo})
-	globals.Mutex_ColaIO.Unlock()
-
-	if !IO_Ejecutando {
-		go IO()
-	}
-}
-func IO() {
-	IO_Ejecutando = true
-
-	for {
-		var hilo *globals.IO_type
-		globals.Mutex_ColaIO.Lock()
-		if len(globals.ColaIO) > 1 {
-			hilo, globals.ColaIO = globals.ColaIO[0], globals.ColaIO[1:]
-		} else {
-			hilo, globals.ColaIO = globals.ColaIO[0], make([]*globals.IO_type, 0)
-		}
-		globals.Mutex_ColaIO.Unlock()
-
-		time.Sleep(time.Duration(hilo.Tiempo))
-		DesbloquearHilo(hilo.Tcb)
-
-		globals.Mutex_ColaIO.Lock()
-		if len(globals.ColaIO) == 0 {
-			globals.Mutex_ColaIO.Unlock()
-			IO_Ejecutando = false
-			break
-		}
-		globals.Mutex_ColaIO.Unlock()
 	}
 }
 

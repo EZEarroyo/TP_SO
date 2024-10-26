@@ -59,7 +59,7 @@ type IO_type struct {
 
 var ColaNew []*NewProc = []*NewProc{}
 var ColaReady []*Tcb = []*Tcb{}
-var ColaProcesos []*Pcb = []*Pcb{}      // Procesos en estado READY
+var ColaProcesos []*Pcb = []*Pcb{}      // Procesos activos (No Exit)
 var ColaMultiPrio [][]*Tcb = [][]*Tcb{} // ColaMultiPrio [Prioridad][Hilos]
 var ColaExec *Tcb = nil
 var ColaBlock []*Tcb = []*Tcb{}

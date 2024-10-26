@@ -21,14 +21,13 @@ func CrearProceso(path string, tamanio int, prioridad int) {
 	}
 	globals.ContProcesos++
 
-	// Añadir el proceso a la cola PROCESS de forma segura
 	globals.Mutex_ColaProcesos.Lock()
-	globals.ColaProcesos = append(globals.ColaProcesos, nuevoProceso) // Mover el proceso a la cola READY
+	globals.ColaProcesos = append(globals.ColaProcesos, nuevoProceso)
 	globals.Mutex_ColaProcesos.Unlock()
 	globals.LogMin("crearProc", nuevoProceso.Pid, 0, "")
 
 	if len(globals.ColaNew) == 0 {
-		if funcs.SolicitarMemoria(tamanio) { // Si hay memoria disponible se crea el hilo, sino se encola el proceso a NEW
+		if funcs.SolicitarMemoria(tamanio) {
 			CrearHilo(nuevoProceso, prioridad, nuevoProceso.Path)
 			return
 		}
@@ -61,7 +60,6 @@ func FinalizarProceso(pid int) {
 				break
 			}
 		}
-		// Liberar memoria después de mover todos los hilos
 		ActualizarNew()
 		globals.LogMin("finProc", pid, 0, "")
 	}
@@ -72,7 +70,7 @@ func ActualizarNew() {
 		if funcs.SolicitarMemoria(globals.ColaNew[0].Tamanio) {
 			var nuevoProceso *globals.NewProc
 			globals.Mutex_ColaNew.Lock()
-			nuevoProceso, globals.ColaNew = globals.ColaNew[0], globals.ColaNew[1:] // El primer elemento lo saca de ColaNew y lo pone en NuevoProceso
+			nuevoProceso, globals.ColaNew = globals.ColaNew[0], globals.ColaNew[1:]
 			globals.Mutex_ColaNew.Unlock()
 			CrearHilo(nuevoProceso.Pcb, nuevoProceso.PrioridadHilo0, nuevoProceso.Pcb.Path)
 		}
@@ -83,10 +81,10 @@ func ActualizarNew() {
 
 func CrearHilo(proceso *globals.Pcb, prioridad int, path string) {
 	nuevoHilo := &globals.Tcb{
-		Tid:       proceso.ContadorTids, // Tid autoincremental dentro del proceso
+		Tid:       proceso.ContadorTids,
 		Prioridad: prioridad,
 		Estado:    "READY",
-		Pcb:       proceso, // Referencia al Pcb (proceso) al que pertenece este hilo
+		Pcb:       proceso,
 		Path:      path,
 	}
 	proceso.Tids = append(proceso.Tids, nuevoHilo)
@@ -96,7 +94,6 @@ func CrearHilo(proceso *globals.Pcb, prioridad int, path string) {
 }
 
 func FinalizarHilo(pid int, tid int) {
-	// Informar a Memoria la finalización del hilo
 	if funcs.InformarMemoriaHilo(pid, tid) {
 		var tcbActual *globals.Tcb
 		globals.Mutex_ColaExec.Lock()

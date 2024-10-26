@@ -31,7 +31,6 @@ func InformarMemoriaHilo(pid int, tid int) bool {
 	return res
 }
 
-// Pregunta a memoria si tiene espacio disponible
 func SolicitarMemoria(tamanio int) bool {
 	paquete := globalvar.Paquete_Tamanio{
 		Tamanio: tamanio,
@@ -44,7 +43,6 @@ func SolicitarMemoria(tamanio int) bool {
 
 //---------------------- CPU --------------------------\\
 
-// Prepara paquete para mandar un Hilo a CPU para su ejecucion
 func MandarHiloCPU(pid int, tid int) {
 	paquete := globalvar.Paquete_TidPid{
 		Tid: tid,
@@ -55,7 +53,6 @@ func MandarHiloCPU(pid int, tid int) {
 	globals.Ejecutando = true
 }
 
-// Genera una interrupcion en CPU para q devuelva el hilo en ejecucion. Cuando devuelve, lo hace con motivo de "desalojo"
 func DesalojarHilo(motivo string) {
 	paquete := globalvar.Paquete_Motivo{
 		Motivo: motivo,
@@ -90,35 +87,7 @@ func EstadoMutex(pcb *globals.Tcb, mutexBuscado int) int { // devuelve el hilo q
 	return 0
 }
 
-// ------------------ Extra Multicolas --------------------\\
-func EncontrarColaPrioritaria() int {
-	for i := 0; i <= globals.PrioridadMinima; i++ {
-		if len(globals.ColaMultiPrio[i]) != 0 {
-			return i
-		}
-	}
-	return -1
-}
-
-// ------------------ EXTRAS --------------------\\
-
-/*
-func BuscarEstadoPorCola(cola *[]*globals.Tcb) string {
-	switch cola {
-	case &globals.ColaReady:
-		return "READY"
-	case &globals.ColaBlock:
-		return "BLOCKED"
-	case &globals.ColaExec:
-		return "EXEC"
-	case &globals.ColaExit:
-		return "EXIT"
-	default:
-		fmt.Printf("Cola desconocida")
-		return ""
-	}
-}
-*/
+// ------------------ BUSQUEDA --------------------\\
 
 func BuscarProcesoPorPid(pid int) *globals.Pcb {
 	globals.Mutex_ColaProcesos.Lock()
@@ -132,16 +101,6 @@ func BuscarProcesoPorPid(pid int) *globals.Pcb {
 	return nil
 }
 
-/*
-	func BuscarHiloPorPidYTid(cola *[]*globals.Tcb, pid int, Tid int) *globals.Tcb {
-		for _, tcb := range *cola {
-			if tcb.Pcb.Pid == pid && tcb.Tid == Tid {
-				return tcb
-			}
-		}
-		return nil
-	}
-*/
 func BuscarHiloPorPidYTid(cola string, pid int, Tid int) *globals.Tcb {
 	switch cola {
 	case "READY":

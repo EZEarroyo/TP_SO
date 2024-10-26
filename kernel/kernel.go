@@ -42,12 +42,6 @@ func main() {
 	mux.HandleFunc("POST /DUMP_MEMORY", apis.HandlerDumpMemory)
 	mux.HandleFunc("POST /IO", apis.HandlerIO)
 
-	// Internas
-	/*
-		mux.HandleFunc("POST /BloqHilo", apis.BloqHilo)
-		mux.HandleFunc("POST /DesbloqHilo", apis.DesbloqHilo)
-	*/
-
 	// Testing
 	mux.HandleFunc("GET /mostrarColas", apisSend.MostrarColas)
 

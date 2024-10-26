@@ -58,7 +58,7 @@ func EnviarPaquete[tipoPaquete any](paquete tipoPaquete, destino string, url str
 	}
 }
 
-// EXTRAS
+// TESTING
 func MostrarColas(w http.ResponseWriter, r *http.Request) {
 	respuesta, err := json.Marshal(map[string]interface{}{
 		"ready":    globals.ColaReady,

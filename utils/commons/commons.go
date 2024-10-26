@@ -41,6 +41,7 @@ func RecibirMensaje(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte("Mensaje recibido"))
 }
 
+// Decodifica r y la guarda en requestStruct. Si hay error devuelve != nil
 func DecodificarJSON(w http.ResponseWriter, r *http.Request, requestStruct interface{}) error {
 	err := json.NewDecoder(r.Body).Decode(requestStruct)
 

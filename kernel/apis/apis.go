@@ -13,7 +13,7 @@ import (
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
-// ------------------ Recibir Funciones ---------------\\
+// ------------------ Recibir Post-Desalojo ---------------\\
 
 func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 	var paquete globalvar.Paquete_Motivo
@@ -61,7 +61,7 @@ func HandleProcessCreate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req globalvar.Request_PROCESS_CREATE
-	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 	go planLargo.CrearProceso(req.NombreArchivo, req.Tamanio, req.PrioridadHilo0)
@@ -93,7 +93,7 @@ func HandlerThreadCreate(w http.ResponseWriter, r *http.Request) {
 
 	var req globalvar.Request_THREAD_CREATE
 
-	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 
@@ -168,10 +168,10 @@ func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 
 	var wg sync.WaitGroup
 	res := apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "DumpMemory", &wg, true)
-	planCorto.MoverHilo(tcbActual, "BLOCK")
+	planCorto.BloquearHilo(tcbActual, "DUMP_MEMORY")
 	wg.Wait()
 	if res {
-		planCorto.MoverHilo(tcbActual, "READY")
+		planCorto.DesbloquearHilo(tcbActual)
 	} else {
 		planLargo.FinalizarProceso(paquete.Pid)
 	}
@@ -192,7 +192,7 @@ func HandlerIO(w http.ResponseWriter, r *http.Request) {
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "IO")
 
 	var req globalvar.Request_IO
-	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 
@@ -227,7 +227,7 @@ func HandlerMutexCreate(w http.ResponseWriter, r *http.Request) {
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "MUTEX_CREATE")
 
 	var req globalvar.Request_MUTEX_CREATE
-	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 	go planLargo.CrearMutex(tcbActual.Pcb, req.Recurso)
@@ -240,7 +240,7 @@ func HandlerMutexLock(w http.ResponseWriter, r *http.Request) {
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "MUTEX_LOCK")
 
 	var req globalvar.Request_MUTEX_LOCK
-	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 	planLargo.MutexLock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
@@ -253,7 +253,7 @@ func HandlerMutexUnlock(w http.ResponseWriter, r *http.Request) {
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "MUTEX_UNLOCK")
 
 	var req globalvar.Request_MUTEX_LOCK
-	if commons.DecodificarJSON(w, r, &req) != nil { // Decodifica r y la guarda en req. Si hay un error entra al if
+	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 	planLargo.MutexUnlock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
