@@ -12,10 +12,10 @@ import (
 
 func InformarMemoriaProceso(pid int) bool {
 	var wg sync.WaitGroup
-	paquete := globals.Paquete_int{
-		Param: pid,
+	paquete := globalvar.Paquete_Pid{
+		Pid: pid,
 	}
-	res := apisSend.EnviarPaquete[globals.Paquete_int](paquete, "memoria", "FinalizarProceso", &wg, true)
+	res := apisSend.EnviarPaquete[globalvar.Paquete_Pid](paquete, "memoria", "FinalizarProceso", &wg, true)
 	wg.Wait()
 	return res
 }
@@ -36,11 +36,11 @@ func SolicitarMemoria(tamanio int) bool {
 	return true
 	//Seteamos en treu para testear
 	//ANDA falta implementar la comunicacion con memoria
-	paquete := globalvar.Paquete_int{
-		Param: tamanio,
+	paquete := globalvar.Paquete_Tamanio{
+		Tamanio: tamanio,
 	}
 	var wg sync.WaitGroup
-	res := apisSend.EnviarPaquete[globalvar.Paquete_int](paquete, "memoria", "SolicitudEspacio", &wg, true)
+	res := apisSend.EnviarPaquete[globalvar.Paquete_Tamanio](paquete, "memoria", "SolicitudEspacio", &wg, true)
 	wg.Wait()
 	return res
 }
@@ -59,11 +59,9 @@ func MandarHiloCPU(pid int, tid int) {
 
 // Genera una interrupcion en CPU para q devuelva el hilo en ejecucion. Cuando devuelve, lo hace con motivo de "desalojo"
 func DesalojarHilo() {
-	paquete := globalvar.Paquete_bool{
-		Param: true,
-	}
+	paquete := globalvar.Paquete_Desalojo{}
 	var wg sync.WaitGroup
-	apisSend.EnviarPaquete[globalvar.Paquete_bool](paquete, "cpu", "Interrupcion", &wg, false)
+	apisSend.EnviarPaquete[globalvar.Paquete_Desalojo](paquete, "cpu", "Interrupcion", &wg, false)
 }
 
 //---------------------- HILOS ------------------------\\

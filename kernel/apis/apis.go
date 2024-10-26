@@ -16,7 +16,7 @@ import (
 // ------------------ Recibir Funciones ---------------\\
 
 func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
-	var paquete globalvar.Paquete_Syscall
+	var paquete globalvar.Paquete_Hilo_Devuelto
 	err := commons.DecodificarJSON(w, r, &paquete)
 	if err != nil {
 		return

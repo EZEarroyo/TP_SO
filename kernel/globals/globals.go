@@ -55,17 +55,6 @@ type IO_type struct {
 	Tiempo int  `json:"tiempo"`
 }
 
-type Paquete_Tcb struct {
-	Tcb *Tcb `json:"tcb"`
-}
-
-type Paquete_bool struct {
-	Param bool `json:"param"`
-}
-type Paquete_int struct {
-	Param int `json:"param"`
-}
-
 // ------------- Colas --------------\\
 
 var ColaNew []*NewProc = []*NewProc{}

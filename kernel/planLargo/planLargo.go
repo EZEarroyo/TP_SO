@@ -100,9 +100,12 @@ func FinalizarHilo(pid int, tid int) {
 	// Informar a Memoria la finalización del hilo
 	if funcs.InformarMemoriaHilo(pid, tid) {
 		var tcbActual *globals.Tcb
+		globals.Mutex_ColaExec.Lock()
 		if globals.ColaExec.Tid == tid && globals.ColaExec.Pcb.Pid == pid {
 			tcbActual = globals.ColaExec
+			globals.Mutex_ColaExec.Unlock()
 		} else {
+			globals.Mutex_ColaExec.Unlock()
 			tcbActual = funcs.BuscarHiloPorPidYTid("READY", pid, tid)
 			if tcbActual == nil {
 				tcbActual = funcs.BuscarHiloPorPidYTid("BLOCK", pid, tid)

@@ -1,5 +1,21 @@
 package globalvar
 
+//------------ Structs CPU-MEMORIA -----------\\
+
+type Instruccion struct {
+	Instruccion string `json:"instruccion"`
+}
+
+type Pedir_instruccion_memoria struct {
+	Pid             int    `json:"pid"`
+	Tid             int    `json:"tid"`
+	Program_counter uint32 `json:"program_counter"`
+}
+
+type Path_proceso struct {
+	Tid  int    `json:"tid"`
+	Path string `json:"path"`
+}
 type ContextoEjecucion struct {
 	Tid       int
 	Pid       int
@@ -19,44 +35,27 @@ type Registros struct {
 	Limite uint32 `json:"limite"`
 }
 
-// el kernel no envia el hilo completo, sino TID y PID
+//------------ Structs Generales -----------\\
+
 type Paquete_TidPid struct {
+	Pid int `json:"pid"`
 	Tid int `json:"tid"`
+}
+type Paquete_Pid struct {
 	Pid int `json:"pid"`
 }
 
-type Paquete_Syscall struct {
+//------------ Structs CPU-KERNEL -----------\\
+
+type Paquete_Desalojo struct{}
+
+type Paquete_Hilo_Devuelto struct {
 	Motivo string `json:"motivo"`
-	//Tcb    *Tcb   `json:"tcb"` 			// ACTUALIZAR SYSCALLS
-	Param0 string `json:"param0,omitempty"`
-	Param1 string `json:"param1,omitempty"`
-	Param2 string `json:"param2,omitempty"`
 }
 
-type Paquete_bool struct {
-	Param bool `json:"param"`
-}
-type Paquete_int struct {
-	Param int `json:"param"`
-}
-
-type Paquete_string struct {
-	Param string `json:"param"`
-}
-
-type Instruccion struct {
-	Instruccion string `json:"instruccion"`
-}
-
-type Pedir_instruccion_memoria struct {
-	Pid             int    `json:"pid"`
-	Tid             int    `json:"tid"`
-	Program_counter uint32 `json:"program_counter"`
-}
-
-type Path_proceso struct {
-	Tid  int    `json:"tid"`
-	Path string `json:"path"`
+// ------------ Structs KERNEL-MEMORIA -----------\\
+type Paquete_Tamanio struct {
+	Tamanio int `json:"tamanio"`
 }
 
 //----------------- Structs para Syscalls ----------------\\
