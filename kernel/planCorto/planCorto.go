@@ -1,6 +1,7 @@
 package planCorto
 
 import (
+	"log"
 	"sync"
 	"time"
 
@@ -27,40 +28,33 @@ func InsertarFifo(nuevoHilo *globals.Tcb) {
 	globals.Mutex_ColaReady.Unlock()
 }
 
-func InsertarPrioridades(nuevoHilo *globals.Tcb) { //Inserta un hilo nuevo y ordena la cola
-
+func InsertarPrioridades(nuevoHilo *globals.Tcb) {
 	globals.Mutex_ColaReady.Lock()
-
 	globals.ColaReady = append(globals.ColaReady, nuevoHilo)
-	readyAnterior := append(globals.ColaReady[:0:0], globals.ColaReady...)
-	var aux []*globals.Tcb
-	globals.ColaReady = make([]*globals.Tcb, 0)
-
-	// Ordena la colaReady segun la prioridad
-	// Cuando se encuentran prioridades iguales se decide por FIFO
-	for i := 0; i < globals.PrioridadMinima; i++ {
-		for j := 0; j < len(readyAnterior); j++ {
-			if readyAnterior[j].Prioridad == i {
-				aux = append(aux, readyAnterior[j])
-				readyAnterior = append(readyAnterior[:j], readyAnterior[j+1:]...)
-				j--
-			}
-		}
-		globals.ColaReady = append(globals.ColaReady, aux...)
-		aux = make([]*globals.Tcb, 0)
-	}
-
-	globals.Mutex_ColaExec.Lock()
-	if len(globals.ColaReady) > 0 && globals.ColaExec != nil {
-		if globals.ColaReady[0].Prioridad < globals.ColaExec.Prioridad {
-			globals.Mutex_ColaReady.Unlock()
-			globals.Mutex_ColaExec.Unlock()
-			funcs.DesalojarHilo()
-		}
-	}
 	globals.Mutex_ColaReady.Unlock()
+	globals.Mutex_ColaExec.Lock()
+	if nuevoHilo.Prioridad < globals.ColaExec.Prioridad {
+		go funcs.DesalojarHilo()
+	}
 	globals.Mutex_ColaExec.Unlock()
 }
+func SiguientePrioridades() *globals.Tcb { //Inserta un hilo nuevo y ordena la cola
+	globals.Mutex_ColaReady.Lock()
+	if len(globals.ColaReady) > 0 {
+		hilo := globals.ColaReady[0]
+
+		for _, tcb := range globals.ColaReady {
+			if hilo.Prioridad < tcb.Prioridad {
+				hilo = tcb
+			}
+		}
+		globals.Mutex_ColaReady.Unlock()
+		return hilo
+	}
+	globals.Mutex_ColaReady.Unlock()
+	return nil
+}
+
 func InsertarMulticolas(nuevoHilo *globals.Tcb) {
 	// Instancia las colas de prioridad en caso de no existir todavia
 	// len() devuelve la cantidad de ranuras existentes. Cuenta el 0 como uno mas, si tenemos 7 prioridades, necesitamos 8 ranuras
@@ -154,23 +148,27 @@ func WaitQuantum(wgQuantum *sync.WaitGroup) {
 // ---------------------- Ejecucion --------------------\\
 
 func ReadyToExec() {
+	var hilo *globals.Tcb
 	if globals.Config.SchedulerAlgorithm == "CMN" {
 		SeleccionarColaPrioritaria()
-	} else { // FIFO o PRIORIDADES
+	} else if globals.Config.SchedulerAlgorithm == "FIFO" {
 		globals.Mutex_ColaReady.Lock()
-		if len(globals.ColaReady) != 0 {
-			globals.Mutex_ColaExec.Lock()
-			globals.ColaExec = globals.ColaReady[0]
-			if len(globals.ColaReady) > 1 {
-				globals.ColaReady = append(globals.ColaReady[:0], globals.ColaReady[1:]...)
-			} else {
-				globals.ColaReady = make([]*globals.Tcb, 0)
-			}
-			globals.Mutex_ColaExec.Unlock()
+		if len(globals.ColaReady) == 0 {
 			globals.Mutex_ColaReady.Unlock()
-			funcs.MandarHiloCPU(globals.ColaExec.Tid, globals.ColaExec.Pcb.Pid)
+			log.Println("No se ha encontrado un hilo para ejecutar (ColaReady Vacia)")
+			return
+		}
+		hilo = globals.ColaReady[0]
+		globals.Mutex_ColaReady.Unlock()
+	} else { // PRIORIDADES
+		hilo = SiguientePrioridades()
+		if hilo == nil {
+			log.Println("No se ha encontrado un hilo para ejecutar (ColaReady Vacia)")
+			return
 		}
 	}
+	go funcs.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
+	MoverHilo(hilo, "EXEC")
 }
 
 func MoverHilo(hilo *globals.Tcb, destino string) {
@@ -178,9 +176,7 @@ func MoverHilo(hilo *globals.Tcb, destino string) {
 	hilo.Estado = destino
 	switch destino { //READY, EXEC, BLOCKED, EXIT
 	case "READY":
-		globals.Mutex_ColaReady.Lock()
 		InsertarHiloReady(hilo)
-		globals.Mutex_ColaReady.Unlock()
 	case "BLOCK":
 		globals.Mutex_ColaBlock.Lock()
 		globals.ColaBlock = append(globals.ColaBlock, hilo)
@@ -189,6 +185,10 @@ func MoverHilo(hilo *globals.Tcb, destino string) {
 		globals.Mutex_ColaExit.Lock()
 		globals.ColaExit = append(globals.ColaExit, hilo)
 		globals.Mutex_ColaExit.Unlock()
+	case "EXEC":
+		globals.Mutex_ColaExec.Lock()
+		globals.ColaExec = hilo
+		globals.Mutex_ColaExec.Unlock()
 	}
 }
 func SacarHiloDeCola(hilo *globals.Tcb) {
@@ -217,7 +217,6 @@ func SacarHiloDeCola(hilo *globals.Tcb) {
 			globals.ColaExec = nil
 		}
 		globals.Mutex_ColaExec.Unlock()
-		go ReadyToExec()
 	}
 }
 

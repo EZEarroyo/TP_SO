@@ -25,8 +25,10 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 
 	switch paquete.Motivo {
 	case "desalojo":
-		planCorto.InsertarHiloReady(globals.ColaExec)
-		globals.ColaExec = nil
+		globals.Mutex_ColaExec.Lock()
+		hilo := globals.ColaExec
+		globals.Mutex_ColaExec.Unlock()
+		planCorto.MoverHilo(hilo, "READY")
 		planCorto.ReadyToExec()
 	}
 }
