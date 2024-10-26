@@ -34,11 +34,9 @@ func main() {
 	mux.HandleFunc("POST /THREAD_JOIN", apis.HandlerThreadJoin)
 	mux.HandleFunc("POST /THREAD_CANCEL", apis.HandlerThreadCancel)
 	mux.HandleFunc("POST /THREAD_EXIT", apis.HandlerThreadExit)
-
-	mux.HandleFunc("POST /MUTEX_CREATE", apis.HandlerMutexCreate) // FALTA IMPLEMENTAR
-	mux.HandleFunc("POST /MUTEX_LOCK", apis.HandlerMutexLock)     // FALTA IMPLEMENTAR
-	mux.HandleFunc("POST /MUTEX_UNLOCK", apis.HandlerMutexUnlock) // FALTA IMPLEMENTAR
-
+	mux.HandleFunc("POST /MUTEX_CREATE", apis.HandlerMutexCreate)
+	mux.HandleFunc("POST /MUTEX_LOCK", apis.HandlerMutexLock)
+	mux.HandleFunc("POST /MUTEX_UNLOCK", apis.HandlerMutexUnlock)
 	mux.HandleFunc("POST /DUMP_MEMORY", apis.HandlerDumpMemory)
 	mux.HandleFunc("POST /IO", apis.HandlerIO)
 

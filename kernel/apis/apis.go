@@ -144,6 +144,7 @@ func HandlerThreadCancel(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusOK)
 }
+
 func HandlerThreadExit(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
@@ -155,6 +156,49 @@ func HandlerThreadExit(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusOK)
 }
+
+func HandlerMutexCreate(w http.ResponseWriter, r *http.Request) {
+	globals.Mutex_ColaExec.Lock()
+	tcbActual := globals.ColaExec
+	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "MUTEX_CREATE")
+
+	var req globalvar.Request_MUTEX_CREATE
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+	go planLargo.CrearMutex(tcbActual.Pcb, req.Recurso)
+	w.WriteHeader(http.StatusOK)
+}
+
+func HandlerMutexLock(w http.ResponseWriter, r *http.Request) {
+	globals.Mutex_ColaExec.Lock()
+	tcbActual := globals.ColaExec
+	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "MUTEX_LOCK")
+
+	var req globalvar.Request_MUTEX_LOCK
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+	go planLargo.MutexLock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
+	w.WriteHeader(http.StatusOK)
+}
+
+func HandlerMutexUnlock(w http.ResponseWriter, r *http.Request) {
+	globals.Mutex_ColaExec.Lock()
+	tcbActual := globals.ColaExec
+	globals.Mutex_ColaExec.Unlock()
+	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "MUTEX_UNLOCK")
+
+	var req globalvar.Request_MUTEX_LOCK
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+	go planLargo.MutexUnlock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
+	w.WriteHeader(http.StatusOK)
+}
+
 func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
@@ -170,21 +214,16 @@ func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 	res := apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "DumpMemory", &wg, true)
 	planCorto.BloquearHilo(tcbActual, "DUMP_MEMORY")
 	wg.Wait()
+
 	if res {
 		planCorto.DesbloquearHilo(tcbActual)
 	} else {
 		planLargo.FinalizarProceso(paquete.Pid)
 	}
-	/*
-		En este apartado solamente se tendrá la instrucción DUMP_MEMORY.
-		Esta syscall le solicita a la memoria, junto al PID y TID que lo solicitó, que haga un Dump del proceso.
-		Esta syscall bloqueará al hilo que la invocó hasta que el módulo memoria confirme la finalización de la operación,
-			- En caso de error, el proceso se enviará a EXIT.
-			- Caso contrario, el hilo se desbloquea normalmente pasando a READY.
-	*/
 
 	w.WriteHeader(http.StatusOK)
 }
+
 func HandlerIO(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
@@ -202,67 +241,3 @@ func HandlerIO(w http.ResponseWriter, r *http.Request) {
 
 	w.WriteHeader(http.StatusOK)
 }
-
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// -------------------------------------------\\
-// ---------------------- FALTA IMPLEMENTAR ---------------------\\
-
-func HandlerMutexCreate(w http.ResponseWriter, r *http.Request) {
-	globals.Mutex_ColaExec.Lock()
-	tcbActual := globals.ColaExec
-	globals.Mutex_ColaExec.Unlock()
-	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "MUTEX_CREATE")
-
-	var req globalvar.Request_MUTEX_CREATE
-	if commons.DecodificarJSON(w, r, &req) != nil {
-		return
-	}
-	go planLargo.CrearMutex(tcbActual.Pcb, req.Recurso)
-	w.WriteHeader(http.StatusOK)
-}
-func HandlerMutexLock(w http.ResponseWriter, r *http.Request) {
-	globals.Mutex_ColaExec.Lock()
-	tcbActual := globals.ColaExec
-	globals.Mutex_ColaExec.Unlock()
-	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "MUTEX_LOCK")
-
-	var req globalvar.Request_MUTEX_LOCK
-	if commons.DecodificarJSON(w, r, &req) != nil {
-		return
-	}
-	go planLargo.MutexLock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
-	w.WriteHeader(http.StatusOK)
-}
-func HandlerMutexUnlock(w http.ResponseWriter, r *http.Request) {
-	globals.Mutex_ColaExec.Lock()
-	tcbActual := globals.ColaExec
-	globals.Mutex_ColaExec.Unlock()
-	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "MUTEX_UNLOCK")
-
-	var req globalvar.Request_MUTEX_LOCK
-	if commons.DecodificarJSON(w, r, &req) != nil {
-		return
-	}
-	go planLargo.MutexUnlock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
-	w.WriteHeader(http.StatusOK)
-}
-
-/*
-- THREAD_JOIN, esta syscall recibe como parámetro un TID, mueve el hilo que la invocó al estado BLOCK hasta que el TID pasado por parámetro finalice. En caso de que el TID pasado por parámetro no exista o ya haya finalizado, esta syscall no hace nada y el hilo que la invocó continuará su ejecución.
-- MUTEX_CREATE, crea un nuevo mutex para el proceso sin asignar a ningún hilo.
-- MUTEX_LOCK, se deberá verificar primero que exista el mutex solicitado y en caso de que exista y el mismo no se encuentre tomado se deberá asignar dicho mutex al hilo correspondiente. En caso de que el mutex se encuentre tomado, el hilo que realizó MUTEX_LOCK se bloqueará en la cola de bloqueados correspondiente a dicho mutex.
-- MUTEX_UNLOCK, se deberá verificar primero que exista el mutex solicitado y esté tomado por el hilo que realizó la syscall. En caso de que corresponda, se deberá desbloquear al primer hilo de la cola de bloqueados de ese mutex y le asignará el mutex al hilo recién desbloqueado. Una vez hecho esto, se devuelve la ejecución al hilo que realizó la syscall MUTEX_UNLOCK. En caso de que el hilo que realiza la syscall no tenga asignado el mutex, no realizará ningún desbloqueo.
-*/

@@ -133,6 +133,7 @@ func CrearMutex(pcb *globals.Pcb, recurso string) {
 	}
 	pcb.Mutexs = append(pcb.Mutexs, mutex)
 }
+
 func MutexLock(pcb *globals.Pcb, recurso string, tid int) {
 	i := BuscarMutex(pcb, recurso)
 	if i == -1 {
@@ -158,6 +159,7 @@ func MutexLock(pcb *globals.Pcb, recurso string, tid int) {
 	}
 
 }
+
 func MutexUnlock(pcb *globals.Pcb, recurso string, tid int) {
 	i := BuscarMutex(pcb, recurso)
 	if i == -1 {
