@@ -149,9 +149,9 @@ func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
 		log.Printf("Instrucción obtenida: %s", instruccion)
 
 		// Execute
-		EjecutarProceso(contexto)
-		if err != nil {
-			log.Println("Error en la ejecución:", err)
+		err2 := EjecutarProceso(contexto)
+		if err2 {
+			log.Println("Error en la ejecución")
 			break
 		}
 
@@ -178,407 +178,371 @@ func Fetch(unProceso *globalvar.ContextoEjecucion) (string, error) {
 }
 
 // EXECUTE
-func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) {
+func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 
-	for {
-		instruccion, err := Fetch(unProceso)
+	instruccion, err := Fetch(unProceso)
+
+	if err != nil {
+		log.Println("Error al obtener instruccion")
+		return false
+	}
+
+	//palabras es un slice con cada palabra de "instruccion" en una celda distinta
+	//separadas por el espacio " "
+	palabras := strings.Split(instruccion, " ")
+	switch palabras[0] {
+
+	case "SET":
+
+		unProceso.Registros.PC++
+
+		registro := palabras[1]
+
+		valor := strings.TrimRight(palabras[2], "\n") //le saca el espacio a la celda
+
+		log.Printf("TID: %d - Ejecutando: SET - %s %s", unProceso.Tid, registro, valor)
+
+		valorInt, err := strconv.Atoi(valor) //convierte el tercer valor de "palabras" de string a int
 
 		if err != nil {
-			log.Println("Error al obtener instruccion")
-			return
+			fmt.Println("Error al convertir el string a entero:", err)
+			return false
 		}
 
-		//palabras es un slice con cada palabra de "instruccion" en una celda distinta
-		//separadas por el espacio " "
-		palabras := strings.Split(instruccion, " ")
-		instruccionEjecutada := false
-		switch palabras[0] {
+		valorInt32 := uint32(valorInt)
 
-		case "SET":
+		SetearValorRegistro(registro, unProceso, valorInt32)
 
-			unProceso.Registros.PC++
+		log.Printf("Registros: %+v", unProceso.Registros) //BORRAR
 
-			registro := palabras[1]
+		log.Printf("TID: %d - Ejecutado SET - %s = %d", unProceso.Tid, registro, valorInt32)
 
-			valor := strings.TrimRight(palabras[2], "\n") //le saca el espacio a la celda
+	case "SUM":
 
-			log.Printf("TID: %d - Ejecutando: SET - %s %s", unProceso.Tid, registro, valor)
+		unProceso.Registros.PC++
 
-			valorInt, err := strconv.Atoi(valor) //convierte el tercer valor de "palabras" de string a int
+		registroDestino := palabras[1]
+		registroOrigen := strings.TrimRight(palabras[2], "\n")
 
-			if err != nil {
-				fmt.Println("Error al convertir el string a entero:", err)
-				return
-			}
+		log.Printf("TID: %d - Ejecutando: SUM - %s %s", unProceso.Tid, registroDestino, registroOrigen)
 
-			valorInt32 := uint32(valorInt)
+		valorDestino, err := ObtenerValorDeRegistro(registroDestino, unProceso)
 
-			SetearValorRegistro(registro, unProceso, valorInt32)
-
-			instruccionEjecutada = true
-
-			log.Printf("Registros: %+v", unProceso.Registros) //BORRAR
-
-			log.Printf("TID: %d - Ejecutado SET - %s = %d", unProceso.Tid, registro, valorInt32)
-
-		case "SUM":
-
-			unProceso.Registros.PC++
-
-			registroDestino := palabras[1]
-			registroOrigen := strings.TrimRight(palabras[2], "\n")
-
-			log.Printf("TID: %d - Ejecutando: SUM - %s %s", unProceso.Tid, registroDestino, registroOrigen)
-
-			valorDestino, err := ObtenerValorDeRegistro(registroDestino, unProceso)
-
-			if err != nil {
-				log.Println("Error al obtener valor de registro")
-				return
-			}
-
-			valorOrigen, err := ObtenerValorDeRegistro(registroOrigen, unProceso)
-
-			if err != nil {
-				log.Println("Error al obtener valor de registro")
-				return
-			}
-
-			suma := valorDestino + valorOrigen
-
-			SetearValorRegistro(registroDestino, unProceso, suma)
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado SUM - %s = %d", unProceso.Tid, registroDestino, suma)
-
-		case "SUB":
-
-			unProceso.Registros.PC++
-
-			registroDestino := palabras[1]
-			registroOrigen := strings.TrimRight(palabras[2], "\n")
-
-			log.Printf("TID: %d - Ejecutando: SUB - %s %s", unProceso.Tid, registroDestino, registroOrigen)
-
-			var valorDestino, valorOrigen uint32
-			var err error
-
-			valorDestino, err = ObtenerValorDeRegistro(registroDestino, unProceso)
-
-			if err != nil {
-				log.Println("Error al obtener valor de registro")
-				return
-			}
-
-			valorOrigen, err = ObtenerValorDeRegistro(registroOrigen, unProceso)
-
-			if err != nil {
-				log.Println("Error al obtener valor de registro")
-				return
-			}
-
-			resta := valorDestino - valorOrigen
-
-			SetearValorRegistro(registroDestino, unProceso, resta)
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado SUB - %s = %d", unProceso.Tid, registroDestino, resta)
-
-		case "JNZ":
-
-			registro := palabras[1]
-			instruccion := strings.TrimRight(palabras[2], "\n")
-
-			valorInt, err := strconv.Atoi(instruccion)
-
-			if err != nil {
-				fmt.Println("Error al convertir el string a entero:", err)
-				return
-			}
-
-			valorInt32 := uint32(valorInt)
-
-			valorRegistro, err := ObtenerValorDeRegistro(registro, unProceso)
-
-			log.Printf("TID: %d - Ejecutando: JNZ - %s %s", unProceso.Tid, registro, instruccion)
-
-			if err != nil {
-				log.Println("Error al obtener valor de registro")
-				return
-			}
-
-			if valorRegistro != 0 {
-				unProceso.Registros.PC = valorInt32
-				log.Printf("TID: %d - Ejecutado JNZ, se ha actualizado el PC a %d", unProceso.Tid, valorInt32)
-			} else {
-				log.Printf("TID: %d - Ejecutado JNZ, el valor del registro es 0, no se ha actualizado el PC", unProceso.Tid)
-				unProceso.Registros.PC++
-			}
-			instruccionEjecutada = true
-
-		case "LOG":
-
-			unProceso.Registros.PC++
-
-			registro := palabras[1]
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado LOG, el valor del registro es %s", unProceso.Tid, registro)
-
-		case "READ_MEM":
-
-			unProceso.Registros.PC++
-
-			registroDatos := palabras[1]
-			registroDireccion := strings.TrimRight(palabras[2], "\n")
-
-			log.Printf("TID: %d - Ejecutando: READ_MEM - %s %s", unProceso.Tid, registroDatos, registroDireccion)
-
-			// Obtener la dirección lógica del registroDireccion
-			// (falta verificar si la direccion logica es lo mismo que el valor del registro)
-			direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
-			if err != nil {
-				log.Println("Error al obtener la dirección lógica del registro")
-				return
-			}
-
-			// FALTA IMPLEMENTAR MMU
-			// convierte la dir logica en una dir fisica de la RAM
-			direccionFisica, err := TraducirDireccionLogicaAFisica(direccionLogica)
-			if err != nil {
-				log.Println("Error al traducir dirección lógica a física")
-				return
-			}
-
-			// Busca con la dir fisica de la RAM el valor en la memoria (no ram)
-			valorMemoria, err := LeerDeMemoria(direccionFisica)
-			if err != nil {
-				log.Println("Error al leer memoria")
-				return
-			}
-
-			// Almacenar el valor leído en el registro de destino
-			err = SetearValorRegistro(registroDatos, unProceso, valorMemoria)
-			if err != nil {
-				log.Println("Error al setear el valor en el registro")
-				return
-			}
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado READ_MEM - %s = %d", unProceso.Tid, registroDatos, valorMemoria)
-
-		case "WRITE_MEM":
-
-			unProceso.Registros.PC++
-
-			// Obtener los registros de datos y dirección
-			registroDatos := palabras[1]
-			registroDireccion := strings.TrimRight(palabras[2], "\n")
-
-			log.Printf("TID: %d - Ejecutando: WRITE_MEM - %s %s", unProceso.Tid, registroDatos, registroDireccion)
-
-			direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
-
-			if err != nil {
-				log.Println("Error al obtener valor de registro de direccion")
-				return
-			}
-
-			// Traducir la dirección lógica a dirección física de la RAM
-			direccionFisica, err := TraducirDireccionLogica(direccionLogica, unProceso)
-
-			if err != nil {
-				log.Println("Error al traducir direccion logica a fisica")
-				return
-			}
-
-			// Obtener el valor del registro de datos
-			valorDatos, err := ObtenerValorDeRegistro(registroDatos, unProceso)
-
-			if err != nil {
-				log.Println("Error al obtener valor de registro de datos")
-				return
-			}
-
-			// Escribir el valor en la memoria en la dirección física
-			err = EscribirMemoria(direccionFisica, valorDatos)
-
-			if err != nil {
-				log.Println("Error al escribir en memoria")
-				return
-			}
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado WRITE_MEM - Valor %d escrito en la dirección física %d", unProceso.Tid, valorDatos, direccionFisica)
-
-		case "PROCESS_CREATE":
-			unProceso.Registros.PC++
-			archivo := palabras[1]
-			tamanio, err := strconv.Atoi(palabras[2])
-			if err != nil {
-				log.Println("Error al convertir el tamaño a entero:", err)
-				return
-			}
-			prioridad, err := strconv.Atoi(palabras[3])
-			if err != nil {
-				log.Println("Error al convertir la prioridad a entero:", err)
-				return
-			}
-
-			paquete := globalvar.Request_PROCESS_CREATE{
-				NombreArchivo:  archivo,
-				Tamanio:        tamanio,
-				PrioridadHilo0: prioridad,
-			}
-			EnviarKernel[globalvar.Request_PROCESS_CREATE](paquete, "PROCESS_CREATE")
-
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado PROCESS_CREATE - El archivo es %s, el tamaño es %d y la prioridad es %d", unProceso.Tid, archivo, tamanio, prioridad)
-
-		case "PROCESS_EXIT":
-			unProceso.Registros.PC++
-
-			paquete := globalvar.Request_PROCESS_EXIT{}
-			EnviarKernel[globalvar.Request_PROCESS_EXIT](paquete, "PROCESS_EXIT")
-
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado PROCESS_EXIT", unProceso.Tid)
-		case "THREAD_CREATE":
-			unProceso.Registros.PC++
-			archivo := palabras[1]
-			prioridad, err := strconv.Atoi(palabras[2])
-			if err != nil {
-				log.Println("Error al convertir la prioridad a entero:", err)
-				return
-			}
-
-			paquete := globalvar.Request_THREAD_CREATE{
-				NombreArchivo: archivo,
-				Prioridad:     prioridad,
-			}
-			EnviarKernel[globalvar.Request_THREAD_CREATE](paquete, "THREAD_CREATE")
-
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado THREAD_CREATE - El archivo es %s y la prioridad es %d", unProceso.Tid, archivo, prioridad)
-
-		case "THREAD_JOIN":
-			unProceso.Registros.PC++
-			tid, err := strconv.Atoi(palabras[1])
-			if err != nil {
-				log.Println("Error al convertir el TID a entero:", err)
-				return
-			}
-
-			paquete := globalvar.Request_THREAD_JOIN{
-				Tid: tid,
-			}
-			EnviarKernel[globalvar.Request_THREAD_JOIN](paquete, "THREAD_JOIN")
-
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado THREAD_JOIN - El TID es %d", unProceso.Tid, tid)
-
-		case "THREAD_CANCEL":
-			unProceso.Registros.PC++
-			tid, err := strconv.Atoi(palabras[1])
-			if err != nil {
-				log.Println("Error al convertir el TID a entero:", err)
-				return
-			}
-
-			paquete := globalvar.Request_THREAD_CANCEL{
-				Tid: tid,
-			}
-			EnviarKernel[globalvar.Request_THREAD_CANCEL](paquete, "THREAD_CANCEL")
-
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado THREAD_CANCEL - El TID es %d", unProceso.Tid, tid)
-
-		case "THREAD_EXIT":
-			unProceso.Registros.PC++
-
-			paquete := globalvar.Request_THREAD_EXIT{}
-			EnviarKernel[globalvar.Request_THREAD_EXIT](paquete, "THREAD_EXIT")
-
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado THREAD_EXIT", unProceso.Tid)
-
-		case "MUTEX_CREATE":
-			unProceso.Registros.PC++
-			recurso := palabras[1]
-
-			paquete := globalvar.Request_MUTEX_CREATE{
-				Recurso: recurso,
-			}
-			EnviarKernel[globalvar.Request_MUTEX_CREATE](paquete, "MUTEX_CREATE")
-
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado MUTEX_CREATE - El recurso es %s", unProceso.Tid, recurso)
-
-		case "MUTEX_LOCK":
-			unProceso.Registros.PC++
-			recurso := palabras[1]
-
-			paquete := globalvar.Request_MUTEX_LOCK{
-				Recurso: recurso,
-			}
-			EnviarKernel[globalvar.Request_MUTEX_LOCK](paquete, "MUTEX_LOCK")
-
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado MUTEX_LOCK - El recurso es %s", unProceso.Tid, recurso)
-
-		case "MUTEX_UNLOCK":
-			unProceso.Registros.PC++
-			recurso := palabras[1]
-
-			paquete := globalvar.Request_MUTEX_UNLOCK{
-				Recurso: recurso,
-			}
-			EnviarKernel[globalvar.Request_MUTEX_UNLOCK](paquete, "MUTEX_UNLOCK")
-
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado MUTEX_UNLOCK - El recurso es %s", unProceso.Tid, recurso)
-
-		case "DUMP_MEMORY":
-			unProceso.Registros.PC++
-
-			paquete := globalvar.Request_DUMP_MEMORY{}
-			EnviarKernel[globalvar.Request_DUMP_MEMORY](paquete, "DUMP_MEMORY")
-
-			instruccionEjecutada = true
-
-			log.Printf("TID: %d - Ejecutado DUMP_MEMORY", unProceso.Tid)
-
-		case "IO":
-			unProceso.Registros.PC++
-			tiempo, err := strconv.Atoi(palabras[1])
-			if err != nil {
-				log.Println("Error al convertir el tiempo a entero:", err)
-				return
-			}
-			log.Printf("TID: %d - Ejecutando: IO - El valor del tiempo es %s", unProceso.Tid, palabras[1])
-
-			paquete := globalvar.Request_IO{
-				Tiempo: tiempo,
-			}
-			EnviarKernel[globalvar.Request_IO](paquete, "IO")
-
-			log.Printf("TID: %d - Ejecutado IO - El valor del tiempo es %d", unProceso.Tid, tiempo)
-
+		if err != nil {
+			log.Println("Error al obtener valor de registro")
+			return false
 		}
-		if instruccionEjecutada {
-			log.Printf("## TID: %d - Actualizo contexto de ejecucion", unProceso.Tid)
-			return
+
+		valorOrigen, err := ObtenerValorDeRegistro(registroOrigen, unProceso)
+
+		if err != nil {
+			log.Println("Error al obtener valor de registro")
+			return false
 		}
+
+		suma := valorDestino + valorOrigen
+
+		SetearValorRegistro(registroDestino, unProceso, suma)
+
+		log.Printf("TID: %d - Ejecutado SUM - %s = %d", unProceso.Tid, registroDestino, suma)
+
+	case "SUB":
+
+		unProceso.Registros.PC++
+
+		registroDestino := palabras[1]
+		registroOrigen := strings.TrimRight(palabras[2], "\n")
+
+		log.Printf("TID: %d - Ejecutando: SUB - %s %s", unProceso.Tid, registroDestino, registroOrigen)
+
+		var valorDestino, valorOrigen uint32
+		var err error
+
+		valorDestino, err = ObtenerValorDeRegistro(registroDestino, unProceso)
+
+		if err != nil {
+			log.Println("Error al obtener valor de registro")
+			return false
+		}
+
+		valorOrigen, err = ObtenerValorDeRegistro(registroOrigen, unProceso)
+
+		if err != nil {
+			log.Println("Error al obtener valor de registro")
+			return false
+		}
+
+		resta := valorDestino - valorOrigen
+
+		SetearValorRegistro(registroDestino, unProceso, resta)
+
+		log.Printf("TID: %d - Ejecutado SUB - %s = %d", unProceso.Tid, registroDestino, resta)
+
+	case "JNZ":
+
+		registro := palabras[1]
+		instruccion := strings.TrimRight(palabras[2], "\n")
+
+		valorInt, err := strconv.Atoi(instruccion)
+
+		if err != nil {
+			fmt.Println("Error al convertir el string a entero:", err)
+			return false
+		}
+
+		valorInt32 := uint32(valorInt)
+
+		valorRegistro, err := ObtenerValorDeRegistro(registro, unProceso)
+
+		log.Printf("TID: %d - Ejecutando: JNZ - %s %s", unProceso.Tid, registro, instruccion)
+
+		if err != nil {
+			log.Println("Error al obtener valor de registro")
+			return false
+		}
+
+		if valorRegistro != 0 {
+			unProceso.Registros.PC = valorInt32
+			log.Printf("TID: %d - Ejecutado JNZ, se ha actualizado el PC a %d", unProceso.Tid, valorInt32)
+		} else {
+			log.Printf("TID: %d - Ejecutado JNZ, el valor del registro es 0, no se ha actualizado el PC", unProceso.Tid)
+			unProceso.Registros.PC++
+		}
+
+	case "LOG":
+
+		unProceso.Registros.PC++
+
+		registro := palabras[1]
+
+		log.Printf("TID: %d - Ejecutado LOG, el valor del registro es %s", unProceso.Tid, registro)
+
+	case "READ_MEM":
+
+		unProceso.Registros.PC++
+
+		registroDatos := palabras[1]
+		registroDireccion := strings.TrimRight(palabras[2], "\n")
+
+		log.Printf("TID: %d - Ejecutando: READ_MEM - %s %s", unProceso.Tid, registroDatos, registroDireccion)
+
+		// Obtener la dirección lógica del registroDireccion
+		// (falta verificar si la direccion logica es lo mismo que el valor del registro)
+		direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
+		if err != nil {
+			log.Println("Error al obtener la dirección lógica del registro")
+			return false
+		}
+
+		// FALTA IMPLEMENTAR MMU
+		// convierte la dir logica en una dir fisica de la RAM
+		direccionFisica, err := TraducirDireccionLogicaAFisica(direccionLogica)
+		if err != nil {
+			log.Println("Error al traducir dirección lógica a física")
+			return false
+		}
+
+		// Busca con la dir fisica de la RAM el valor en la memoria (no ram)
+		valorMemoria, err := LeerDeMemoria(direccionFisica)
+		if err != nil {
+			log.Println("Error al leer memoria")
+			return false
+		}
+
+		// Almacenar el valor leído en el registro de destino
+		err = SetearValorRegistro(registroDatos, unProceso, valorMemoria)
+		if err != nil {
+			log.Println("Error al setear el valor en el registro")
+			return false
+		}
+
+		log.Printf("TID: %d - Ejecutado READ_MEM - %s = %d", unProceso.Tid, registroDatos, valorMemoria)
+
+	case "WRITE_MEM":
+
+		unProceso.Registros.PC++
+
+		// Obtener los registros de datos y dirección
+		registroDatos := palabras[1]
+		registroDireccion := strings.TrimRight(palabras[2], "\n")
+
+		log.Printf("TID: %d - Ejecutando: WRITE_MEM - %s %s", unProceso.Tid, registroDatos, registroDireccion)
+
+		direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
+
+		if err != nil {
+			log.Println("Error al obtener valor de registro de direccion")
+			return false
+		}
+
+		// Traducir la dirección lógica a dirección física de la RAM
+		direccionFisica, err := TraducirDireccionLogica(direccionLogica, unProceso)
+
+		if err != nil {
+			log.Println("Error al traducir direccion logica a fisica")
+			return false
+		}
+
+		// Obtener el valor del registro de datos
+		valorDatos, err := ObtenerValorDeRegistro(registroDatos, unProceso)
+
+		if err != nil {
+			log.Println("Error al obtener valor de registro de datos")
+			return false
+		}
+
+		// Escribir el valor en la memoria en la dirección física
+		err = EscribirMemoria(direccionFisica, valorDatos)
+
+		if err != nil {
+			log.Println("Error al escribir en memoria")
+			return false
+		}
+
+		log.Printf("TID: %d - Ejecutado WRITE_MEM - Valor %d escrito en la dirección física %d", unProceso.Tid, valorDatos, direccionFisica)
+
+	case "PROCESS_CREATE":
+		unProceso.Registros.PC++
+		archivo := palabras[1]
+		tamanio, err := strconv.Atoi(palabras[2])
+		if err != nil {
+			log.Println("Error al convertir el tamaño a entero:", err)
+			return false
+		}
+		prioridad, err := strconv.Atoi(palabras[3])
+		if err != nil {
+			log.Println("Error al convertir la prioridad a entero:", err)
+			return false
+		}
+
+		paquete := globalvar.Request_PROCESS_CREATE{
+			NombreArchivo:  archivo,
+			Tamanio:        tamanio,
+			PrioridadHilo0: prioridad,
+		}
+		EnviarKernel[globalvar.Request_PROCESS_CREATE](paquete, "PROCESS_CREATE")
+
+		log.Printf("TID: %d - Ejecutado PROCESS_CREATE - El archivo es %s, el tamaño es %d y la prioridad es %d", unProceso.Tid, archivo, tamanio, prioridad)
+
+	case "PROCESS_EXIT":
+		unProceso.Registros.PC++
+
+		paquete := globalvar.Request_PROCESS_EXIT{}
+		EnviarKernel[globalvar.Request_PROCESS_EXIT](paquete, "PROCESS_EXIT")
+
+		log.Printf("TID: %d - Ejecutado PROCESS_EXIT", unProceso.Tid)
+	case "THREAD_CREATE":
+		unProceso.Registros.PC++
+		archivo := palabras[1]
+		prioridad, err := strconv.Atoi(palabras[2])
+		if err != nil {
+			log.Println("Error al convertir la prioridad a entero:", err)
+			return false
+		}
+
+		paquete := globalvar.Request_THREAD_CREATE{
+			NombreArchivo: archivo,
+			Prioridad:     prioridad,
+		}
+		EnviarKernel[globalvar.Request_THREAD_CREATE](paquete, "THREAD_CREATE")
+
+		log.Printf("TID: %d - Ejecutado THREAD_CREATE - El archivo es %s y la prioridad es %d", unProceso.Tid, archivo, prioridad)
+
+	case "THREAD_JOIN":
+		unProceso.Registros.PC++
+		tid, err := strconv.Atoi(palabras[1])
+		if err != nil {
+			log.Println("Error al convertir el TID a entero:", err)
+			return false
+		}
+
+		paquete := globalvar.Request_THREAD_JOIN{
+			Tid: tid,
+		}
+		EnviarKernel[globalvar.Request_THREAD_JOIN](paquete, "THREAD_JOIN")
+
+		log.Printf("TID: %d - Ejecutado THREAD_JOIN - El TID es %d", unProceso.Tid, tid)
+
+	case "THREAD_CANCEL":
+		unProceso.Registros.PC++
+		tid, err := strconv.Atoi(palabras[1])
+		if err != nil {
+			log.Println("Error al convertir el TID a entero:", err)
+			return false
+		}
+
+		paquete := globalvar.Request_THREAD_CANCEL{
+			Tid: tid,
+		}
+		EnviarKernel[globalvar.Request_THREAD_CANCEL](paquete, "THREAD_CANCEL")
+
+		log.Printf("TID: %d - Ejecutado THREAD_CANCEL - El TID es %d", unProceso.Tid, tid)
+
+	case "THREAD_EXIT":
+		unProceso.Registros.PC++
+
+		paquete := globalvar.Request_THREAD_EXIT{}
+		EnviarKernel[globalvar.Request_THREAD_EXIT](paquete, "THREAD_EXIT")
+
+		log.Printf("TID: %d - Ejecutado THREAD_EXIT", unProceso.Tid)
+
+	case "MUTEX_CREATE":
+		unProceso.Registros.PC++
+		recurso := palabras[1]
+
+		paquete := globalvar.Request_MUTEX_CREATE{
+			Recurso: recurso,
+		}
+		EnviarKernel[globalvar.Request_MUTEX_CREATE](paquete, "MUTEX_CREATE")
+
+		log.Printf("TID: %d - Ejecutado MUTEX_CREATE - El recurso es %s", unProceso.Tid, recurso)
+
+	case "MUTEX_LOCK":
+		unProceso.Registros.PC++
+		recurso := palabras[1]
+
+		paquete := globalvar.Request_MUTEX_LOCK{
+			Recurso: recurso,
+		}
+		EnviarKernel[globalvar.Request_MUTEX_LOCK](paquete, "MUTEX_LOCK")
+
+		log.Printf("TID: %d - Ejecutado MUTEX_LOCK - El recurso es %s", unProceso.Tid, recurso)
+
+	case "MUTEX_UNLOCK":
+		unProceso.Registros.PC++
+		recurso := palabras[1]
+
+		paquete := globalvar.Request_MUTEX_UNLOCK{
+			Recurso: recurso,
+		}
+		EnviarKernel[globalvar.Request_MUTEX_UNLOCK](paquete, "MUTEX_UNLOCK")
+
+		log.Printf("TID: %d - Ejecutado MUTEX_UNLOCK - El recurso es %s", unProceso.Tid, recurso)
+
+	case "DUMP_MEMORY":
+		unProceso.Registros.PC++
+
+		paquete := globalvar.Request_DUMP_MEMORY{}
+		EnviarKernel[globalvar.Request_DUMP_MEMORY](paquete, "DUMP_MEMORY")
+
+		log.Printf("TID: %d - Ejecutado DUMP_MEMORY", unProceso.Tid)
+
+	case "IO":
+		unProceso.Registros.PC++
+		tiempo, err := strconv.Atoi(palabras[1])
+		if err != nil {
+			log.Println("Error al convertir el tiempo a entero:", err)
+			return false
+		}
+		log.Printf("TID: %d - Ejecutando: IO - El valor del tiempo es %s", unProceso.Tid, palabras[1])
+
+		paquete := globalvar.Request_IO{
+			Tiempo: tiempo,
+		}
+		EnviarKernel[globalvar.Request_IO](paquete, "IO")
 	}
+	log.Printf("## TID: %d - Actualizo contexto de ejecucion", unProceso.Tid)
+	return true
 }
 
 func UpdateInterrupt(w http.ResponseWriter, r *http.Request) {
@@ -697,11 +661,9 @@ func ObtenerValorDeRegistro(registro string, unProceso *globalvar.ContextoEjecuc
 		valor = unProceso.Registros.GX
 	case "HX":
 		valor = unProceso.Registros.HX
-	default:
-		return 0, fmt.Errorf("registro no válido: %s", registro)
 	}
 
-	return valor, nil
+	return valor, fmt.Errorf("registro no válido: %s", registro)
 }
 
 //Manejo de syscalls
@@ -782,3 +744,37 @@ func TraducirDireccionLogicaAFisica(direccionLogica uint32) (uint32, error) {
 	// FALTA IMPLEMENTAR
 	return 0, nil
 }
+
+/*
+// ------------- Logs Minimos y Obligatorios --------------\\
+
+// MOTIVOS: "syscall" -- "crearProc" -- "crearHilo" -- "bloq" -- "finIO" -- "finQuantum" -- "finProc" --  "finHilo"
+// __________ syscall y bloq tiene param string
+func LogMin(motivo string, pidInt int, tidInt int, param string) {
+	pid := strconv.Itoa(pidInt)
+	var str string
+	if motivo == "finProc" {
+		str = "## Finaliza el proceso " + pid
+	} else {
+		tid := strconv.Itoa(tidInt)
+		str = "## (" + pid + ":" + tid + ") "
+		switch motivo {
+		case "syscall":
+			str += "- Solicitó syscall: " + param
+		case "crearProc":
+			str += "Se crea el proceso - Estado: NEW"
+		case "crearHilo":
+			str += "Se crea el Hilo - Estado: Ready"
+		case "bloq": // "Motivo de bloqueo"
+			str += "- Bloqueado por: " + param // <PTHREAD_JOIN / MUTEX / IO / DUMP_MEMORY>
+		case "finIO":
+			str += "Finalizó IO y pasa a READY"
+		case "finQuantum":
+			str += "- Desalojado por fin de Quantum"
+		case "finHilo":
+			str += "Finaliza el hilo"
+		}
+	}
+	log.Println(str)
+}
+*/
