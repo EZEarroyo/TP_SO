@@ -327,22 +327,23 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		log.Printf("TID: %d - Ejecutando: READ_MEM - %s %s", unProceso.Tid, registroDatos, registroDireccion)
 
 		// Obtener la dirección lógica del registroDireccion
-		// (falta verificar si la direccion logica es lo mismo que el valor del registro)
 		direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
 		if err != nil {
 			log.Println("Error al obtener la dirección lógica del registro")
 			return false
 		}
 
-		// FALTA IMPLEMENTAR MMU
 		// convierte la dir logica en una dir fisica de la RAM
-		direccionFisica, err := TraducirDireccionLogicaAFisica(direccionLogica)
-		if err != nil {
+		direccionFisica := MMU(direccionLogica, unProceso.Registros.Base, unProceso.Registros.Limite)
+		if direccionFisica == 0 {
 			log.Println("Error al traducir dirección lógica a física")
+			DevolverTID()
+			commons.EnviarMensaje("127.0.0.1", 8003, "Segmentation fault")
 			return false
 		}
 
-		// Busca con la dir fisica de la RAM el valor en la memoria (no ram)
+		// Busca con la dir fisica de la RAM el contenido que hay en memoria en esa
+		// posicion fisica
 		valorMemoria, err := LeerDeMemoria(direccionFisica)
 		if err != nil {
 			log.Println("Error al leer memoria")
@@ -376,10 +377,12 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		}
 
 		// Traducir la dirección lógica a dirección física de la RAM
-		direccionFisica, err := TraducirDireccionLogica(direccionLogica, unProceso)
-
-		if err != nil {
-			log.Println("Error al traducir direccion logica a fisica")
+		// convierte la dir logica en una dir fisica de la RAM
+		direccionFisica := MMU(direccionLogica, unProceso.Registros.Base, unProceso.Registros.Limite)
+		if direccionFisica == 0 {
+			log.Println("Error al traducir dirección lógica a física")
+			DevolverTID()
+			commons.EnviarMensaje("127.0.0.1", 8003, "Segmentation fault")
 			return false
 		}
 
@@ -735,14 +738,17 @@ func EscribirMemoria(direccionFisica uint32, valor uint32) error {
 	return nil
 }
 
-func TraducirDireccionLogica(direccionLogica uint32, unProceso *globalvar.ContextoEjecucion) (uint32, error) {
-	// FALTA IMPLEMENTAR
-	return 0, nil
-}
+func MMU(desplazamiento uint32, base uint32, limite uint32) uint32 {
 
-func TraducirDireccionLogicaAFisica(direccionLogica uint32) (uint32, error) {
-	// FALTA IMPLEMENTAR
-	return 0, nil
+	dirFisica := base + desplazamiento
+
+	if dirFisica > limite {
+
+		println("Segmentation fault")
+		return 0
+	}
+
+	return dirFisica
 }
 
 /*
