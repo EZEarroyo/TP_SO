@@ -8,8 +8,6 @@ import (
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 )
 
-var IO_Ejecutando bool = false
-
 //----------------- Planificador Corto ----------------\\
 
 func InsertarHiloReady(hilo *globals.Tcb) {
@@ -20,6 +18,10 @@ func InsertarHiloReady(hilo *globals.Tcb) {
 		InsertarPrioridades(hilo)
 	case "CMN":
 		InsertarMulticolas(hilo)
+	}
+	if globals.Inicial {
+		globals.Inicial = false
+		ReadyToExec()
 	}
 }
 
@@ -35,7 +37,9 @@ func InsertarPrioridades(nuevoHilo *globals.Tcb) {
 	globals.Mutex_ColaReady.Unlock()
 	globals.Mutex_ColaExec.Lock()
 	if nuevoHilo.Prioridad < globals.ColaExec.Prioridad {
-		go funcs.DesalojarHilo("Prioridad")
+		globals.Mutex_ColaExec.Unlock()
+		funcs.DesalojarHilo("Prioridad")
+		return
 	}
 	globals.Mutex_ColaExec.Unlock()
 }
@@ -79,9 +83,8 @@ func ChequearDesalojo() {
 	for _, cola := range globals.ColaMultiPrio {
 		if len(cola) > 0 {
 			if cola[0].Prioridad < globals.ColaExec.Prioridad {
-
 				globals.Mutex_ColaExec.Unlock()
-				go funcs.DesalojarHilo("Prioridad")
+				funcs.DesalojarHilo("Prioridad")
 				return
 			}
 		}
@@ -150,18 +153,13 @@ func ReadyToExec() {
 // ------------------ IN/OUT --------------------\\
 
 func InsertarIO(hilo *globals.Tcb, tiempo int) {
-
-	BloquearHilo(hilo, "IO")
+	funcs.DesalojarHilo("IO")
 	globals.Mutex_ColaIO.Lock()
 	globals.ColaIO = append(globals.ColaIO, &globals.IO_type{Tcb: hilo, Tiempo: tiempo})
 	globals.Mutex_ColaIO.Unlock()
-
-	if !IO_Ejecutando {
-		go IO()
-	}
 }
 func IO() {
-	IO_Ejecutando = true
+	globals.IO_Ejecutando = true
 
 	for {
 		var hilo *globals.IO_type
@@ -179,7 +177,7 @@ func IO() {
 		globals.Mutex_ColaIO.Lock()
 		if len(globals.ColaIO) == 0 {
 			globals.Mutex_ColaIO.Unlock()
-			IO_Ejecutando = false
+			globals.IO_Ejecutando = false
 			break
 		}
 		globals.Mutex_ColaIO.Unlock()
@@ -251,9 +249,6 @@ func SacarHiloDeCola(hilo *globals.Tcb) {
 
 func BloquearHilo(hilo *globals.Tcb, motivo string) {
 	globals.LogMin("bloq", hilo.Pcb.Pid, hilo.Tid, motivo)
-	if hilo.Estado == "EXEC" {
-		go funcs.DesalojarHilo(motivo)
-	}
 	MoverHilo(hilo, "BLOCK")
 }
 

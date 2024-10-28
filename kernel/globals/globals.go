@@ -72,6 +72,8 @@ var ColaIO []*IO_type = []*IO_type{}
 var ContProcesos int = 0
 var PrioridadMinima int = 0
 var Ejecutando bool = false
+var IO_Ejecutando bool = false
+var Inicial bool = true
 
 // ------------- Mutex --------------\\
 

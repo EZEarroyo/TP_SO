@@ -6,6 +6,7 @@ import (
 	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
+	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/kernel/planCorto"
 	"github.com/sisoputnfrba/tp-golang/kernel/planLargo"
@@ -32,15 +33,21 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 	switch paquete.Motivo {
 	case "FinHilo":
 		planCorto.MoverHilo(hilo, "EXIT")
+		go globals.LogMin("finHilo", hilo.Pcb.Pid, hilo.Tid, "")
+	case " ":
+		planCorto.BloquearHilo(hilo, paquete.Motivo)
+	case "THREAD_JOIN":
+		planCorto.BloquearHilo(hilo, paquete.Motivo)
+	case "DUMP_MEMORY":
+		planCorto.BloquearHilo(hilo, paquete.Motivo)
 	case "IO":
-		planCorto.MoverHilo(hilo, "BLOCK")
-	case "Mutex":
-		planCorto.MoverHilo(hilo, "BLOCK")
-	case "Join":
-		planCorto.MoverHilo(hilo, "BLOCK")
+		planCorto.BloquearHilo(hilo, paquete.Motivo)
+		if !globals.IO_Ejecutando {
+			go planCorto.IO()
+		}
 	case "Quantum":
-		globals.LogMin("quantum", hilo.Pcb.Pid, hilo.Tid, "")
 		planCorto.MoverHilo(hilo, "READY")
+		go globals.LogMin("quantum", hilo.Pcb.Pid, hilo.Tid, "")
 	case "Prioridad":
 		planCorto.MoverHilo(hilo, "READY")
 	}
@@ -124,7 +131,7 @@ func HandlerThreadJoin(w http.ResponseWriter, r *http.Request) {
 		log.Printf("## THREAD_JOIN: Hilo %d ya ha finalizado, hilo %d continúa su ejecución\n", req.Tid, tcbActual.Tid)
 		return
 	}
-	planCorto.BloquearHilo(tcbActual, "THREAD_JOIN")
+	funcs.DesalojarHilo("THREAD_JOIN")
 	hiloJoin.HilosBloqueados = append(hiloJoin.HilosBloqueados, tcbActual)
 
 	w.WriteHeader(http.StatusOK)
@@ -152,7 +159,6 @@ func HandlerThreadExit(w http.ResponseWriter, r *http.Request) {
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "THREAD_EXIT")
 
 	go planLargo.FinalizarHilo(tcbActual.Pcb.Pid, tcbActual.Tid)
-	planCorto.ReadyToExec()
 
 	w.WriteHeader(http.StatusOK)
 }
@@ -212,7 +218,7 @@ func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 
 	var wg sync.WaitGroup
 	res := apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "DumpMemory", &wg, true)
-	planCorto.BloquearHilo(tcbActual, "DUMP_MEMORY")
+	funcs.DesalojarHilo("DUMP_MEMORY")
 	wg.Wait()
 
 	if res {
@@ -236,8 +242,6 @@ func HandlerIO(w http.ResponseWriter, r *http.Request) {
 	}
 
 	go planCorto.InsertarIO(tcbActual, req.Tiempo)
-
-	planCorto.ReadyToExec()
 
 	w.WriteHeader(http.StatusOK)
 }
