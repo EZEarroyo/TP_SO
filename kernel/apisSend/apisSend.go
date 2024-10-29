@@ -78,3 +78,48 @@ func MostrarColas(w http.ResponseWriter, r *http.Request) {
 	log.Printf("ColaExit: %d", len(globals.ColaExit))
 
 }
+
+/*
+type Respuesta struct {
+	IP        string
+	Port      int
+	Lista     []int
+	Encolados []string
+}
+
+func Respondiendo(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Request_PROCESS_CREATE
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+
+	fmt.Println(req)
+	fmt.Println("Llego aca")
+
+	respuesta := Respuesta{
+		IP:        "127.0.0.1",
+		Port:      64,
+		Lista:     []int{1, 3, 5, 7, 9},
+		Encolados: []string{"Hilo 1", "Hilo 2", "Hilo 3"},
+	}
+	commons.ResponderPost(w, respuesta)
+	w.WriteHeader(http.StatusOK)
+}
+
+func TestingRespuestas() {
+	paquete := globalvar.Request_PROCESS_CREATE{
+		NombreArchivo:  "Archivo",
+		Tamanio:        256,
+		PrioridadHilo0: 5,
+	}
+
+	respuesta, err := commons.EnviarPaqueteYEsperar[globalvar.Request_PROCESS_CREATE, Respuesta](paquete, "KERNEL", "Respondiendo")
+	if err != nil {
+		log.Println("ERROR")
+	}
+
+	log.Println("Respuesta: ")
+	log.Println(respuesta)
+
+}
+*/
