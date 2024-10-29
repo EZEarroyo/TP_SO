@@ -27,6 +27,7 @@ func main() {
 	//
 	//DevolverContexto
 	mux.HandleFunc("/devolverContexto", utils.DevolverContexto)
+	mux.HandleFunc("POST /SegmentationFault", utils.DevolverContexto)
 
 	//Instrucciones
 	mux.HandleFunc("/pedido_instruccion", utils.DevolverInstruccionACPU) //cambiar a pedido_instruccion

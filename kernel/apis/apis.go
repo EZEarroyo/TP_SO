@@ -34,7 +34,7 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 	case "FinHilo":
 		planCorto.MoverHilo(hilo, "EXIT")
 		go globals.LogMin("finHilo", hilo.Pcb.Pid, hilo.Tid, "")
-	case " ":
+	case "MUTEX":
 		planCorto.BloquearHilo(hilo, paquete.Motivo)
 	case "THREAD_JOIN":
 		planCorto.BloquearHilo(hilo, paquete.Motivo)
@@ -49,6 +49,8 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 		planCorto.MoverHilo(hilo, "READY")
 		go globals.LogMin("quantum", hilo.Pcb.Pid, hilo.Tid, "")
 	case "Prioridad":
+		planCorto.MoverHilo(hilo, "READY")
+	case "SegmentationFault":
 		planCorto.MoverHilo(hilo, "READY")
 	}
 
