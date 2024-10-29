@@ -13,11 +13,6 @@ import (
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
-type Pagina struct {
-	Numero int
-	Marco  int
-}
-
 // Map que asocia el tid con nombre de archivo
 var InstruccionesHilo = make(map[int]string)
 
@@ -254,3 +249,11 @@ func DevolverInstruccionACPU2(w http.ResponseWriter, r *http.Request) {
 	log.Printf("Instrucción no encontrada para PID: %d, TID: %d", pedido.Pid, pedido.Tid)
 	http.Error(w, "Instrucción no encontrada", http.StatusNotFound)
 }
+
+// IMPLEMENTAR
+func SegmentationFault(w http.ResponseWriter, r *http.Request) {
+
+}
+
+// IMPLEMENTAR
+func ActualizarContextoHilo()
