@@ -22,11 +22,11 @@ func InformarMemoriaProceso(pid int) bool {
 
 func InformarMemoriaHilo(pid int, tid int) bool {
 	var wg sync.WaitGroup
-	paquete := globalvar.Paquete_TidPid{
+	paquete := globalvar.Paquete_PidTid{
 		Pid: pid,
 		Tid: tid,
 	}
-	res := apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "FinalizarHilo", &wg, true)
+	res := apisSend.EnviarPaquete[globalvar.Paquete_PidTid](paquete, "memoria", "FinalizarHilo", &wg, true)
 	wg.Wait()
 	return res
 }
@@ -36,7 +36,7 @@ func SolicitarMemoria(tamanio int) bool {
 		Tamanio: tamanio,
 	}
 	var wg sync.WaitGroup
-	res := apisSend.EnviarPaquete[globalvar.Paquete_Tamanio](paquete, "memoria", "SolicitudEspacio", &wg, true)
+	res := apisSend.EnviarPaquete[globalvar.Paquete_Tamanio](paquete, "memoria", "SolicitudInicializar", &wg, true)
 	wg.Wait()
 	return res
 }
@@ -44,12 +44,12 @@ func SolicitarMemoria(tamanio int) bool {
 //---------------------- CPU --------------------------\\
 
 func MandarHiloCPU(pid int, tid int) {
-	paquete := globalvar.Paquete_TidPid{
+	paquete := globalvar.Paquete_PidTid{
 		Tid: tid,
 		Pid: pid,
 	}
 	var wg sync.WaitGroup
-	apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "cpu", "RecibirHilo", &wg, false)
+	apisSend.EnviarPaquete[globalvar.Paquete_PidTid](paquete, "cpu", "RecibirHilo", &wg, false)
 	globals.Ejecutando = true
 }
 
