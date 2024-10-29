@@ -2,7 +2,7 @@ package globalvar
 
 //------------ Structs Generales -----------\\
 
-type Paquete_TidPid struct {
+type Paquete_PidTid struct {
 	Pid int `json:"pid"`
 	Tid int `json:"tid"`
 }

@@ -31,7 +31,7 @@ var MotivoInterrupcion string = ""
 
 func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 
-	var paquete globalvar.Paquete_TidPid
+	var paquete globalvar.Paquete_PidTid
 
 	// Decodifica el hilo enviado por el Kernel
 	err := json.NewDecoder(r.Body).Decode(&paquete)

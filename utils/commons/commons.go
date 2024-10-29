@@ -151,3 +151,8 @@ func StrToInt(str string) int {
 	}
 	return x
 }
+
+func ResponderPost[tipoPaquete any](w http.ResponseWriter, paquete tipoPaquete) {
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(paquete)
+}

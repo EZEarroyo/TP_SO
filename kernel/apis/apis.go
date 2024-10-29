@@ -213,13 +213,13 @@ func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Unlock()
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "DUMP_MEMORY")
 
-	paquete := globalvar.Paquete_TidPid{
+	paquete := globalvar.Paquete_PidTid{
 		Pid: tcbActual.Pcb.Pid,
 		Tid: tcbActual.Tid,
 	}
 
 	var wg sync.WaitGroup
-	res := apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "DumpMemory", &wg, true)
+	res := apisSend.EnviarPaquete[globalvar.Paquete_PidTid](paquete, "memoria", "DUMP_MEMORY", &wg, true)
 	funcs.DesalojarHilo("DUMP_MEMORY")
 	wg.Wait()
 
