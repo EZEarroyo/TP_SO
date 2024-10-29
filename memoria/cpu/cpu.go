@@ -14,8 +14,8 @@ func EnviarContexto(pid int, tid int) {
 		contexto := globalvar.PaqueteError{
 			Mensaje: "No se encontro el contexto",
 		}
-		apisSend.EnviarCpu[globalvar.PaqueteError](contexto, "Error")
+		apisSend.EnviarPaquete[globalvar.PaqueteError](contexto, "cpu", "Error")
 		return
 	}
-	apisSend.EnviarCpu[globalvar.ContextoEjecucion](*contexto, "RecibirContexto")
+	apisSend.EnviarPaquete[globalvar.ContextoEjecucion](*contexto, "cpu", "RecibirContexto")
 }

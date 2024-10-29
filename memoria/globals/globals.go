@@ -39,12 +39,22 @@ type ModuleConfig struct {
 
 var Config *ModuleConfig
 
+// ------------- Structs--------------\\
+
 type ContentFile struct {
-	mutex            sync.Mutex
+	Mutex            sync.Mutex
 	InstruccionesPCB map[int][]string
 }
 
+type Pagina struct {
+	Numero int
+	Marco  int
+}
+
 // ------------- Variables Globales --------------\\
+
+// Map que asocia el tid con nombre de archivo
+var InstruccionesHilo = make(map[int]string)
 
 ////////////////// Funciones solo para testear //////////////////////
 
