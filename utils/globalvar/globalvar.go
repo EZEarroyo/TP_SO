@@ -14,6 +14,10 @@ type Paquete_Motivo struct {
 	Motivo string `json:"motivo"`
 }
 
+type PaqueteError struct {
+	Mensaje string `json:"mensaje"`
+}
+
 //------------ Structs CPU-MEMORIA -----------\\
 
 type Instruccion struct {

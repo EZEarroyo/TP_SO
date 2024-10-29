@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"sync"
 
+	"github.com/sisoputnfrba/tp-golang/memoria/apis"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/utils"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
@@ -26,7 +27,8 @@ func main() {
 
 	//
 	//DevolverContexto
-	mux.HandleFunc("/devolverContexto", utils.DevolverContexto)
+	//mux.HandleFunc("/devolverContexto", utils.DevolverContexto)
+	mux.HandleFunc("POST /SolicitudContexto", apis.SolicitudContexto)
 	mux.HandleFunc("POST /SegmentationFault", utils.DevolverContexto)
 
 	//Instrucciones
