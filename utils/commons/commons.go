@@ -174,13 +174,7 @@ func EnviarPaquete[tipoPaquete any](paquete tipoPaquete, modulo string, url stri
 			}
 
 			url := fmt.Sprintf("http://%s:%d/%s", ip, port, url)
-			resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
-			if err != nil {
-				log.Printf("Error enviando paquete a ip:%s puerto:%d -- Error: %s", ip, port, err.Error())
-			}
-			if resp == nil {
-				return
-			}
+			http.Post(url, "application/json", bytes.NewBuffer(body))
 			return
 		}
 		log.Println("Handshake fallido")
@@ -251,7 +245,7 @@ func EnviarPaqueteYEsperarOK[tipoPaquete any](paquete tipoPaquete, modulo string
 			}
 			log.Printf("Respuesta sobre el paquete enviado: %s", resp.Status)
 
-			return resp.Status == "200 OK"
+			return resp.StatusCode == http.StatusOK
 		}
 		log.Println("Handshake fallido")
 		time.Sleep(time.Duration(1000) * time.Millisecond)

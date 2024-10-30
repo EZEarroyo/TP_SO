@@ -26,6 +26,24 @@ func SolicitudContexto(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
+func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
+
+	var req globalvar.Paquete_Pid
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+
+	Pcb := funcs.BuscarPcb(req.Pid)
+
+	resp := kernel.LiberarPcb(Pcb)
+	if resp {
+		w.WriteHeader(http.StatusOK)
+	} else {
+		w.WriteHeader(http.StatusInternalServerError)
+	}
+
+}
+
 func SolicitudEspacio(w http.ResponseWriter, r *http.Request) {
 
 	var req globalvar.Paquete_Tamanio

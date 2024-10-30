@@ -37,7 +37,15 @@ type Pagina struct {
 	Marco  int
 }
 
+type PcbAlmacenado struct {
+	Pid    int
+	Base   uint32
+	Limite uint32
+}
+
 // ------------- Variables Globales --------------\\
+
+var Pcbs []PcbAlmacenado = make([]PcbAlmacenado, 0)
 
 // Map que asocia el tid con nombre de archivo
 var InstruccionesHilo = make(map[int]string)
