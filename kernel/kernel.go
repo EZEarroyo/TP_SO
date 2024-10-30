@@ -42,6 +42,7 @@ func main() {
 
 	// Testing
 	mux.HandleFunc("GET /mostrarColas", apisSend.MostrarColas)
+	//mux.HandleFunc("POST /Respondiendo", apisSend.Respondiendo)
 
 	// Inicio //
 
@@ -51,8 +52,11 @@ func main() {
 
 	log.Printf("El módulo kernel está a la escucha en el puerto %s", port)
 
-	commons.EnviarMensaje("127.0.0.1", 8001, "msj desde kernel")
-	commons.EnviarMensaje("127.0.0.1", 8004, "msj desde kernel")
+	//commons.EnviarMensaje("127.0.0.1", 8001, "msj desde kernel")
+	//commons.EnviarMensaje("127.0.0.1", 8004, "msj desde kernel")
+
+	// Testing
+	//go apisSend.TestingRespuestas()
 
 	//go PlanificadorLargo()
 	wg.Wait()
