@@ -336,6 +336,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		// convierte la dir logica en una dir fisica de la RAM
 		direccionFisica := MMU(direccionLogica, unProceso.Registros.Base, unProceso.Registros.Limite)
 		if direccionFisica == 0 {
+			SegmentationFault(unProceso)
 			return false
 		}
 
@@ -377,6 +378,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		// convierte la dir logica en una dir fisica de la RAM
 		direccionFisica := MMU(direccionLogica, unProceso.Registros.Base, unProceso.Registros.Limite)
 		if direccionFisica == 0 {
+			SegmentationFault(unProceso)
 			return false
 		}
 
@@ -739,20 +741,16 @@ func MMU(desplazamiento uint32, base uint32, limite uint32) uint32 {
 	if dirFisica > limite {
 		fmt.Println("Segmentation fault")
 		log.Println("Error al traducir dirección lógica a física")
-		MotivoInterrupcion = "SegmentationFault"
-		go DevolverTID()
-		go SegmentationFault()
 		return 0
 	}
 
 	return dirFisica
 }
-func SegmentationFault() {
-	log.Println("Segmentation Fault")
-	paquete := globalvar.Paquete_Motivo{
-		Motivo: "SegmentationFault",
-	}
-	EnviarMemoria[globalvar.Paquete_Motivo](paquete, "SegmentationFault")
+
+func SegmentationFault(unProceso *globalvar.ContextoEjecucion) {
+	DevolverTID()
+	EnviarMemoria[globalvar.ContextoEjecucion](*unProceso, "SegmentationFault")
+	commons.EnviarMensaje("127.0.0.1", 8004, "segmentation fault")
 }
 
 /*
