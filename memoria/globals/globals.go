@@ -63,3 +63,40 @@ var Contextos = []globalvar.ContextoEjecucion{
 		},
 	},
 }
+
+/*
+
+// testing
+type ContextoProceso struct {
+	Base   uint32                       `json:"base"`
+	Limite uint32                       `json:"limite"`
+	Hilos  map[int]*globalvar.Registros // La clave del submapa es el TID
+}
+type ContextoProceso2 struct {
+	Pid       int    `json:"pid"`
+	Base      uint32 `json:"base"`
+	Limite    uint32 `json:"limite"`
+	Registros []globalvar.Registros
+}
+
+var ColaContextosProcesos []ContextoProceso2 = []ContextoProceso2{}
+
+var Cola2 []ContextoProceso2 = make([]ContextoProceso2, 0)
+
+// Función para buscar el contexto de ejecución
+func BuscarContexto(pid int, tid int) *globalvar.ContextoEjecucion {
+
+	var contexto globalvar.ContextoEjecucion
+	contexto.Pid = pid
+	contexto.Tid = tid
+
+	for _, contextoGuardado := range ColaContextosProcesos {
+		if contextoGuardado.Pid == pid {
+			contexto.Registros = contextoGuardado.Registros[tid]
+		}
+	}
+
+	return &contexto
+}
+
+*/

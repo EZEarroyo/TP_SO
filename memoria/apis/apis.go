@@ -1,9 +1,14 @@
 package apis
 
 import (
+	"encoding/json"
+	"log"
 	"net/http"
+	"time"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/cpu"
+	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
+	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/kernel"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
@@ -32,4 +37,54 @@ func SolicitudEspacio(w http.ResponseWriter, r *http.Request) {
 
 	commons.ResponderPost[bool](w, resp)
 	w.WriteHeader(http.StatusOK)
+}
+
+func Crear_proceso(w http.ResponseWriter, r *http.Request) {
+
+	var proceso globalvar.Path_proceso
+
+	err := commons.DecodificarJSON(w, r, proceso)
+	if err != nil {
+		return
+	}
+
+	// Asignar el path de instrucciones al hilo
+	globals.InstruccionesHilo[proceso.Tid] = proceso.Path
+
+	// Simular un retraso en la respuesta
+	time.Sleep(time.Duration(globals.Config.ResponseDelay) * time.Millisecond)
+
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte("ok"))
+
+}
+
+func Buscar_instruccion(w http.ResponseWriter, r *http.Request) {
+	var instruccion globalvar.Pedir_instruccion_memoria
+
+	err := commons.DecodificarJSON(w, r, &instruccion)
+	if err != nil {
+		return
+	}
+
+	instruccionPath, err := funcs.Buscar_en_path(instruccion)
+
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		w.Write([]byte("Error al buscar instruccion"))
+		return
+	}
+
+	resp := globalvar.Instruccion{
+		Instruccion: instruccionPath,
+	}
+
+	respuesta, err := json.Marshal(resp)
+	if err != nil {
+		log.Printf("Error codificando mensaje: %s", err.Error())
+	}
+
+	w.WriteHeader(http.StatusOK)
+	w.Write(respuesta)
+
 }
