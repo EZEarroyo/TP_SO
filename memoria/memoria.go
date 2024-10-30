@@ -34,6 +34,9 @@ func main() {
 	//Instrucciones
 	mux.HandleFunc("/pedido_instruccion", utils.DevolverInstruccionACPU) //cambiar a pedido_instruccion
 
+	// Kernel
+	mux.HandleFunc("POST /SolicitudEspacio", apis.SolicitudEspacio) //cambiar a pedido_instruccion
+
 	//Recibir segmentation fault, para actualizar el contexto del hilo
 	mux.HandleFunc("POST /SegmentationFault", utils.SegmentationFault)
 
