@@ -37,6 +37,7 @@ func main() {
 	// Kernel
 	mux.HandleFunc("POST /SolicitudEspacio", apis.SolicitudEspacio)
 	mux.HandleFunc("POST /FinalizarProceso", apis.Handler_FinalizarProceso)
+	mux.HandleFunc("POST /FinalizarHilo", apis.Handler_FinalizarHilo)
 
 	//Recibir segmentation fault, para actualizar el contexto del hilo
 	mux.HandleFunc("POST /SegmentationFault", utils.SegmentationFault)

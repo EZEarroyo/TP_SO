@@ -33,15 +33,29 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	Pcb := funcs.BuscarPcb(req.Pid)
+	resp := kernel.LiberarPcb(req.Pid)
 
-	resp := kernel.LiberarPcb(Pcb)
 	if resp {
 		w.WriteHeader(http.StatusOK)
 	} else {
 		w.WriteHeader(http.StatusInternalServerError)
 	}
+}
 
+func Handler_FinalizarHilo(w http.ResponseWriter, r *http.Request) {
+
+	var req globalvar.Paquete_PidTid
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+
+	resp := kernel.LiberarEstructurasHilo(req.Pid, req.Tid)
+
+	if resp {
+		w.WriteHeader(http.StatusOK)
+	} else {
+		w.WriteHeader(http.StatusInternalServerError)
+	}
 }
 
 func SolicitudEspacio(w http.ResponseWriter, r *http.Request) {

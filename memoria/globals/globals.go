@@ -41,6 +41,11 @@ type PcbAlmacenado struct {
 	Pid    int
 	Base   uint32
 	Limite uint32
+	Hilos  []Thread
+}
+type Thread struct {
+	Tid       int
+	Registros globalvar.Registros
 }
 
 // ------------- Variables Globales --------------\\
