@@ -4,7 +4,7 @@ import (
 	"log"
 	"time"
 
-	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
+	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 )
 
@@ -38,7 +38,7 @@ func InsertarPrioridades(nuevoHilo *globals.Tcb) {
 	globals.Mutex_ColaExec.Lock()
 	if nuevoHilo.Prioridad < globals.ColaExec.Prioridad {
 		globals.Mutex_ColaExec.Unlock()
-		funcs.DesalojarHilo("Prioridad")
+		apisSend.DesalojarHilo("Prioridad")
 		return
 	}
 	globals.Mutex_ColaExec.Unlock()
@@ -84,7 +84,7 @@ func ChequearDesalojo() {
 		if len(cola) > 0 {
 			if cola[0].Prioridad < globals.ColaExec.Prioridad {
 				globals.Mutex_ColaExec.Unlock()
-				funcs.DesalojarHilo("Prioridad")
+				apisSend.DesalojarHilo("Prioridad")
 				return
 			}
 		}
@@ -111,7 +111,7 @@ func WaitQuantum(hilo globals.Tcb) {
 	globals.Mutex_ColaExec.Lock()
 	if globals.Ejecutando && globals.ColaExec.Tid == hilo.Tid && globals.ColaExec.Pcb.Pid == hilo.Pcb.Pid {
 		globals.Mutex_ColaExec.Unlock()
-		funcs.DesalojarHilo("Quantum")
+		apisSend.DesalojarHilo("Quantum")
 		return
 	}
 	globals.Mutex_ColaExec.Unlock()
@@ -143,7 +143,7 @@ func ReadyToExec() {
 			return
 		}
 	}
-	go funcs.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
+	go apisSend.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
 	MoverHilo(hilo, "EXEC")
 	if globals.Config.SchedulerAlgorithm == "CMN" {
 		go WaitQuantum(*hilo)
@@ -153,7 +153,7 @@ func ReadyToExec() {
 // ------------------ IN/OUT --------------------\\
 
 func InsertarIO(hilo *globals.Tcb, tiempo int) {
-	funcs.DesalojarHilo("IO")
+	apisSend.DesalojarHilo("IO")
 	globals.Mutex_ColaIO.Lock()
 	globals.ColaIO = append(globals.ColaIO, &globals.IO_type{Tcb: hilo, Tiempo: tiempo})
 	globals.Mutex_ColaIO.Unlock()

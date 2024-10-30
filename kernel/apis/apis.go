@@ -3,10 +3,8 @@ package apis
 import (
 	"log"
 	"net/http"
-	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
-	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/kernel/planCorto"
 	"github.com/sisoputnfrba/tp-golang/kernel/planLargo"
@@ -133,7 +131,7 @@ func HandlerThreadJoin(w http.ResponseWriter, r *http.Request) {
 		log.Printf("## THREAD_JOIN: Hilo %d ya ha finalizado, hilo %d continúa su ejecución\n", req.Tid, tcbActual.Tid)
 		return
 	}
-	funcs.DesalojarHilo("THREAD_JOIN")
+	apisSend.DesalojarHilo("THREAD_JOIN")
 	hiloJoin.HilosBloqueados = append(hiloJoin.HilosBloqueados, tcbActual)
 
 	w.WriteHeader(http.StatusOK)
@@ -208,6 +206,8 @@ func HandlerMutexUnlock(w http.ResponseWriter, r *http.Request) {
 }
 
 func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
@@ -218,18 +218,14 @@ func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 		Tid: tcbActual.Tid,
 	}
 
-	var wg sync.WaitGroup
-	res := apisSend.EnviarPaquete[globalvar.Paquete_PidTid](paquete, "memoria", "DUMP_MEMORY", &wg, true)
-	funcs.DesalojarHilo("DUMP_MEMORY")
-	wg.Wait()
+	resp := commons.EnviarPaqueteYEsperarOK[globalvar.Paquete_PidTid](paquete, "MEMORIA", "DUMP_MEMORY")
+	apisSend.DesalojarHilo("DUMP_MEMORY")
 
-	if res {
+	if resp {
 		planCorto.DesbloquearHilo(tcbActual)
 	} else {
 		planLargo.FinalizarProceso(paquete.Pid)
 	}
-
-	w.WriteHeader(http.StatusOK)
 }
 
 func HandlerIO(w http.ResponseWriter, r *http.Request) {

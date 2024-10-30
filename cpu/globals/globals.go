@@ -9,7 +9,6 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
@@ -419,7 +418,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 			Tamanio:        tamanio,
 			PrioridadHilo0: prioridad,
 		}
-		EnviarKernel[globalvar.Request_PROCESS_CREATE](paquete, "PROCESS_CREATE")
+		commons.EnviarPaquete[globalvar.Request_PROCESS_CREATE](paquete, "KERNEL", "PROCESS_CREATE")
 
 		log.Printf("TID: %d - Ejecutado PROCESS_CREATE - El archivo es %s, el tamaño es %d y la prioridad es %d", unProceso.Tid, archivo, tamanio, prioridad)
 
@@ -427,7 +426,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		unProceso.Registros.PC++
 
 		paquete := globalvar.Request_PROCESS_EXIT{}
-		EnviarKernel[globalvar.Request_PROCESS_EXIT](paquete, "PROCESS_EXIT")
+		commons.EnviarPaquete[globalvar.Request_PROCESS_EXIT](paquete, "KERNEL", "PROCESS_EXIT")
 
 		log.Printf("TID: %d - Ejecutado PROCESS_EXIT", unProceso.Tid)
 	case "THREAD_CREATE":
@@ -443,7 +442,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 			NombreArchivo: archivo,
 			Prioridad:     prioridad,
 		}
-		EnviarKernel[globalvar.Request_THREAD_CREATE](paquete, "THREAD_CREATE")
+		commons.EnviarPaquete[globalvar.Request_THREAD_CREATE](paquete, "KERNEL", "THREAD_CREATE")
 
 		log.Printf("TID: %d - Ejecutado THREAD_CREATE - El archivo es %s y la prioridad es %d", unProceso.Tid, archivo, prioridad)
 
@@ -458,7 +457,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		paquete := globalvar.Request_THREAD_JOIN{
 			Tid: tid,
 		}
-		EnviarKernel[globalvar.Request_THREAD_JOIN](paquete, "THREAD_JOIN")
+		commons.EnviarPaquete[globalvar.Request_THREAD_JOIN](paquete, "KERNEL", "THREAD_JOIN")
 
 		log.Printf("TID: %d - Ejecutado THREAD_JOIN - El TID es %d", unProceso.Tid, tid)
 
@@ -473,7 +472,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		paquete := globalvar.Request_THREAD_CANCEL{
 			Tid: tid,
 		}
-		EnviarKernel[globalvar.Request_THREAD_CANCEL](paquete, "THREAD_CANCEL")
+		commons.EnviarPaquete[globalvar.Request_THREAD_CANCEL](paquete, "KERNEL", "THREAD_CANCEL")
 
 		log.Printf("TID: %d - Ejecutado THREAD_CANCEL - El TID es %d", unProceso.Tid, tid)
 
@@ -481,7 +480,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		unProceso.Registros.PC++
 
 		paquete := globalvar.Request_THREAD_EXIT{}
-		EnviarKernel[globalvar.Request_THREAD_EXIT](paquete, "THREAD_EXIT")
+		commons.EnviarPaquete[globalvar.Request_THREAD_EXIT](paquete, "KERNEL", "THREAD_EXIT")
 
 		log.Printf("TID: %d - Ejecutado THREAD_EXIT", unProceso.Tid)
 
@@ -492,7 +491,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		paquete := globalvar.Request_MUTEX_CREATE{
 			Recurso: recurso,
 		}
-		EnviarKernel[globalvar.Request_MUTEX_CREATE](paquete, "MUTEX_CREATE")
+		commons.EnviarPaquete[globalvar.Request_MUTEX_CREATE](paquete, "KERNEL", "MUTEX_CREATE")
 
 		log.Printf("TID: %d - Ejecutado MUTEX_CREATE - El recurso es %s", unProceso.Tid, recurso)
 
@@ -503,7 +502,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		paquete := globalvar.Request_MUTEX_LOCK{
 			Recurso: recurso,
 		}
-		EnviarKernel[globalvar.Request_MUTEX_LOCK](paquete, "MUTEX_LOCK")
+		commons.EnviarPaquete[globalvar.Request_MUTEX_LOCK](paquete, "KERNEL", "MUTEX_LOCK")
 
 		log.Printf("TID: %d - Ejecutado MUTEX_LOCK - El recurso es %s", unProceso.Tid, recurso)
 
@@ -514,7 +513,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		paquete := globalvar.Request_MUTEX_UNLOCK{
 			Recurso: recurso,
 		}
-		EnviarKernel[globalvar.Request_MUTEX_UNLOCK](paquete, "MUTEX_UNLOCK")
+		commons.EnviarPaquete[globalvar.Request_MUTEX_UNLOCK](paquete, "KERNEL", "MUTEX_UNLOCK")
 
 		log.Printf("TID: %d - Ejecutado MUTEX_UNLOCK - El recurso es %s", unProceso.Tid, recurso)
 
@@ -522,7 +521,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		unProceso.Registros.PC++
 
 		paquete := globalvar.Request_DUMP_MEMORY{}
-		EnviarKernel[globalvar.Request_DUMP_MEMORY](paquete, "DUMP_MEMORY")
+		commons.EnviarPaquete[globalvar.Request_DUMP_MEMORY](paquete, "KERNEL", "DUMP_MEMORY")
 
 		log.Printf("TID: %d - Ejecutado DUMP_MEMORY", unProceso.Tid)
 
@@ -538,7 +537,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		paquete := globalvar.Request_IO{
 			Tiempo: tiempo,
 		}
-		EnviarKernel[globalvar.Request_IO](paquete, "IO")
+		commons.EnviarPaquete[globalvar.Request_IO](paquete, "KERNEL", "IO")
 	}
 	log.Printf("## TID: %d - Actualizo contexto de ejecucion", unProceso.Tid)
 	return true
@@ -573,10 +572,11 @@ func DevolverTID() {
 		Motivo: MotivoInterrupcion,
 	}
 	MotivoInterrupcion = ""
-	EnviarKernel[globalvar.Paquete_Motivo](paquete, "DevolverHilo")
+
+	commons.EnviarPaquete[globalvar.Paquete_Motivo](paquete, "KERNEL", "DevolverHilo")
 }
 func GuardarContexto(contexto globalvar.ContextoEjecucion) {
-	EnviarMemoria[globalvar.ContextoEjecucion](contexto, "interrupt")
+	commons.EnviarPaquete[globalvar.ContextoEjecucion](contexto, "MEMORIA", "interrupt")
 }
 
 func LoadConfig(path string) error {
@@ -665,65 +665,6 @@ func ObtenerValorDeRegistro(registro string, unProceso *globalvar.ContextoEjecuc
 	return valor, fmt.Errorf("registro no válido: %s", registro)
 }
 
-//Manejo de syscalls
-
-func EnviarKernel[tipoPaquete any](paquete tipoPaquete, destino string) bool {
-
-	ip := Config.IpKernel
-	port := Config.PortKernel
-	for {
-		if commons.Handshake(ip, port) {
-			body, err := json.Marshal(paquete)
-			if err != nil {
-				log.Printf("Error al formatear el paquete: %s", err.Error())
-			}
-
-			url := fmt.Sprintf("http://%s:%d/%s", ip, port, destino)
-			resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
-			if err != nil {
-				log.Printf("Error enviando paquete a ip:%s puerto:%d", ip, port)
-			}
-			log.Printf("Respuesta sobre el paquete enviado: %s", resp.Status)
-
-			if resp.Status == "200 OK" {
-				return true
-			} else {
-				return false
-			}
-		}
-		log.Println("Handshake cpu-kernel fallido")
-		time.Sleep(time.Duration(1000) * time.Millisecond)
-	}
-}
-func EnviarMemoria[tipoPaquete any](paquete tipoPaquete, destino string) bool {
-
-	ip := Config.IpMemory
-	port := Config.PortMemory
-	for {
-		if commons.Handshake(ip, port) {
-			body, err := json.Marshal(paquete)
-			if err != nil {
-				log.Printf("Error al formatear el paquete: %s", err.Error())
-			}
-
-			url := fmt.Sprintf("http://%s:%d/%s", ip, port, destino)
-			resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
-			if err != nil {
-				log.Printf("Error enviando paquete a ip:%s puerto:%d", ip, port)
-			}
-			log.Printf("Respuesta sobre el paquete enviado: %s", resp.Status)
-
-			if resp.Status == "200 OK" {
-				return true
-			} else {
-				return false
-			}
-		}
-		log.Println("Handshake cpu-memoria fallido")
-		time.Sleep(time.Duration(1000) * time.Millisecond)
-	}
-}
-
 func LeerDeMemoria(direccionFisica uint32) (uint32, error) {
 	// FALTA IMPLEMENTAR
 	return 0, nil
@@ -749,7 +690,7 @@ func MMU(desplazamiento uint32, base uint32, limite uint32) uint32 {
 
 func SegmentationFault(unProceso *globalvar.ContextoEjecucion) {
 	DevolverTID()
-	EnviarMemoria[globalvar.ContextoEjecucion](*unProceso, "SegmentationFault")
+	commons.EnviarPaquete[globalvar.ContextoEjecucion](*unProceso, "MEMORIA", "SegmentationFault")
 	commons.EnviarMensaje("127.0.0.1", 8004, "segmentation fault")
 }
 
