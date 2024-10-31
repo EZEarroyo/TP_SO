@@ -11,13 +11,35 @@ import (
 
 // Función para buscar el contexto de ejecución
 func BuscarContexto(pid int, tid int) *globalvar.ContextoEjecucion {
-	for _, contexto := range globals.Contextos {
-		if contexto.Pid == pid && contexto.Tid == tid {
-			return &contexto
-		}
+
+	proceso, ok := globals.MemoriaDeSistema[pid]
+	if !ok {
+		return nil
 	}
-	return nil
+
+	registros, ok := proceso.Hilos[tid]
+	if !ok {
+		return nil
+	}
+	return &globalvar.ContextoEjecucion{
+		Pid: pid,
+		Tid: tid,
+		Registros: globalvar.Registros{
+			Base:   proceso.Base,
+			Limite: proceso.Limite,
+			AX:     registros.AX,
+			BX:     registros.BX,
+			CX:     registros.CX,
+			DX:     registros.DX,
+			EX:     registros.EX,
+			FX:     registros.FX,
+			GX:     registros.GX,
+			HX:     registros.HX,
+			PC:     registros.PC,
+		},
+	}
 }
+
 func BuscarPcb(pid int) *globals.PcbAlmacenado {
 	for _, Pcb := range globals.Pcbs {
 		if Pcb.Pid == pid {

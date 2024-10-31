@@ -32,84 +32,48 @@ type ContentFile struct {
 	InstruccionesPCB map[int][]string
 }
 
-type Pagina struct {
-	Numero int
-	Marco  int
-}
-
+// NO VA
 type PcbAlmacenado struct {
 	Pid    int
 	Base   uint32
 	Limite uint32
 	Hilos  []Thread
 }
+
+// NO VA
 type Thread struct {
 	Tid       int
 	Registros globalvar.Registros
+}
+
+// ------------- MEMORIA SISTEMA --------------\\
+
+type ContextoProceso struct {
+	Base   uint32                       `json:"base"`
+	Limite uint32                       `json:"limite"`
+	Hilos  map[int]*globalvar.Registros // La clave del submapa es el TID
+}
+
+// ------------- MEMORIA USUARIO --------------\\
+
+type Type_TablaParticiones struct {
+	Pid     int
+	Base    uint32 `json:"base"`
+	Limite  uint32 `json:"limite"`
+	Ocupado bool
+}
+type Type_MemoriaUsuario struct {
+	RAM              []byte
+	TablaParticiones []Type_TablaParticiones
 }
 
 // ------------- Variables Globales --------------\\
 
 var Pcbs []PcbAlmacenado = make([]PcbAlmacenado, 0)
 
+var MemoriaDeSistema = make(map[int]*ContextoProceso)
+
+var MemUs Type_MemoriaUsuario
+
 // Map que asocia el tid con nombre de archivo
 var InstruccionesHilo = make(map[int]string)
-
-////////////////// Funciones solo para testear //////////////////////
-
-var Contextos = []globalvar.ContextoEjecucion{
-	{
-		Tid: 1,
-		Pid: 100,
-		Registros: globalvar.Registros{
-			PC:     0,
-			AX:     1,
-			BX:     2,
-			CX:     3,
-			DX:     4,
-			EX:     5,
-			FX:     6,
-			GX:     7,
-			HX:     8,
-			Base:   1000,
-			Limite: 2000,
-		},
-	},
-}
-
-/*
-
-// testing
-type ContextoProceso struct {
-	Base   uint32                       `json:"base"`
-	Limite uint32                       `json:"limite"`
-	Hilos  map[int]*globalvar.Registros // La clave del submapa es el TID
-}
-type ContextoProceso2 struct {
-	Pid       int    `json:"pid"`
-	Base      uint32 `json:"base"`
-	Limite    uint32 `json:"limite"`
-	Registros []globalvar.Registros
-}
-
-var ColaContextosProcesos []ContextoProceso2 = []ContextoProceso2{}
-
-var Cola2 []ContextoProceso2 = make([]ContextoProceso2, 0)
-
-// Función para buscar el contexto de ejecución
-func BuscarContexto(pid int, tid int) *globalvar.ContextoEjecucion {
-
-	var contexto globalvar.ContextoEjecucion
-	contexto.Pid = pid
-	contexto.Tid = tid
-
-	for _, contextoGuardado := range ColaContextosProcesos {
-		if contextoGuardado.Pid == pid {
-			contexto.Registros = contextoGuardado.Registros[tid]
-		}
-	}
-
-	return &contexto
-}
-
-*/
