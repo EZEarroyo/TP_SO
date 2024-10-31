@@ -151,3 +151,108 @@ func StrToInt(str string) int {
 	}
 	return x
 }
+
+func EnviarPaquete[tipoPaquete any](paquete tipoPaquete, modulo string, url string) {
+	var ip string = "127.0.0.1"
+	var port int
+	switch modulo {
+	case "CPU":
+		port = 8001
+	case "FS":
+		port = 8002
+	case "KERNEL":
+		port = 8003
+	case "MEMORIA":
+		port = 8004
+	}
+
+	for {
+		if Handshake(ip, port) {
+			body, err := json.Marshal(paquete)
+			if err != nil {
+				log.Printf("Error al formatear el paquete: %s", err.Error())
+			}
+
+			url := fmt.Sprintf("http://%s:%d/%s", ip, port, url)
+			http.Post(url, "application/json", bytes.NewBuffer(body))
+			return
+		}
+		log.Println("Handshake fallido")
+		time.Sleep(time.Duration(1000) * time.Millisecond)
+	}
+}
+
+func EnviarPaqueteYEsperar[tipoPaquete any, tipoRespuesta any](paquete tipoPaquete, modulo string, url string) (resp tipoRespuesta, err error) {
+	var ip string = "127.0.0.1"
+	var port int
+	switch modulo {
+	case "CPU":
+		port = 8001
+	case "FS":
+		port = 8002
+	case "KERNEL":
+		port = 8003
+	case "MEMORIA":
+		port = 8004
+	}
+	for {
+		if Handshake(ip, port) {
+			body, err := json.Marshal(paquete)
+			if err != nil {
+				log.Printf("Error al formatear el paquete: %s", err.Error())
+			}
+
+			url := fmt.Sprintf("http://%s:%d/%s", ip, port, url)
+			resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
+			if err != nil {
+				log.Printf("Error enviando paquete a ip:%s puerto:%d -- Error: %s", ip, port, err.Error())
+			}
+			log.Printf("Respuesta sobre el paquete enviado: %s", resp.Status)
+
+			var respuesta tipoRespuesta
+			err2 := json.NewDecoder(resp.Body).Decode(&respuesta)
+			return respuesta, err2
+		}
+		log.Println("Handshake fallido")
+		time.Sleep(time.Duration(1000) * time.Millisecond)
+	}
+}
+
+func EnviarPaqueteYEsperarOK[tipoPaquete any](paquete tipoPaquete, modulo string, url string) bool {
+	var ip string = "127.0.0.1"
+	var port int
+	switch modulo {
+	case "CPU":
+		port = 8001
+	case "FS":
+		port = 8002
+	case "KERNEL":
+		port = 8003
+	case "MEMORIA":
+		port = 8004
+	}
+	for {
+		if Handshake(ip, port) {
+			body, err := json.Marshal(paquete)
+			if err != nil {
+				log.Printf("Error al formatear el paquete: %s", err.Error())
+			}
+
+			url := fmt.Sprintf("http://%s:%d/%s", ip, port, url)
+			resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
+			if err != nil {
+				log.Printf("Error enviando paquete a ip:%s puerto:%d -- Error: %s", ip, port, err.Error())
+			}
+			log.Printf("Respuesta sobre el paquete enviado: %s", resp.Status)
+
+			return resp.StatusCode == http.StatusOK
+		}
+		log.Println("Handshake fallido")
+		time.Sleep(time.Duration(1000) * time.Millisecond)
+	}
+}
+
+func ResponderPost[tipoPaquete any](w http.ResponseWriter, paquete tipoPaquete) {
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(paquete)
+}

@@ -1,5 +1,23 @@
 package globalvar
 
+//------------ Structs Generales -----------\\
+
+type Paquete_PidTid struct {
+	Pid int `json:"pid"`
+	Tid int `json:"tid"`
+}
+type Paquete_Pid struct {
+	Pid int `json:"pid"`
+}
+
+type Paquete_Motivo struct {
+	Motivo string `json:"motivo"`
+}
+
+type PaqueteError struct {
+	Mensaje string `json:"mensaje"`
+}
+
 //------------ Structs CPU-MEMORIA -----------\\
 
 type Instruccion struct {
@@ -35,21 +53,7 @@ type Registros struct {
 	Limite uint32 `json:"limite"`
 }
 
-//------------ Structs Generales -----------\\
-
-type Paquete_TidPid struct {
-	Pid int `json:"pid"`
-	Tid int `json:"tid"`
-}
-type Paquete_Pid struct {
-	Pid int `json:"pid"`
-}
-
 //------------ Structs CPU-KERNEL -----------\\
-
-type Paquete_Motivo struct {
-	Motivo string `json:"motivo"`
-}
 
 // ------------ Structs KERNEL-MEMORIA -----------\\
 type Paquete_Tamanio struct {

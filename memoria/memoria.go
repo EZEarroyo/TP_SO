@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"sync"
 
+	"github.com/sisoputnfrba/tp-golang/memoria/apis"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/utils"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
@@ -23,14 +24,24 @@ func main() {
 	mux.HandleFunc("/mensaje", commons.RecibirMensaje)
 	mux.HandleFunc("/handshake", commons.HandshakeHandler) // PARA MANEJAR EL HANDSHAKE
 
-	// DevolverContexto
-	mux.HandleFunc("/devolverContexto", utils.DevolverContexto)
+	//DevolverContexto
+	//mux.HandleFunc("/devolverContexto", utils.DevolverContexto)
+	mux.HandleFunc("POST /SolicitudContexto", apis.SolicitudContexto)
+	mux.HandleFunc("POST /SegmentationFault", utils.DevolverContexto)
 
 	// Instrucciones
 	mux.HandleFunc("/pedido_instruccion", utils.DevolverInstruccionACPU) //cambiar a pedido_instruccion
 
 	// Memory dump
-	mux.HandleFunc("/dump", utils.HandleDumpMemory)
+	
+	// Kernel
+	mux.HandleFunc("POST /SolicitudEspacio", apis.SolicitudEspacio)
+	mux.HandleFunc("POST /FinalizarProceso", apis.Handler_FinalizarProceso)
+	mux.HandleFunc("POST /FinalizarHilo", apis.Handler_FinalizarHilo)
+  mux.HandleFunc("POST /DUMP_MEMORY", utils.HandleDumpMemory)
+
+	//Recibir segmentation fault, para actualizar el contexto del hilo
+	mux.HandleFunc("POST /SegmentationFault", utils.SegmentationFault)
 
 	// Inicio //
 	port := fmt.Sprintf(":%d", globals.Config.Port)

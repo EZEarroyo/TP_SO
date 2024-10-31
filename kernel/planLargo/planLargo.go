@@ -3,6 +3,7 @@ package planLargo
 import (
 	"log"
 
+	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/kernel/planCorto"
@@ -27,7 +28,7 @@ func CrearProceso(path string, tamanio int, prioridad int) {
 	globals.LogMin("crearProc", nuevoProceso.Pid, 0, "")
 
 	if len(globals.ColaNew) == 0 {
-		if funcs.SolicitarMemoria(tamanio) {
+		if apisSend.SolicitarMemoria(tamanio) {
 			CrearHilo(nuevoProceso, prioridad, nuevoProceso.Path)
 			return
 		}
@@ -48,7 +49,7 @@ func CrearProceso(path string, tamanio int, prioridad int) {
 }
 
 func FinalizarProceso(pid int) {
-	if funcs.InformarMemoriaProceso(pid) {
+	if apisSend.InformarMemoriaProceso(pid) {
 		for i, cola := range globals.ColaProcesos {
 			if cola.Pid == pid {
 				for _, hilo := range globals.ColaProcesos[i].Tids {
@@ -67,7 +68,7 @@ func FinalizarProceso(pid int) {
 
 func ActualizarNew() {
 	if len(globals.ColaNew) > 0 {
-		if funcs.SolicitarMemoria(globals.ColaNew[0].Tamanio) {
+		if apisSend.SolicitarMemoria(globals.ColaNew[0].Tamanio) {
 			var nuevoProceso *globals.NewProc
 			globals.Mutex_ColaNew.Lock()
 			nuevoProceso, globals.ColaNew = globals.ColaNew[0], globals.ColaNew[1:]
@@ -94,11 +95,11 @@ func CrearHilo(proceso *globals.Pcb, prioridad int, path string) {
 }
 
 func FinalizarHilo(pid int, tid int) {
-	if funcs.InformarMemoriaHilo(pid, tid) {
+	if apisSend.InformarMemoriaHilo(pid, tid) {
 		globals.Mutex_ColaExec.Lock()
 		if globals.ColaExec.Tid == tid && globals.ColaExec.Pcb.Pid == pid {
 			globals.Mutex_ColaExec.Unlock()
-			funcs.DesalojarHilo("FinHilo")
+			apisSend.DesalojarHilo("FinHilo")
 			return
 		}
 		globals.Mutex_ColaExec.Unlock()
@@ -150,7 +151,7 @@ func MutexLock(pcb *globals.Pcb, recurso string, tid int) {
 		pcb.Mutexs[i].Tid = tid
 	} else {
 		pcb.Mutexs[i].Bloqueados = append(pcb.Mutexs[i].Bloqueados, tid)
-		funcs.DesalojarHilo("MUTEX")
+		apisSend.DesalojarHilo("MUTEX")
 	}
 
 }
