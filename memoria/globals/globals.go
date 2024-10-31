@@ -13,6 +13,8 @@ type ModuleConfig struct {
 	LogLevel        string `json:"log_level"`
 	InstructionPath string `json:"instruction_path"`
 	ResponseDelay   int    `json:"response_delay"`
+	IpFileSystem    string `json:"ip_filesystem"`
+	PortFileSystem  int    `json:"port_filesystem"`
 }
 
 var Config *ModuleConfig

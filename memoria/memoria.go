@@ -19,20 +19,20 @@ func main() {
 	globals.Config = commons.InstanciarPaths[globals.ModuleConfig]()
 
 	// Interfaz //
-
 	mux := http.NewServeMux()
 	mux.HandleFunc("/mensaje", commons.RecibirMensaje)
 	mux.HandleFunc("/handshake", commons.HandshakeHandler) // PARA MANEJAR EL HANDSHAKE
 
-	//
-	//DevolverContexto
+	// DevolverContexto
 	mux.HandleFunc("/devolverContexto", utils.DevolverContexto)
 
-	//Instrucciones
+	// Instrucciones
 	mux.HandleFunc("/pedido_instruccion", utils.DevolverInstruccionACPU) //cambiar a pedido_instruccion
 
-	// Inicio //
+	// Memory dump
+	mux.HandleFunc("/dump", utils.HandleDumpMemory)
 
+	// Inicio //
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
 	go commons.LevantarServidor(port, mux, &wg)
