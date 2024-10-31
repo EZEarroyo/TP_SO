@@ -40,8 +40,6 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /mensaje", commons.RecibirMensaje)
-	mux.HandleFunc("/handshake", commons.HandshakeHandler)
 	mux.HandleFunc("POST /dump", utils.HandleCreateDump)
 
 	port := fmt.Sprintf(":%d", globals.Config.Port)

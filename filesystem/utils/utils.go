@@ -87,27 +87,44 @@ func writeBlocks(content []byte, blocks []int) error {
 	}
 	defer file.Close()
 
-	// Escribir en cada bloque
-	for i, block := range blocks[1:] { // Empezar desde el segundo bloque para evitar el indice
-		offset := int64(block) * int64(globals.Config.BlockSize)
+	// Empezar desde el segundo bloque (el primero es el índice)
+	for i := 0; i < len(blocks)-1; i++ {
+		blockNum := blocks[i+1] // Usar el siguiente bloque después del índice
+		offset := int64(blockNum) * int64(globals.Config.BlockSize)
 
 		if _, err := file.Seek(offset, 0); err != nil {
 			return fmt.Errorf("error al buscar bloque: %v", err)
 		}
 
+		// Calcular qué parte del contenido va en este bloque
 		start := i * globals.Config.BlockSize
 		end := start + globals.Config.BlockSize
 		if end > len(content) {
 			end = len(content)
 		}
 
-		if _, err := file.Write(content[start:end]); err != nil {
+		// Si ya no hay más contenido para escribir, rellenar con ceros
+		var blockContent []byte
+		if start < len(content) {
+			blockContent = content[start:end]
+			// Si el bloque no está completo, rellenar con ceros
+			if len(blockContent) < globals.Config.BlockSize {
+				padding := make([]byte, globals.Config.BlockSize-len(blockContent))
+				blockContent = append(blockContent, padding...)
+			}
+		} else {
+			blockContent = make([]byte, globals.Config.BlockSize)
+		}
+
+		if _, err := file.Write(blockContent); err != nil {
 			return fmt.Errorf("error al escribir bloque: %v", err)
 		}
 
-		// Retardo después de cada acceso
-		//time.Sleep(time.Duration(globals.Config.BlockAccessDelay) * time.Millisecond)
-		log.Printf("## Acceso Bloque - Archivo: %d-%d.dmp - Tipo Bloque: DATOS - Bloque File System %d", block)
+		log.Printf("## Acceso Bloque - Archivo: %d-%d.dmp - Tipo Bloque: DATOS - Bloque File System %d",
+			blocks[0], blocks[1], blockNum)
+
+		// Aplicar el retardo configurado
+		time.Sleep(time.Duration(globals.Config.BlockAccessDelay) * time.Millisecond)
 	}
 
 	return nil
@@ -174,28 +191,36 @@ func HandleCreateDump(w http.ResponseWriter, r *http.Request) {
 		Size:       req.Size,
 	}
 
-	// Ejecutar pasos de creación
-	if err := markBlocksAsUsed(blocks); err != nil {
-		http.Error(w, "Error marking blocks", http.StatusInternalServerError)
-		return
-	}
-
+	// Crear archivo de metadata
 	if err := createMetadataFile(filename, metadata); err != nil {
 		http.Error(w, "Error creating metadata", http.StatusInternalServerError)
 		return
 	}
 
+	// Marcar bloques como usados
+	if err := markBlocksAsUsed(blocks); err != nil {
+		http.Error(w, "Error marking blocks", http.StatusInternalServerError)
+		return
+	}
+
+	// Escribir el bloque índice
 	if err := writeIndexBlock(blocks[0], blocks); err != nil {
 		http.Error(w, "Error writing index block", http.StatusInternalServerError)
 		return
 	}
 
+	// Escribir los bloques de datos
 	if err := writeBlocks(req.Content, blocks); err != nil {
 		http.Error(w, "Error writing blocks", http.StatusInternalServerError)
 		return
 	}
 
 	log.Printf("## Archivo Creado: %s - Tamaño: %d", filename, req.Size)
+	for i, block := range blocks {
+		if i == 0 {
+			log.Printf("## Bloque asignado: %d - Archivo: %s - Bloques Libres: %d", block, filename, len(blocks)-1)
+		}
+	}
 	log.Printf("## Fin de solicitud - Archivo: %s", filename)
 
 	w.WriteHeader(http.StatusCreated)
