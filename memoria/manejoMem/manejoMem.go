@@ -1,6 +1,7 @@
 package manejoMem
 
 import (
+	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 )
 
@@ -18,6 +19,12 @@ func InitRAM() {
 		}
 	} else { // DINAMICAS
 		globals.MemUs.TablaParticiones = make([]globals.Type_TablaParticiones, 0)
+		globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, globals.Type_TablaParticiones{
+			Pid:     -1,
+			Base:    0,
+			Limite:  uint32(globals.Config.MemorySize) - 1,
+			Ocupado: false,
+		})
 		/*
 				// Instancia las colas de prioridad en caso de no existir todavia
 				// len() devuelve la cantidad de ranuras existentes. Cuenta el 0 como uno mas, si tenemos 7 prioridades, necesitamos 8 ranuras
@@ -33,42 +40,86 @@ func InitRAM() {
 			}
 		*/
 		/* Agrega mas particiones a la tabla de particiones:
-		globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, globals.Type_TablaParticiones{
-			Base:    0,
-			Limite:  uint32(globals.Config.MemorySize) - 1,
-			Ocupado: false,
-		})
-		*/
+		 */
 	}
 }
 
-func AsignarEspacio(limite uint32, pid int) {
-	if globals.Config.Scheme == "FIJAS" {
-		AsignarFijas(limite, pid)
-	} else { // DINAMICAS
-		switch globals.Config.SearchAlgorithm {
-		case "FIRST":
-			AsignarFirst(limite, pid)
-		case "BEST":
-			AsignarBest(limite, pid)
-		case "WORST":
-			AsignarWorst(limite, pid)
+func AsignarEspacio(limite uint32, pid int) bool {
+
+	espaciosDisponibles := funcs.EspaciosDisponibles(limite)
+	if len(espaciosDisponibles) == 0 {
+		compactado := SinEspacioLibre(limite)
+		if !compactado {
+			return false
+		}
+		espaciosDisponibles = funcs.EspaciosDisponibles(limite)
+	}
+	var huecoSeleccionado globals.Type_EspacioLibre
+	switch globals.Config.SearchAlgorithm {
+	case "FIRST":
+		huecoSeleccionado = AsignarFirst(espaciosDisponibles)
+	case "BEST":
+		huecoSeleccionado = AsignarBest(espaciosDisponibles)
+	case "WORST":
+		huecoSeleccionado = AsignarWorst(espaciosDisponibles)
+	}
+
+	nuevaParticion := globals.Type_TablaParticiones{
+		Pid:     pid,
+		Base:    huecoSeleccionado.Base,
+		Limite:  huecoSeleccionado.Base + limite,
+		Ocupado: true,
+	}
+
+	InsertarRAM(nuevaParticion)
+
+	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, nuevaParticion)
+	return true
+}
+
+func AsignarFirst(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_EspacioLibre {
+	return espaciosDisponibles[0]
+}
+func AsignarBest(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_EspacioLibre {
+	var huecoSeleccionado globals.Type_EspacioLibre = globals.Type_EspacioLibre{Espacio: uint32(globals.Config.MemorySize)}
+	for _, hueco := range espaciosDisponibles {
+		if hueco.Espacio < huecoSeleccionado.Espacio {
+			huecoSeleccionado = hueco
 		}
 	}
-
+	return huecoSeleccionado
 }
-func AsignarFijas(limite uint32, pid int) {
-	return
-}
-
-func AsignarFirst(limite uint32, pid int) {
-	return
-}
-
-func AsignarBest(limite uint32, pid int) {
-	return
+func AsignarWorst(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_EspacioLibre {
+	var huecoSeleccionado globals.Type_EspacioLibre = globals.Type_EspacioLibre{Espacio: 0}
+	for _, hueco := range espaciosDisponibles {
+		if hueco.Espacio > huecoSeleccionado.Espacio {
+			huecoSeleccionado = hueco
+		}
+	}
+	return huecoSeleccionado
 }
 
-func AsignarWorst(limite uint32, pid int) {
-	return
+func SinEspacioLibre(limite uint32) bool {
+	if globals.Config.Scheme == "FIJAS" {
+		return false
+	}
+	espaciosLibres := funcs.EspaciosLibres()
+	if len(espaciosLibres) < 2 {
+		return false
+	}
+	var huecoTotal uint32 = 0
+	for _, hueco := range espaciosLibres {
+		huecoTotal = huecoTotal + hueco.Espacio
+	}
+	if huecoTotal < limite {
+		return false
+	}
+	return CompactarMemoria()
+}
+
+func CompactarMemoria() bool {
+	return true
+}
+func InsertarRAM(nuevaParticion globals.Type_TablaParticiones) {
+
 }

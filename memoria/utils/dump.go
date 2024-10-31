@@ -4,9 +4,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"log"
 	"net/http"
+
+	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 )
 
 type DumpRequest struct {
@@ -73,7 +74,7 @@ func enviarDumpAFileSystem(request FSRequest) error {
 	}
 
 	// Envio de solicitud a FileSystem
-	url := fmt.Sprintf("http://%s:%d/dump", globals.Config.IpFileSystem, globals.Config.PortFileSystem)
+	url := fmt.Sprintf("http://%s:%d/dump", globals.Config.IpFilesystem, globals.Config.PortFilesystem)
 	resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
 	if err != nil {
 		return fmt.Errorf("error enviando solicitud a FileSystem: %v", err)

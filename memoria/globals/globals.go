@@ -67,6 +67,12 @@ type Type_MemoriaUsuario struct {
 	TablaParticiones []Type_TablaParticiones
 }
 
+type Type_EspacioLibre struct {
+	Base    uint32 `json:"base"`
+	Limite  uint32 `json:"limite"`
+	Espacio uint32
+}
+
 // ------------- Variables Globales --------------\\
 
 var Pcbs []PcbAlmacenado = make([]PcbAlmacenado, 0)
