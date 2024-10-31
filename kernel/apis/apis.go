@@ -209,6 +209,12 @@ func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
+
+	if tcbActual == nil {
+		http.Error(w, "No hay hilo en ejecución", http.StatusBadRequest)
+		return
+	}
+
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "DUMP_MEMORY")
 
 	paquete := globalvar.Paquete_TidPid{
@@ -216,15 +222,19 @@ func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 		Tid: tcbActual.Tid,
 	}
 
+	// Bloqueo el hilo antes de mandar la solicitud a memoria
+	planCorto.BloquearHilo(tcbActual, "DUMP_MEMORY")
+
 	var wg sync.WaitGroup
-	res := apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "DumpMemory", &wg, true)
-	funcs.DesalojarHilo("DUMP_MEMORY")
+	res := apisSend.EnviarPaquete[globalvar.Paquete_TidPid](paquete, "memoria", "dump", &wg, true)
 	wg.Wait()
 
-	if res {
-		planCorto.DesbloquearHilo(tcbActual)
-	} else {
+	if !res {
+		// Si hay error finalizo el proceso
 		planLargo.FinalizarProceso(paquete.Pid)
+	} else {
+		// Sino desbloqueo el hilo
+		planCorto.DesbloquearHilo(tcbActual)
 	}
 
 	w.WriteHeader(http.StatusOK)
