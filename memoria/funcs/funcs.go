@@ -95,6 +95,8 @@ func Buscar_en_path(instruccion globalvar.Pedir_instruccion_memoria) (string, er
 
 }
 
+// ------------- MANEJO MEMORIA USUARIO --------------\\
+
 func EspaciosDisponibles(limite uint32) []globals.Type_EspacioLibre {
 	lista := EspaciosLibres()
 	huecosDisponibles := make([]globals.Type_EspacioLibre, 0)
@@ -105,7 +107,6 @@ func EspaciosDisponibles(limite uint32) []globals.Type_EspacioLibre {
 	}
 	return huecosDisponibles
 }
-
 func EspaciosLibres() []globals.Type_EspacioLibre {
 	lista := make([]globals.Type_EspacioLibre, 0)
 	for i, particion := range globals.MemUs.TablaParticiones {
@@ -143,4 +144,26 @@ func MoverRAM(particionNueva globals.Type_TablaParticiones, particionVieja globa
 }
 func InsertarRAM(particion globals.Type_TablaParticiones, bytes []byte) {
 	copy(globals.MemUs.RAM[int(particion.Base):int(particion.Limite)], bytes)
+}
+
+func AsignarFirst(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_EspacioLibre {
+	return espaciosDisponibles[0]
+}
+func AsignarBest(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_EspacioLibre {
+	var huecoSeleccionado globals.Type_EspacioLibre = globals.Type_EspacioLibre{Espacio: uint32(globals.Config.MemorySize)}
+	for _, hueco := range espaciosDisponibles {
+		if hueco.Espacio < huecoSeleccionado.Espacio {
+			huecoSeleccionado = hueco
+		}
+	}
+	return huecoSeleccionado
+}
+func AsignarWorst(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_EspacioLibre {
+	var huecoSeleccionado globals.Type_EspacioLibre = globals.Type_EspacioLibre{Espacio: 0}
+	for _, hueco := range espaciosDisponibles {
+		if hueco.Espacio > huecoSeleccionado.Espacio {
+			huecoSeleccionado = hueco
+		}
+	}
+	return huecoSeleccionado
 }

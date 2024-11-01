@@ -28,7 +28,7 @@ func CrearProceso(path string, tamanio int, prioridad int) {
 	globals.LogMin("crearProc", nuevoProceso.Pid, 0, "")
 
 	if len(globals.ColaNew) == 0 {
-		if apisSend.SolicitarMemoria(tamanio) {
+		if apisSend.SolicitarMemoria(tamanio, nuevoProceso.Pid) {
 			CrearHilo(nuevoProceso, prioridad, nuevoProceso.Path)
 			return
 		}
@@ -68,7 +68,7 @@ func FinalizarProceso(pid int) {
 
 func ActualizarNew() {
 	if len(globals.ColaNew) > 0 {
-		if apisSend.SolicitarMemoria(globals.ColaNew[0].Tamanio) {
+		if apisSend.SolicitarMemoria(globals.ColaNew[0].Tamanio, globals.ColaNew[0].Pcb.Pid) {
 			var nuevoProceso *globals.NewProc
 			globals.Mutex_ColaNew.Lock()
 			nuevoProceso, globals.ColaNew = globals.ColaNew[0], globals.ColaNew[1:]

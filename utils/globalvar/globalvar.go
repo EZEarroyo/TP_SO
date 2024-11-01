@@ -57,6 +57,7 @@ type Registros struct {
 
 // ------------ Structs KERNEL-MEMORIA -----------\\
 type Paquete_Tamanio struct {
+	Pid     int `json:"pid"`
 	Tamanio int `json:"tamanio"`
 }
 

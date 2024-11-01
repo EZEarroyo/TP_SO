@@ -10,6 +10,7 @@ import (
 	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/kernel"
+	"github.com/sisoputnfrba/tp-golang/memoria/memUs"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
@@ -58,16 +59,21 @@ func Handler_FinalizarHilo(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func SolicitudEspacio(w http.ResponseWriter, r *http.Request) {
-
+func InicializarProceso(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Paquete_Tamanio
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 
-	resp := kernel.ChequearEspacio(req.Tamanio)
+	res := memUs.AsignarParticion(uint32(req.Tamanio), req.Pid)
 
-	commons.ResponderPost[bool](w, resp)
+	if !res {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	//res = memSis
+
 	w.WriteHeader(http.StatusOK)
 }
 

@@ -1,4 +1,4 @@
-package manejoMem
+package memUs
 
 import (
 	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
@@ -25,27 +25,10 @@ func InitRAM() {
 			Limite:  uint32(globals.Config.MemorySize) - 1,
 			Ocupado: false,
 		})
-		/*
-				// Instancia las colas de prioridad en caso de no existir todavia
-				// len() devuelve la cantidad de ranuras existentes. Cuenta el 0 como uno mas, si tenemos 7 prioridades, necesitamos 8 ranuras
-				// Estando hecho deberia ser: len() == k+1 && globals.PrioridadMinima == k
-
-				if len(globals.MemUs.TablaParticiones) <= globals.PrioridadMinima {
-					for i := len(globals.MemUs.TablaParticiones) - 1; i <= globals.PrioridadMinima; i++ {
-						if len(globals.MemUs.TablaParticiones) <= i { // Si la cola de prioridad no existe, crea una vacia
-						sliceVacio := []*globals.Tcb{}
-						globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, sliceVacio)
-					}
-				}
-			}
-		*/
-		/* Agrega mas particiones a la tabla de particiones:
-		 */
 	}
 }
 
-func AsignarEspacio(limite uint32, pid int) bool {
-
+func AsignarParticion(limite uint32, pid int) bool {
 	espaciosDisponibles := funcs.EspaciosDisponibles(limite)
 	if len(espaciosDisponibles) == 0 {
 		compactado := SinEspacioLibre(limite)
@@ -80,13 +63,6 @@ func AsignarEspacio(limite uint32, pid int) bool {
 		}
 		globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, nuevaParticion)
 	}
-
-	//funcs.InsertarRAM(nuevaParticion, []bytes)
-
-	/////////////////////////////////////////
-	///////// FALTA INSERTAR EN RAM /////////
-	/////////////////////////////////////////
-
 	return true
 }
 

@@ -29,11 +29,12 @@ func InformarMemoriaHilo(pid int, tid int) bool {
 	return res
 }
 
-func SolicitarMemoria(tamanio int) bool {
+func SolicitarMemoria(tamanio int, pid int) bool {
 	paquete := globalvar.Paquete_Tamanio{
 		Tamanio: tamanio,
+		Pid:     pid,
 	}
-	res := commons.EnviarPaqueteYEsperarOK[globalvar.Paquete_Tamanio](paquete, "MEMORIA", "SolicitudEspacio")
+	res := commons.EnviarPaqueteYEsperarOK[globalvar.Paquete_Tamanio](paquete, "MEMORIA", "InicializarProceso")
 	return res
 }
 

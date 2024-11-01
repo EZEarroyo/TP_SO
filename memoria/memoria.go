@@ -33,12 +33,12 @@ func main() {
 	mux.HandleFunc("/pedido_instruccion", utils.DevolverInstruccionACPU) //cambiar a pedido_instruccion
 
 	// Memory dump
-	
+
 	// Kernel
-	mux.HandleFunc("POST /SolicitudEspacio", apis.SolicitudEspacio)
+	mux.HandleFunc("POST /InicializarProceso", apis.InicializarProceso)
 	mux.HandleFunc("POST /FinalizarProceso", apis.Handler_FinalizarProceso)
 	mux.HandleFunc("POST /FinalizarHilo", apis.Handler_FinalizarHilo)
-  mux.HandleFunc("POST /DUMP_MEMORY", utils.HandleDumpMemory)
+	mux.HandleFunc("POST /DUMP_MEMORY", utils.HandleDumpMemory)
 
 	//Recibir segmentation fault, para actualizar el contexto del hilo
 	mux.HandleFunc("POST /SegmentationFault", utils.SegmentationFault)
