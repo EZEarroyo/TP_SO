@@ -64,21 +64,29 @@ func AsignarEspacio(limite uint32, pid int) bool {
 		huecoSeleccionado = AsignarWorst(espaciosDisponibles)
 	}
 
-	nuevaParticion := globals.Type_TablaParticiones{
-		Pid:     pid,
-		Base:    huecoSeleccionado.Base,
-		Limite:  huecoSeleccionado.Base + limite,
-		Ocupado: true,
+	i := huecoSeleccionado.Indice
+	if globals.Config.Scheme == "FIJAS" {
+		globals.MemUs.TablaParticiones[i].Pid = pid
+		globals.MemUs.TablaParticiones[i].Ocupado = true
+	} else { // DINAMICAS
+		nuevaParticion := globals.Type_TablaParticiones{
+			Pid:     pid,
+			Base:    huecoSeleccionado.Base,
+			Limite:  huecoSeleccionado.Base + limite,
+			Ocupado: true,
+		}
+		if huecoSeleccionado.Espacio > nuevaParticion.Limite-nuevaParticion.Base {
+			globals.MemUs.TablaParticiones[i].Base = nuevaParticion.Limite + 1
+		}
+		globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, nuevaParticion)
 	}
 
-	if globals.Config.Scheme == "DINAMICAS" {
-		if huecoSeleccionado.Espacio > nuevaParticion.Limite-nuevaParticion.Base {
-			globals.MemUs.TablaParticiones[huecoSeleccionado.Indice].Base = nuevaParticion.Limite + 1
-		}
-	}
 	//funcs.InsertarRAM(nuevaParticion, []bytes)
 
-	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, nuevaParticion)
+	/////////////////////////////////////////
+	///////// FALTA INSERTAR EN RAM /////////
+	/////////////////////////////////////////
+
 	return true
 }
 
