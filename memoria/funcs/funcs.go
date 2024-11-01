@@ -145,25 +145,3 @@ func MoverRAM(particionNueva globals.Type_TablaParticiones, particionVieja globa
 func InsertarRAM(particion globals.Type_TablaParticiones, bytes []byte) {
 	copy(globals.MemUs.RAM[int(particion.Base):int(particion.Limite)], bytes)
 }
-
-func AsignarFirst(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_EspacioLibre {
-	return espaciosDisponibles[0]
-}
-func AsignarBest(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_EspacioLibre {
-	var huecoSeleccionado globals.Type_EspacioLibre = globals.Type_EspacioLibre{Espacio: uint32(globals.Config.MemorySize)}
-	for _, hueco := range espaciosDisponibles {
-		if hueco.Espacio < huecoSeleccionado.Espacio {
-			huecoSeleccionado = hueco
-		}
-	}
-	return huecoSeleccionado
-}
-func AsignarWorst(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_EspacioLibre {
-	var huecoSeleccionado globals.Type_EspacioLibre = globals.Type_EspacioLibre{Espacio: 0}
-	for _, hueco := range espaciosDisponibles {
-		if hueco.Espacio > huecoSeleccionado.Espacio {
-			huecoSeleccionado = hueco
-		}
-	}
-	return huecoSeleccionado
-}

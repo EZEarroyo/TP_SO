@@ -28,24 +28,7 @@ func SolicitudContexto(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
-
-	var req globalvar.Paquete_Pid
-	if commons.DecodificarJSON(w, r, &req) != nil {
-		return
-	}
-
-	resp := kernel.LiberarPcb(req.Pid)
-
-	if resp {
-		w.WriteHeader(http.StatusOK)
-	} else {
-		w.WriteHeader(http.StatusInternalServerError)
-	}
-}
-
 func Handler_FinalizarHilo(w http.ResponseWriter, r *http.Request) {
-
 	var req globalvar.Paquete_PidTid
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
@@ -60,9 +43,10 @@ func Handler_FinalizarHilo(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func InicializarProceso(w http.ResponseWriter, r *http.Request) {
+func Handler_InicializarProceso(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Paquete_Tamanio
 	if commons.DecodificarJSON(w, r, &req) != nil {
+		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 
@@ -81,6 +65,25 @@ func InicializarProceso(w http.ResponseWriter, r *http.Request) {
 		// Seria revertir los cambios hechos en AsignarParticion
 		return
 	}
+
+	w.WriteHeader(http.StatusOK)
+}
+
+func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Paquete_Pid
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	resp := memUs.FinalizarProceso(req.Pid)
+
+	if !resp {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	// Borra Memoria en sistema (Parte HILOS)
 
 	w.WriteHeader(http.StatusOK)
 }

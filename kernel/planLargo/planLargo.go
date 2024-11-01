@@ -53,7 +53,7 @@ func FinalizarProceso(pid int) {
 		for i, cola := range globals.ColaProcesos {
 			if cola.Pid == pid {
 				for _, hilo := range globals.ColaProcesos[i].Tids {
-					FinalizarHilo(hilo.Pcb.Pid, hilo.Tid)
+					FinalizarHilo(hilo.Pcb.Pid, hilo.Tid, false)
 				}
 				globals.Mutex_ColaProcesos.Lock()
 				globals.ColaProcesos = append(globals.ColaProcesos[:i], globals.ColaProcesos[i+1:]...)
@@ -94,8 +94,14 @@ func CrearHilo(proceso *globals.Pcb, prioridad int, path string) {
 	globals.LogMin("crearHilo", nuevoHilo.Pcb.Pid, nuevoHilo.Tid, "")
 }
 
-func FinalizarHilo(pid int, tid int) {
-	if apisSend.InformarMemoriaHilo(pid, tid) {
+func FinalizarHilo(pid int, tid int, informar bool) {
+	var avisoMem bool
+	if informar {
+		avisoMem = apisSend.InformarMemoriaHilo(pid, tid)
+	} else {
+		avisoMem = true
+	}
+	if avisoMem {
 		globals.Mutex_ColaExec.Lock()
 		if globals.ColaExec.Tid == tid && globals.ColaExec.Pcb.Pid == pid {
 			globals.Mutex_ColaExec.Unlock()
@@ -138,7 +144,7 @@ func MutexLock(pcb *globals.Pcb, recurso string, tid int) {
 	i := BuscarMutex(pcb, recurso)
 	if i == -1 {
 		log.Println("El mutex "+recurso+" del proceso %d no existe", pcb.Pid)
-		FinalizarHilo(pcb.Pid, tid)
+		FinalizarHilo(pcb.Pid, tid, true)
 		return
 	}
 	status := CheckMutex(pcb.Mutexs[i], tid)
@@ -160,7 +166,7 @@ func MutexUnlock(pcb *globals.Pcb, recurso string, tid int) {
 	i := BuscarMutex(pcb, recurso)
 	if i == -1 {
 		log.Println("El mutex "+recurso+" del proceso %d no existe", pcb.Pid)
-		FinalizarHilo(pcb.Pid, tid)
+		FinalizarHilo(pcb.Pid, tid, true)
 		return
 	}
 	if CheckMutex(pcb.Mutexs[i], tid) != 1 {

@@ -28,6 +28,8 @@ func InitRAM() {
 	}
 }
 
+// ------------- Asignar Particiones --------------\\
+
 func AsignarParticion(limite uint32, pid int) bool {
 	espaciosDisponibles := funcs.EspaciosDisponibles(limite)
 	if len(espaciosDisponibles) == 0 {
@@ -88,6 +90,38 @@ func AsignarWorst(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_
 	return huecoSeleccionado
 }
 
+// ------------- Finalizar Proceso --------------\\
+
+func FinalizarProceso(pid int) bool {
+	espacio := globals.Type_EspacioLibre{Indice: -1}
+	for i := 0; i < len(globals.MemUs.TablaParticiones); i++ {
+		if globals.MemUs.TablaParticiones[i].Pid == pid {
+			globals.MemUs.TablaParticiones[i].Pid = -1
+			globals.MemUs.TablaParticiones[i].Ocupado = false
+			espacio.Base = globals.MemUs.TablaParticiones[i].Base
+			espacio.Limite = globals.MemUs.TablaParticiones[i].Limite
+			espacio.Indice = i
+		}
+	}
+	if espacio.Indice == -1 {
+		return false
+	}
+	if globals.Config.Scheme == "DINAMICAS" {
+		lista := funcs.EspaciosLibres()
+		for _, hueco := range lista {
+			if hueco.Base == espacio.Limite+1 {
+				espacio = JuntarParticiones(hueco, espacio)
+			}
+			if hueco.Limite+1 == espacio.Base {
+				espacio = JuntarParticiones(hueco, espacio)
+			}
+		}
+	}
+	return true
+}
+
+// ------------- Adicional --------------\\
+
 func SinEspacioLibre(limite uint32) bool {
 	if globals.Config.Scheme == "FIJAS" {
 		return false
@@ -133,4 +167,28 @@ func CompactarMemoria() {
 		Limite:  uint32(globals.Config.MemorySize) - 1,
 		Ocupado: false,
 	})
+}
+
+func JuntarParticiones(h1 globals.Type_EspacioLibre, h2 globals.Type_EspacioLibre) globals.Type_EspacioLibre {
+	nuevaParticion := globals.Type_TablaParticiones{
+		Pid:     -1,
+		Ocupado: false,
+	}
+	if h1.Base < h2.Base {
+		nuevaParticion.Base = h1.Base
+		nuevaParticion.Limite = h2.Limite
+	} else {
+		nuevaParticion.Base = h2.Base
+		nuevaParticion.Limite = h1.Limite
+	}
+	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h1.Indice], globals.MemUs.TablaParticiones[h1.Indice:]...)
+	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h2.Indice-1], globals.MemUs.TablaParticiones[h2.Indice-1:]...)
+	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, nuevaParticion)
+
+	return globals.Type_EspacioLibre{
+		Base:    nuevaParticion.Base,
+		Limite:  nuevaParticion.Limite,
+		Espacio: nuevaParticion.Limite - nuevaParticion.Base,
+		Indice:  len(globals.MemUs.TablaParticiones) - 1,
+	}
 }

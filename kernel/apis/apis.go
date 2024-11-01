@@ -147,7 +147,7 @@ func HandlerThreadCancel(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
-	go planLargo.FinalizarHilo(tcbActual.Pcb.Pid, req.Tid)
+	go planLargo.FinalizarHilo(tcbActual.Pcb.Pid, req.Tid, true)
 
 	w.WriteHeader(http.StatusOK)
 }
@@ -158,7 +158,7 @@ func HandlerThreadExit(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Unlock()
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "THREAD_EXIT")
 
-	go planLargo.FinalizarHilo(tcbActual.Pcb.Pid, tcbActual.Tid)
+	go planLargo.FinalizarHilo(tcbActual.Pcb.Pid, tcbActual.Tid, true)
 
 	w.WriteHeader(http.StatusOK)
 }
@@ -219,13 +219,13 @@ func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "DUMP_MEMORY")
 
-  apisSend.DesalojarHilo("DUMP_MEMORY")
-  
+	apisSend.DesalojarHilo("DUMP_MEMORY")
+
 	paquete := globalvar.Paquete_PidTid{
 		Pid: tcbActual.Pcb.Pid,
 		Tid: tcbActual.Tid,
 	}
-	resp := commons.EnviarPaqueteYEsperarOK[globalvar.Paquete_PidTid](paquete, "MEMORIA", "DUMP_MEMORY")	
+	resp := commons.EnviarPaqueteYEsperarOK[globalvar.Paquete_PidTid](paquete, "MEMORIA", "DUMP_MEMORY")
 
 	if resp {
 		planCorto.DesbloquearHilo(tcbActual)
