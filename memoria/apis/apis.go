@@ -10,6 +10,7 @@ import (
 	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/kernel"
+	"github.com/sisoputnfrba/tp-golang/memoria/memSis"
 	"github.com/sisoputnfrba/tp-golang/memoria/memUs"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
@@ -72,7 +73,14 @@ func InicializarProceso(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//res = memSis
+	res = memSis.CrearEstructura(req.Pid)
+
+	if !res {
+		w.WriteHeader(http.StatusInternalServerError)
+		//memUs.BorrarProceso
+		// Seria revertir los cambios hechos en AsignarParticion
+		return
+	}
 
 	w.WriteHeader(http.StatusOK)
 }
