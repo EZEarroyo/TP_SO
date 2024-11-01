@@ -96,56 +96,51 @@ func Buscar_en_path(instruccion globalvar.Pedir_instruccion_memoria) (string, er
 }
 
 func EspaciosDisponibles(limite uint32) []globals.Type_EspacioLibre {
-
-	/// CHEQUEAR TAMBIEN LAS PARTICIONES QUE TIENEN OCUPADO EN FALSE
-
-	var lista []globals.Type_EspacioLibre = make([]globals.Type_EspacioLibre, 0)
-	for i := 0; i < len(globals.MemUs.TablaParticiones)-1; i++ {
-
-		// El IF chequea si tienen mas de 1 byte de espacio. Ej, SigBase 1002 ActLim 1000
-		if int(globals.MemUs.TablaParticiones[i+1].Base)-int(globals.MemUs.TablaParticiones[i].Limite)-2 >= int(limite) {
-			lista = append(lista, globals.Type_EspacioLibre{
-				Base:    globals.MemUs.TablaParticiones[i].Limite + 1,
-				Limite:  globals.MemUs.TablaParticiones[i+1].Base - 1,
-				Espacio: globals.MemUs.TablaParticiones[i+1].Base - globals.MemUs.TablaParticiones[i].Limite - 2,
-			})
+	lista := EspaciosLibres()
+	huecosDisponibles := make([]globals.Type_EspacioLibre, 0)
+	for _, hueco := range lista {
+		if hueco.Espacio >= limite {
+			huecosDisponibles = append(huecosDisponibles, hueco)
 		}
 	}
-	if globals.Config.Scheme == "DINAMICAS" {
-		i := len(globals.MemUs.TablaParticiones) - 1
-		if globals.Config.MemorySize-int(globals.MemUs.TablaParticiones[i].Limite)+1 > int(limite) {
+	return huecosDisponibles
+}
+
+func EspaciosLibres() []globals.Type_EspacioLibre {
+	lista := make([]globals.Type_EspacioLibre, 0)
+	for i, particion := range globals.MemUs.TablaParticiones {
+		if !particion.Ocupado {
 			lista = append(lista, globals.Type_EspacioLibre{
-				Base:    globals.MemUs.TablaParticiones[i].Limite + 1,
-				Limite:  uint32(globals.Config.MemorySize),
-				Espacio: uint32(globals.Config.MemorySize) - (globals.MemUs.TablaParticiones[i].Limite + 1),
+				Base:    particion.Base,
+				Limite:  particion.Limite,
+				Espacio: particion.Limite - particion.Base,
+				Indice:  i,
 			})
 		}
 	}
 	return lista
 }
-
-func EspaciosLibres() []globals.Type_EspacioLibre {
-	var lista []globals.Type_EspacioLibre = make([]globals.Type_EspacioLibre, 0)
-	for i := 0; i < len(globals.MemUs.TablaParticiones)-1; i++ {
-
-		// El IF chequea si tienen mas de 1 byte de espacio. Ej, SigBase 1002 ActLim 1000
-		if int(globals.MemUs.TablaParticiones[i+1].Base)-int(globals.MemUs.TablaParticiones[i].Limite)-2 > 0 {
-			lista = append(lista, globals.Type_EspacioLibre{
-				Base:    globals.MemUs.TablaParticiones[i].Limite + 1,
-				Limite:  globals.MemUs.TablaParticiones[i+1].Base - 1,
-				Espacio: globals.MemUs.TablaParticiones[i+1].Base - globals.MemUs.TablaParticiones[i].Limite - 2,
-			})
-		}
-	}
-	if globals.Config.Scheme == "DINAMICAS" {
-		i := len(globals.MemUs.TablaParticiones) - 1
-		if globals.Config.MemorySize-int(globals.MemUs.TablaParticiones[i].Limite)+1 > 0 {
-			lista = append(lista, globals.Type_EspacioLibre{
-				Base:    globals.MemUs.TablaParticiones[i].Limite + 1,
-				Limite:  uint32(globals.Config.MemorySize),
-				Espacio: uint32(globals.Config.MemorySize) - (globals.MemUs.TablaParticiones[i].Limite + 1),
-			})
+func EspaciosOcupados() []globals.Type_TablaParticiones {
+	lista := make([]globals.Type_TablaParticiones, 0)
+	for _, particion := range globals.MemUs.TablaParticiones {
+		if particion.Ocupado {
+			lista = append(lista, particion)
 		}
 	}
 	return lista
+}
+func EspaciosOcupadosEnRAM(ocupados []globals.Type_TablaParticiones) [][]byte {
+	lista := make([][]byte, 0)
+	for _, espacio := range ocupados {
+		bytes := globals.MemUs.RAM[int(espacio.Base):int(espacio.Limite)]
+		lista = append(lista, bytes)
+	}
+	return lista
+}
+func MoverRAM(particionNueva globals.Type_TablaParticiones, particionVieja globals.Type_TablaParticiones, bytes_ocupados []byte) {
+	copy(globals.MemUs.RAM[int(particionVieja.Base):int(particionVieja.Limite)], make([]byte, int(particionVieja.Limite)-int(particionVieja.Base)))
+	copy(globals.MemUs.RAM[int(particionNueva.Base):int(particionNueva.Limite)], bytes_ocupados)
+}
+func InsertarRAM(particion globals.Type_TablaParticiones, bytes []byte) {
+	copy(globals.MemUs.RAM[int(particion.Base):int(particion.Limite)], bytes)
 }

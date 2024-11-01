@@ -71,7 +71,12 @@ func AsignarEspacio(limite uint32, pid int) bool {
 		Ocupado: true,
 	}
 
-	InsertarRAM(nuevaParticion)
+	if globals.Config.Scheme == "DINAMICAS" {
+		if huecoSeleccionado.Espacio > nuevaParticion.Limite-nuevaParticion.Base {
+			globals.MemUs.TablaParticiones[huecoSeleccionado.Indice].Base = nuevaParticion.Limite + 1
+		}
+	}
+	//funcs.InsertarRAM(nuevaParticion, []bytes)
 
 	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, nuevaParticion)
 	return true
@@ -114,12 +119,34 @@ func SinEspacioLibre(limite uint32) bool {
 	if huecoTotal < limite {
 		return false
 	}
-	return CompactarMemoria()
-}
-
-func CompactarMemoria() bool {
+	CompactarMemoria()
 	return true
 }
-func InsertarRAM(nuevaParticion globals.Type_TablaParticiones) {
 
+func CompactarMemoria() {
+	ocupados := funcs.EspaciosOcupados()
+	ocupados_bytes := funcs.EspaciosOcupadosEnRAM(ocupados)
+	globals.MemUs.TablaParticiones = make([]globals.Type_TablaParticiones, 0)
+	for i, espacio := range ocupados {
+		reorganizado := globals.Type_TablaParticiones{
+			Pid:     espacio.Pid,
+			Ocupado: true,
+		}
+		if i == 0 {
+			reorganizado.Base = 0
+			reorganizado.Limite = espacio.Limite - espacio.Base
+		} else {
+			reorganizado.Base = globals.MemUs.TablaParticiones[i-1].Limite + 1
+			reorganizado.Limite = reorganizado.Base + (espacio.Limite - espacio.Base)
+		}
+		globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, reorganizado)
+		funcs.MoverRAM(reorganizado, espacio, ocupados_bytes[i])
+	}
+	i := len(globals.MemUs.TablaParticiones)
+	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, globals.Type_TablaParticiones{
+		Pid:     -1,
+		Base:    globals.MemUs.TablaParticiones[i-1].Limite + 1,
+		Limite:  uint32(globals.Config.MemorySize) - 1,
+		Ocupado: false,
+	})
 }

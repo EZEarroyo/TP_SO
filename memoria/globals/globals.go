@@ -71,6 +71,7 @@ type Type_EspacioLibre struct {
 	Base    uint32 `json:"base"`
 	Limite  uint32 `json:"limite"`
 	Espacio uint32
+	Indice  int
 }
 
 // ------------- Variables Globales --------------\\
