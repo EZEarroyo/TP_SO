@@ -8,6 +8,7 @@ import (
 	"github.com/sisoputnfrba/tp-golang/memoria/apisSend"
 	"github.com/sisoputnfrba/tp-golang/memoria/cpu"
 	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
+	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/memSis"
 	"github.com/sisoputnfrba/tp-golang/memoria/memUs"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
@@ -19,25 +20,17 @@ import (
 func Handler_InicializarProceso(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Paquete_Tamanio
 	if commons.DecodificarJSON(w, r, &req) != nil {
-		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 
-	res := memUs.AsignarParticion(uint32(req.Tamanio), req.Pid)
+	i := memUs.AsignarParticion(uint32(req.Tamanio), req.Pid)
 
-	if !res {
-		w.WriteHeader(http.StatusInternalServerError)
+	if i == -1 {
+		commons.ResponderError(w, "Error: No se ha podido asignar una particion al proceso")
 		return
 	}
 
-	res = memSis.CrearEstructura(req.Pid)
-
-	if !res {
-		w.WriteHeader(http.StatusInternalServerError)
-		//memUs.BorrarProceso
-		// Seria revertir los cambios hechos en AsignarParticion
-		return
-	}
+	memSis.CrearEstructuraProceso(globals.MemUs.TablaParticiones[i])
 
 	w.WriteHeader(http.StatusOK)
 }
@@ -45,7 +38,6 @@ func Handler_InicializarProceso(w http.ResponseWriter, r *http.Request) {
 func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Paquete_Pid
 	if commons.DecodificarJSON(w, r, &req) != nil {
-		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 
@@ -64,7 +56,6 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 func Handler_DumpMemory(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Paquete_PidTid
 	if commons.DecodificarJSON(w, r, &req) != nil {
-		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 

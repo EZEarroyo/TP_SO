@@ -30,12 +30,12 @@ func InitRAM() {
 
 // ------------- Asignar Particiones --------------\\
 
-func AsignarParticion(limite uint32, pid int) bool {
+func AsignarParticion(limite uint32, pid int) int {
 	espaciosDisponibles := funcs.EspaciosDisponibles(limite)
 	if len(espaciosDisponibles) == 0 {
 		compactado := SinEspacioLibre(limite)
 		if !compactado {
-			return false
+			return -1
 		}
 		espaciosDisponibles = funcs.EspaciosDisponibles(limite)
 	}
@@ -64,8 +64,9 @@ func AsignarParticion(limite uint32, pid int) bool {
 			globals.MemUs.TablaParticiones[i].Base = nuevaParticion.Limite + 1
 		}
 		globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, nuevaParticion)
+		i = len(globals.MemUs.TablaParticiones) - 1
 	}
-	return true
+	return i
 }
 
 func AsignarFirst(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_EspacioLibre {

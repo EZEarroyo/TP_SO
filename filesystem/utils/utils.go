@@ -156,7 +156,6 @@ func writeIndexBlock(indexBlock int, dataBlocks []int) error {
 func HandleCreateDump(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.DumpToFS_Type
 	if commons.DecodificarJSON(w, r, &req) != nil {
-		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 

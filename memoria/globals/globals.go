@@ -40,18 +40,18 @@ type ContextoProceso struct {
 	Hilos  map[int]*globalvar.Registros // La clave del submapa es el TID
 }
 
-type MemSis_Contexto_Type struct {
+type Type_MemSis_Contexto struct {
 	Pid    int
 	Estado string
 	Base   uint32
 	Limite uint32
-	Hilos  []MemSis_Thread
+	Hilos  []Type_MemSis_Thread
 }
 
-type MemSis_Thread struct {
-	Tid       int
-	Path      string
-	Registros globalvar.Registros
+type Type_MemSis_Thread struct {
+	Tid          int
+	Pseudocodigo string
+	Registros    globalvar.Registros
 }
 
 // ------------- MEMORIA USUARIO --------------\\
@@ -79,6 +79,7 @@ type Type_EspacioLibre struct {
 var MemoriaDeSistema = make(map[int]*ContextoProceso)
 
 var MemUs Type_MemoriaUsuario
+var MemSis []Type_MemSis_Contexto = make([]Type_MemSis_Contexto, 0)
 
 // Map que asocia el tid con nombre de archivo
 var InstruccionesHilo = make(map[int]string)
