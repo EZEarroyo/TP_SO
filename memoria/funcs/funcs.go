@@ -40,15 +40,6 @@ func BuscarContexto(pid int, tid int) *globalvar.ContextoEjecucion {
 	}
 }
 
-func BuscarPcb(pid int) *globals.PcbAlmacenado {
-	for _, Pcb := range globals.Pcbs {
-		if Pcb.Pid == pid {
-			return &Pcb
-		}
-	}
-	return nil
-}
-
 func LeerLineaDeArchivo(filePath string, lineNumber uint32) (string, error) {
 	file, err := os.Open(filePath)
 

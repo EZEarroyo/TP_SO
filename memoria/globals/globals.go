@@ -32,26 +32,26 @@ type ContentFile struct {
 	InstruccionesPCB map[int][]string
 }
 
-// NO VA
-type PcbAlmacenado struct {
-	Pid    int
-	Base   uint32
-	Limite uint32
-	Hilos  []Thread
-}
-
-// NO VA
-type Thread struct {
-	Tid       int
-	Registros globalvar.Registros
-}
-
 // ------------- MEMORIA SISTEMA --------------\\
 
 type ContextoProceso struct {
 	Base   uint32                       `json:"base"`
 	Limite uint32                       `json:"limite"`
 	Hilos  map[int]*globalvar.Registros // La clave del submapa es el TID
+}
+
+type MemSis_Contexto_Type struct {
+	Pid    int
+	Estado string
+	Base   uint32
+	Limite uint32
+	Hilos  []MemSis_Thread
+}
+
+type MemSis_Thread struct {
+	Tid       int
+	Path      string
+	Registros globalvar.Registros
 }
 
 // ------------- MEMORIA USUARIO --------------\\
@@ -75,8 +75,6 @@ type Type_EspacioLibre struct {
 }
 
 // ------------- Variables Globales --------------\\
-
-var Pcbs []PcbAlmacenado = make([]PcbAlmacenado, 0)
 
 var MemoriaDeSistema = make(map[int]*ContextoProceso)
 

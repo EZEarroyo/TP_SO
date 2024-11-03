@@ -53,5 +53,4 @@ func main() {
 	commons.EnviarMensaje("127.0.0.1", 8001, "msj desde memoria")
 
 	wg.Wait()
-
 }

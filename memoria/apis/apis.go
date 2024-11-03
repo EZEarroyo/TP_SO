@@ -8,7 +8,6 @@ import (
 	"github.com/sisoputnfrba/tp-golang/memoria/apisSend"
 	"github.com/sisoputnfrba/tp-golang/memoria/cpu"
 	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
-	"github.com/sisoputnfrba/tp-golang/memoria/kernel"
 	"github.com/sisoputnfrba/tp-golang/memoria/memSis"
 	"github.com/sisoputnfrba/tp-golang/memoria/memUs"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
@@ -89,7 +88,8 @@ func Handler_FinalizarHilo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := kernel.LiberarEstructurasHilo(req.Pid, req.Tid)
+	//resp := LiberarEstructurasHilo(req.Pid, req.Tid)
+	resp := true
 
 	if resp {
 		w.WriteHeader(http.StatusOK)
