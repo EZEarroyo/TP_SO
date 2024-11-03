@@ -38,7 +38,7 @@ func main() {
 	mux.HandleFunc("POST /InicializarProceso", apis.Handler_InicializarProceso)
 	mux.HandleFunc("POST /FinalizarProceso", apis.Handler_FinalizarProceso)
 	mux.HandleFunc("POST /FinalizarHilo", apis.Handler_FinalizarHilo)
-	mux.HandleFunc("POST /DUMP_MEMORY", utils.HandleDumpMemory)
+	mux.HandleFunc("POST /DUMP_MEMORY", apis.Handler_DumpMemory)
 
 	//Recibir segmentation fault, para actualizar el contexto del hilo
 	mux.HandleFunc("POST /SegmentationFault", utils.SegmentationFault)

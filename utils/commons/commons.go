@@ -256,3 +256,8 @@ func ResponderPost[tipoPaquete any](w http.ResponseWriter, paquete tipoPaquete) 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(paquete)
 }
+
+func ResponderError(w http.ResponseWriter, error string) {
+	log.Printf("%s", error)
+	http.Error(w, error, http.StatusInternalServerError)
+}

@@ -4,25 +4,21 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
-	"github.com/sisoputnfrba/tp-golang/filesystem/globals"
 	"log"
 	"math"
 	"net/http"
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/sisoputnfrba/tp-golang/filesystem/globals"
+	"github.com/sisoputnfrba/tp-golang/utils/commons"
+	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
 type FileMetadata struct {
 	IndexBlock int `json:"index_block"`
 	Size       int `json:"size"`
-}
-
-type DumpRequest struct {
-	PID     int    `json:"pid"`
-	TID     int    `json:"tid"`
-	Size    int    `json:"size"`
-	Content []byte `json:"content"`
 }
 
 func createMetadataFile(filename string, metadata FileMetadata) error {
@@ -158,14 +154,9 @@ func writeIndexBlock(indexBlock int, dataBlocks []int) error {
 }
 
 func HandleCreateDump(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-
-	var req DumpRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
+	var req globalvar.DumpToFS_Type
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 
@@ -183,7 +174,7 @@ func HandleCreateDump(w http.ResponseWriter, r *http.Request) {
 
 	// Crear nombre del archivo con timestamp
 	timestamp := time.Now().Format("15:04:05:000")
-	filename := fmt.Sprintf("%d-%d-%s.dmp", req.PID, req.TID, timestamp)
+	filename := fmt.Sprintf("%d-%d-%s.dmp", req.Pid, req.Tid, timestamp)
 
 	// Crear metadata
 	metadata := FileMetadata{
@@ -210,7 +201,7 @@ func HandleCreateDump(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Escribir los bloques de datos
-	if err := writeBlocks(req.Content, blocks); err != nil {
+	if err := writeBlocks(req.Bytes, blocks); err != nil {
 		http.Error(w, "Error writing blocks", http.StatusInternalServerError)
 		return
 	}

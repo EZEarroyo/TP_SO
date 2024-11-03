@@ -2,12 +2,13 @@ package main
 
 import (
 	"fmt"
-	"github.com/sisoputnfrba/tp-golang/filesystem/utils"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
 	"sync"
+
+	"github.com/sisoputnfrba/tp-golang/filesystem/utils"
 
 	"github.com/sisoputnfrba/tp-golang/filesystem/globals"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
@@ -40,7 +41,7 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /dump", utils.HandleCreateDump)
+	mux.HandleFunc("POST /DUMP_MEMORY", utils.HandleCreateDump)
 
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 

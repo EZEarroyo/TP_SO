@@ -61,6 +61,15 @@ type Paquete_Tamanio struct {
 	Tamanio int `json:"tamanio"`
 }
 
+// ------------ Structs MEMORIA-FILESYSTEM -----------\\
+
+type DumpToFS_Type struct {
+	Pid   int    `json:"pid"`
+	Tid   int    `json:"tid"`
+	Bytes []byte `json:"content"`
+	Size  int    `json:"size"`
+}
+
 //----------------- Structs para Syscalls ----------------\\
 
 type Request_PROCESS_CREATE struct {

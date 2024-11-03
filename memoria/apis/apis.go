@@ -4,11 +4,10 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
-	"time"
 
+	"github.com/sisoputnfrba/tp-golang/memoria/apisSend"
 	"github.com/sisoputnfrba/tp-golang/memoria/cpu"
 	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
-	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/kernel"
 	"github.com/sisoputnfrba/tp-golang/memoria/memSis"
 	"github.com/sisoputnfrba/tp-golang/memoria/memUs"
@@ -16,32 +15,7 @@ import (
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
-func SolicitudContexto(w http.ResponseWriter, r *http.Request) {
-	var paquete globalvar.Paquete_PidTid
-	err := commons.DecodificarJSON(w, r, &paquete)
-	if err != nil {
-		return
-	}
-
-	go cpu.EnviarContexto(paquete.Pid, paquete.Tid)
-
-	w.WriteHeader(http.StatusOK)
-}
-
-func Handler_FinalizarHilo(w http.ResponseWriter, r *http.Request) {
-	var req globalvar.Paquete_PidTid
-	if commons.DecodificarJSON(w, r, &req) != nil {
-		return
-	}
-
-	resp := kernel.LiberarEstructurasHilo(req.Pid, req.Tid)
-
-	if resp {
-		w.WriteHeader(http.StatusOK)
-	} else {
-		w.WriteHeader(http.StatusInternalServerError)
-	}
-}
+// ------------- Kernel --------------\\
 
 func Handler_InicializarProceso(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Paquete_Tamanio
@@ -88,6 +62,59 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
+func Handler_DumpMemory(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Paquete_PidTid
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+
+	// LogMin
+	log.Printf("## Memory Dump solicitado - (PID:TID) - (%d:%d)", req.Pid, req.Tid)
+
+	res := apisSend.EnviarDumpAFileSystem(req.Pid, req.Tid)
+
+	if res != "" {
+		commons.ResponderError(w, res)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
+}
+
+// FALTA IMPLEMENTAR
+
+func Handler_FinalizarHilo(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Paquete_PidTid
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+
+	resp := kernel.LiberarEstructurasHilo(req.Pid, req.Tid)
+
+	if resp {
+		w.WriteHeader(http.StatusOK)
+	} else {
+		w.WriteHeader(http.StatusInternalServerError)
+	}
+}
+
+// ------------- CPU --------------\\
+
+func SolicitudContexto(w http.ResponseWriter, r *http.Request) {
+	var paquete globalvar.Paquete_PidTid
+	err := commons.DecodificarJSON(w, r, &paquete)
+	if err != nil {
+		return
+	}
+
+	go cpu.EnviarContexto(paquete.Pid, paquete.Tid)
+
+	w.WriteHeader(http.StatusOK)
+}
+
+/*
+	Perdon pero no entiendo para q esta esta funcion, by Santi
+
 func Crear_proceso(w http.ResponseWriter, r *http.Request) {
 
 	var proceso globalvar.Path_proceso
@@ -107,7 +134,7 @@ func Crear_proceso(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("ok"))
 
 }
-
+*/
 func Buscar_instruccion(w http.ResponseWriter, r *http.Request) {
 	var instruccion globalvar.Pedir_instruccion_memoria
 

@@ -1,15 +1,6 @@
 package utils
 
-import (
-	"bytes"
-	"encoding/json"
-	"fmt"
-	"log"
-	"net/http"
-
-	"github.com/sisoputnfrba/tp-golang/memoria/globals"
-)
-
+/*
 type DumpRequest struct {
 	PID int `json:"pid"`
 	TID int `json:"tid"`
@@ -88,3 +79,4 @@ func enviarDumpAFileSystem(request FSRequest) error {
 
 	return nil
 }
+*/

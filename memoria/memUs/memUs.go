@@ -140,7 +140,6 @@ func SinEspacioLibre(limite uint32) bool {
 	CompactarMemoria()
 	return true
 }
-
 func CompactarMemoria() {
 	ocupados := funcs.EspaciosOcupados()
 	ocupados_bytes := funcs.EspaciosOcupadosEnRAM(ocupados)

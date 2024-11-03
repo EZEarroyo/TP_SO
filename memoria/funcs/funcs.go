@@ -145,3 +145,21 @@ func MoverRAM(particionNueva globals.Type_TablaParticiones, particionVieja globa
 func InsertarRAM(particion globals.Type_TablaParticiones, bytes []byte) {
 	copy(globals.MemUs.RAM[int(particion.Base):int(particion.Limite)], bytes)
 }
+
+func ContenidoEnRAM(pid int) []byte {
+	particion := BuscarParticionPorPID(pid)
+	if particion.Pid == -1 {
+		return make([]byte, 0)
+	}
+	return globals.MemUs.RAM[int(particion.Base):int(particion.Limite)]
+}
+func BuscarParticionPorPID(pid int) globals.Type_TablaParticiones {
+	for _, particion := range globals.MemUs.TablaParticiones {
+		if particion.Pid == pid {
+			return particion
+		}
+	}
+	return globals.Type_TablaParticiones{
+		Pid: -1,
+	}
+}
