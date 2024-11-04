@@ -43,13 +43,13 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 
 	limite, resp := memUs.DesocuparParticion(req.Pid)
 	if !resp {
-		commons.ResponderError(w, "Error: No se a encontrado la particion del proceso a eliminar")
+		commons.ResponderError(w, "Error: No se a encontrado la Particion del Proceso")
 		return
 	}
 
 	resp = memSis.EliminarEstructuraProceso(req.Pid)
 	if !resp {
-		commons.ResponderError(w, "Error: No se a encontrado la estructura en Memoria de Sistema a eliminar")
+		commons.ResponderError(w, "Error: No se a encontrado la estructura en Memoria de Sistema del Proceso")
 		memUs.AsignarParticion(limite, req.Pid)
 		return
 	}
@@ -57,6 +57,20 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
+func Handler_FinalizarHilo(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Paquete_PidTid
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+
+	res := memSis.EliminarEstructuraHilo(req.Pid, req.Tid)
+	if res != "" {
+		commons.ResponderError(w, res)
+		return
+	}
+
+	w.WriteHeader(http.StatusOK)
+}
 func Handler_DumpMemory(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Paquete_PidTid
 	if commons.DecodificarJSON(w, r, &req) != nil {
@@ -75,23 +89,7 @@ func Handler_DumpMemory(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-// FALTA IMPLEMENTAR
-
-func Handler_FinalizarHilo(w http.ResponseWriter, r *http.Request) {
-	var req globalvar.Paquete_PidTid
-	if commons.DecodificarJSON(w, r, &req) != nil {
-		return
-	}
-
-	//resp := LiberarEstructurasHilo(req.Pid, req.Tid)
-	resp := true
-
-	if resp {
-		w.WriteHeader(http.StatusOK)
-	} else {
-		w.WriteHeader(http.StatusInternalServerError)
-	}
-}
+// FALTA IMPLEMENTAR O DAR OK
 
 // ------------- CPU --------------\\
 
