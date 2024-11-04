@@ -68,6 +68,7 @@ func Handler_InicializarHilo(w http.ResponseWriter, r *http.Request) {
 		commons.ResponderError(w, res)
 		return
 	}
+	log.Println("Se creo la estructura del hilo %d, pid %d", req.Tid, req.Pid)
 	w.WriteHeader(http.StatusOK)
 }
 

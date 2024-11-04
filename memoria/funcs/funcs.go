@@ -176,8 +176,11 @@ func BuscarEstructuraHilo(i int, tid int) int {
 }
 
 func LeerArchivoPseudocodigo(filename string) []string {
-	log.Println("Buscando archivo en: '../the-last-of-c-pruebas-main/" + filename + "'")
 	bytes, err := os.ReadFile("../the-last-of-c-pruebas-main/" + filename)
+	if err != nil {
+		return make([]string, 0)
+	}
+	/* ME DEJO ESTO POR LAS DUDAS PERO CON ../ FUNCIONO
 	if err != nil {
 		log.Println("Buscando archivo en: '/the-last-of-c-pruebas-main/" + filename + "'")
 		bytes, err = os.ReadFile("/the-last-of-c-pruebas-main/" + filename)
@@ -191,9 +194,7 @@ func LeerArchivoPseudocodigo(filename string) []string {
 			}
 		}
 	}
-	if err != nil {
-		bytes = []byte("SET DX 0\nSET AX 1\nTHREAD_CREATE PLANI_THREAD 6\nSUM DX AX\nTHREAD_CREATE PLANI_THREAD 5\nSUM DX AX\nTHREAD_CREATE PLANI_THREAD 5\nSUM DX AX\nTHREAD_CREATE PLANI_THREAD 6\nSUM DX AX\nTHREAD_JOIN 4\nPROCESS_EXIT")
-	}
+	*/
 	content := string(bytes)
 	return strings.Split(content, "\n")
 }

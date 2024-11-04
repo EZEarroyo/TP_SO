@@ -88,10 +88,15 @@ func CrearHilo(proceso *globals.Pcb, prioridad int, filename string) {
 		Pcb:       proceso,
 		Filename:  filename,
 	}
-	proceso.Tids = append(proceso.Tids, nuevoHilo)
-	proceso.ContadorTids++
-	planCorto.InsertarHiloReady(nuevoHilo)
-	globals.LogMin("crearHilo", nuevoHilo.Pcb.Pid, nuevoHilo.Tid, "")
+	if apisSend.InicializarHiloMem(*nuevoHilo) {
+		log.Println("Hilo Inicializado")
+		proceso.Tids = append(proceso.Tids, nuevoHilo)
+		proceso.ContadorTids++
+		planCorto.InsertarHiloReady(nuevoHilo)
+		globals.LogMin("crearHilo", nuevoHilo.Pcb.Pid, nuevoHilo.Tid, "")
+		return
+	}
+	log.Println("No se pudo inicializar el hilo")
 }
 
 func FinalizarHilo(pid int, tid int, informar bool) {
