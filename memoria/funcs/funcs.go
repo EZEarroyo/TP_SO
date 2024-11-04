@@ -154,3 +154,22 @@ func BuscarParticionPorPID(pid int) globals.Type_TablaParticiones {
 		Pid: -1,
 	}
 }
+
+// ------------- MANEJO MEMORIA SISTEMA --------------\\
+
+func BuscarEstructuraProceso(pid int) int {
+	for i, pcb := range globals.MemSis {
+		if pcb.Pid == pid {
+			return i
+		}
+	}
+	return -1
+}
+func BuscarEstructuraHilo(i int, tid int) int {
+	for j, tcb := range globals.MemSis[i].Hilos {
+		if tcb.Tid == tid {
+			return j
+		}
+	}
+	return -1
+}

@@ -51,6 +51,7 @@ type Type_MemSis_Contexto struct {
 type Type_MemSis_Thread struct {
 	Tid          int
 	Estado       string
+	Prioridad    int
 	Pseudocodigo string
 	Registros    globalvar.Registros
 }
