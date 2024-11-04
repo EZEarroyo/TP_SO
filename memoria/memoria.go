@@ -8,6 +8,7 @@ import (
 
 	"github.com/sisoputnfrba/tp-golang/memoria/apis"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
+	"github.com/sisoputnfrba/tp-golang/memoria/memUs"
 	"github.com/sisoputnfrba/tp-golang/memoria/utils"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 )
@@ -27,7 +28,7 @@ func main() {
 	//DevolverContexto
 	//mux.HandleFunc("/devolverContexto", utils.DevolverContexto)
 	mux.HandleFunc("POST /SolicitudContexto", apis.SolicitudContexto)
-	mux.HandleFunc("POST /SegmentationFault", utils.DevolverContexto)
+	//mux.HandleFunc("POST /SegmentationFault", utils.DevolverContexto)
 
 	// Instrucciones
 	mux.HandleFunc("/pedido_instruccion", utils.DevolverInstruccionACPU) //cambiar a pedido_instruccion
@@ -51,6 +52,8 @@ func main() {
 	log.Printf("El módulo memoria está a la escucha en el puerto %s", port)
 
 	commons.EnviarMensaje("127.0.0.1", 8001, "msj desde memoria")
+	memUs.InitRAM()
 
 	wg.Wait()
+
 }

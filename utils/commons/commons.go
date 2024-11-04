@@ -207,7 +207,7 @@ func EnviarPaqueteYEsperar[tipoPaquete any, tipoRespuesta any](paquete tipoPaque
 			if err != nil {
 				log.Printf("Error enviando paquete a ip:%s puerto:%d -- Error: %s", ip, port, err.Error())
 			}
-			log.Printf("Respuesta sobre el paquete enviado: %s", resp.Status)
+			log.Printf("Respuesta sobre el paquete enviado: %s %d", resp.Status, port)
 
 			var respuesta tipoRespuesta
 			err2 := json.NewDecoder(resp.Body).Decode(&respuesta)
@@ -237,13 +237,14 @@ func EnviarPaqueteYEsperarOK[tipoPaquete any](paquete tipoPaquete, modulo string
 			if err != nil {
 				log.Printf("Error al formatear el paquete: %s", err.Error())
 			}
-
+			log.Printf("Enviando paquete a ip:%s puerto:%d url:%s", ip, port, url)
 			url := fmt.Sprintf("http://%s:%d/%s", ip, port, url)
+
 			resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
 			if err != nil {
 				log.Printf("Error enviando paquete a ip:%s puerto:%d -- Error: %s", ip, port, err.Error())
 			}
-			log.Printf("Respuesta sobre el paquete enviado: %s", resp.Status)
+			log.Printf(" Respuesta sobre el paquete enviado: %s %d", resp.Status, port)
 
 			return resp.StatusCode == http.StatusOK
 		}

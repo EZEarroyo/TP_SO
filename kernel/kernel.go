@@ -4,16 +4,21 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/apis"
 	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
+	"github.com/sisoputnfrba/tp-golang/kernel/planLargo"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 )
 
 func main() {
 	var wg sync.WaitGroup
+	arg1 := os.Args[1]
+	arg2 := os.Args[2]
+	arg2int := commons.StrToInt(arg2)
 
 	// Inicializa el log y el config
 	globals.Config = commons.InstanciarPaths[globals.ModuleConfig]()
@@ -42,22 +47,15 @@ func main() {
 
 	// Testing
 	mux.HandleFunc("GET /mostrarColas", apisSend.MostrarColas)
-	//mux.HandleFunc("POST /Respondiendo", apisSend.Respondiendo)
 
 	// Inicio //
-
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
 	go commons.LevantarServidor(port, mux, &wg)
 
 	log.Printf("El módulo kernel está a la escucha en el puerto %s", port)
 
-	//commons.EnviarMensaje("127.0.0.1", 8001, "msj desde kernel")
-	//commons.EnviarMensaje("127.0.0.1", 8004, "msj desde kernel")
+	planLargo.CrearProceso(arg1, arg2int, 1)
 
-	// Testing
-	//go apisSend.TestingRespuestas()
-
-	//go PlanificadorLargo()
 	wg.Wait()
 }

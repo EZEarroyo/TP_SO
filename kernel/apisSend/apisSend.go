@@ -57,24 +57,40 @@ func DesalojarHilo(motivo string) {
 }
 
 // TESTING
+type MostrarColas_ struct {
+	New      int `json:"new"`
+	Ready    int `json:"ready"`
+	Blocked  int `json:"blocked"`
+	Finished int `json:"finished"`
+}
+
 func MostrarColas(w http.ResponseWriter, r *http.Request) {
-	respuesta, err := json.Marshal(map[string]interface{}{
-		"ready":    globals.ColaReady,
-		"blocked":  globals.ColaBlock,
-		"running":  globals.ColaExec,
-		"finished": globals.ColaExit,
-	})
+	colas := MostrarColas_{
+		New:      len(globals.ColaNew),
+		Ready:    len(globals.ColaReady),
+		Blocked:  len(globals.ColaBlock),
+		Finished: len(globals.ColaExit),
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+
+	respuesta, err := json.Marshal(colas)
 	if err != nil {
 		http.Error(w, "Error al codificar los datos como JSON", http.StatusInternalServerError)
 		return
 	}
+
 	w.WriteHeader(http.StatusOK)
-	w.Write(respuesta)
+	if _, err := w.Write(respuesta); err != nil {
+		log.Printf("Error al escribir la respuesta: %v", err)
+		return
+	}
+
 	log.Printf("ColaNew: %d", len(globals.ColaNew))
 	log.Printf("ColaReady: %d", len(globals.ColaReady))
 	log.Printf("ColaBlock: %d", len(globals.ColaBlock))
 	log.Printf("ColaExit: %d", len(globals.ColaExit))
-
+	log.Printf("ColaExec: %v", globals.ColaExec)
 }
 
 /*
