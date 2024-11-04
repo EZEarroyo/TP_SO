@@ -41,7 +41,7 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := memUs.DesocuparParticion(req.Pid)
+	limite, resp := memUs.DesocuparParticion(req.Pid)
 	if !resp {
 		commons.ResponderError(w, "Error: No se a encontrado la particion del proceso a eliminar")
 		return
@@ -50,6 +50,7 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 	resp = memSis.EliminarEstructuraProceso(req.Pid)
 	if !resp {
 		commons.ResponderError(w, "Error: No se a encontrado la estructura en Memoria de Sistema a eliminar")
+		memUs.AsignarParticion(limite, req.Pid)
 		return
 	}
 

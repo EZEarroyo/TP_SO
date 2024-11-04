@@ -93,7 +93,7 @@ func AsignarWorst(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_
 
 // ------------- Finalizar Proceso --------------\\
 
-func DesocuparParticion(pid int) bool {
+func DesocuparParticion(pid int) (uint32, bool) {
 	espacio := globals.Type_EspacioLibre{Indice: -1}
 	for i := 0; i < len(globals.MemUs.TablaParticiones); i++ {
 		if globals.MemUs.TablaParticiones[i].Pid == pid {
@@ -105,8 +105,9 @@ func DesocuparParticion(pid int) bool {
 		}
 	}
 	if espacio.Indice == -1 {
-		return false
+		return 0, false
 	}
+	limite := espacio.Limite
 	if globals.Config.Scheme == "DINAMICAS" {
 		lista := funcs.EspaciosLibres()
 		for _, hueco := range lista {
@@ -118,7 +119,7 @@ func DesocuparParticion(pid int) bool {
 			}
 		}
 	}
-	return true
+	return limite, true
 }
 
 // ------------- Adicional --------------\\
