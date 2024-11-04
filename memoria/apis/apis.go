@@ -41,14 +41,17 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := memUs.FinalizarProceso(req.Pid)
-
+	resp := memUs.DesocuparParticion(req.Pid)
 	if !resp {
-		w.WriteHeader(http.StatusInternalServerError)
+		commons.ResponderError(w, "Error: No se a encontrado la particion del proceso a eliminar")
 		return
 	}
 
-	// Borra Memoria en sistema (Parte HILOS)
+	resp = memSis.EliminarEstructuraProceso(req.Pid)
+	if !resp {
+		commons.ResponderError(w, "Error: No se a encontrado la estructura en Memoria de Sistema a eliminar")
+		return
+	}
 
 	w.WriteHeader(http.StatusOK)
 }

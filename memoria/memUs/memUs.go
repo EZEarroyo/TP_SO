@@ -93,7 +93,7 @@ func AsignarWorst(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_
 
 // ------------- Finalizar Proceso --------------\\
 
-func FinalizarProceso(pid int) bool {
+func DesocuparParticion(pid int) bool {
 	espacio := globals.Type_EspacioLibre{Indice: -1}
 	for i := 0; i < len(globals.MemUs.TablaParticiones); i++ {
 		if globals.MemUs.TablaParticiones[i].Pid == pid {
@@ -181,8 +181,8 @@ func JuntarParticiones(h1 globals.Type_EspacioLibre, h2 globals.Type_EspacioLibr
 		nuevaParticion.Base = h2.Base
 		nuevaParticion.Limite = h1.Limite
 	}
-	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h1.Indice], globals.MemUs.TablaParticiones[h1.Indice:]...)
-	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h2.Indice-1], globals.MemUs.TablaParticiones[h2.Indice-1:]...)
+	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h1.Indice], globals.MemUs.TablaParticiones[h1.Indice+1:]...)
+	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h2.Indice-1], globals.MemUs.TablaParticiones[h2.Indice:]...)
 	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, nuevaParticion)
 
 	return globals.Type_EspacioLibre{
