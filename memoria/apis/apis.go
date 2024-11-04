@@ -49,11 +49,25 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 
 	resp = memSis.EliminarEstructuraProceso(req.Pid)
 	if !resp {
-		commons.ResponderError(w, "Error: No se a encontrado la estructura en Memoria de Sistema del Proceso")
+		commons.ResponderError(w, "Error: No se a encontrado la estructura del Proceso en Memoria de Sistema")
 		memUs.AsignarParticion(limite, req.Pid)
 		return
 	}
 
+	w.WriteHeader(http.StatusOK)
+}
+
+func Handler_InicializarHilo(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Paquete_CrearHilo
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+	res := memSis.CrearEstructuraHilo(req.Pid, req.Tid, req.Prioridad, req.Filename)
+
+	if res != "" {
+		commons.ResponderError(w, res)
+		return
+	}
 	w.WriteHeader(http.StatusOK)
 }
 

@@ -60,6 +60,12 @@ type Paquete_Tamanio struct {
 	Pid     int `json:"pid"`
 	Tamanio int `json:"tamanio"`
 }
+type Paquete_CrearHilo struct {
+	Pid       int
+	Tid       int
+	Prioridad int
+	Filename  string
+}
 
 // ------------ Structs MEMORIA-FILESYSTEM -----------\\
 

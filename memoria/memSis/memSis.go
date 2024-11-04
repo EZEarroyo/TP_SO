@@ -30,36 +30,46 @@ func EliminarEstructuraProceso(pid int) bool {
 	return false
 }
 
-func CrearEstructuraHilo(pid int, tid int, prio int, pseudo string) string {
-	/*
-		globals.MemSis = append(globals.MemSis, globals.Type_MemSis_Contexto{
-			Pid:    particion.Pid,
-			Estado: "NEW",
-			Base:   particion.Base,
-			Limite: particion.Limite,
-			Hilos:  make([]globals.Type_MemSis_Thread, 0),
-		})
-	*/
+func CrearEstructuraHilo(pid int, tid int, prio int, filename string) string {
 	i := funcs.BuscarEstructuraProceso(pid)
 	if i == -1 {
-		return "Error: No se a encontrado la estructura en Memoria de Sistema del Proceso"
+		return "Error: No se a encontrado la estructura del Proceso en Memoria de Sistema"
 	}
-	globals.MemSis[i].Hilos = append(globals.MemSis[i].Hilos, globals.Type_MemSis_Thread{
+
+	tcb := globals.Type_MemSis_Thread{
 		Tid:       tid,
 		Estado:    "READY",
 		Prioridad: prio,
-	})
+		Registros: globals.Registros{
+			PC: 0,
+			AX: 0,
+			BX: 0,
+			CX: 0,
+			DX: 0,
+			EX: 0,
+			FX: 0,
+			GX: 0,
+			HX: 0,
+		},
+	}
+
+	tcb.Pseudocodigo = funcs.LeerArchivoPseudocodigo(filename)
+	if len(tcb.Pseudocodigo) == 0 {
+		return "Error: No se a podido leer el archivo de pseudocodigo " + filename
+	}
+
+	globals.MemSis[i].Hilos = append(globals.MemSis[i].Hilos, tcb)
 	return ""
 }
 
 func EliminarEstructuraHilo(pid int, tid int) string {
 	i := funcs.BuscarEstructuraProceso(pid)
 	if i == -1 {
-		return "Error: No se a encontrado la estructura en Memoria de Sistema del Proceso"
+		return "Error: No se a encontrado la estructura del Proceso en Memoria de Sistema"
 	}
 	j := funcs.BuscarEstructuraHilo(i, tid)
 	if j == -1 {
-		return "Error: No se a encontrado la estructura en Memoria de Sistema del Hilo"
+		return "Error: No se a encontrado la estructura del Hilo en Memoria de Sistema"
 	}
 	if len(globals.MemSis[i].Hilos) == 1 {
 		globals.MemSis[i].Hilos = make([]globals.Type_MemSis_Thread, 0)

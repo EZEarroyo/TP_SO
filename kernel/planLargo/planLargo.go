@@ -11,14 +11,13 @@ import (
 
 //----------------- PROCESOS ----------------\\
 
-func CrearProceso(path string, tamanio int, prioridad int) {
+func CrearProceso(filename string, tamanio int, prioridad int) {
 	nuevoProceso := &globals.Pcb{
 		Pid:          globals.ContProcesos,
 		ContadorTids: 0,
 		Tids:         []*globals.Tcb{},
 		Mutexs:       []globals.Mutex_type{},
 		Estado:       "NEW",
-		Path:         path,
 	}
 	globals.ContProcesos++
 
@@ -28,8 +27,8 @@ func CrearProceso(path string, tamanio int, prioridad int) {
 	globals.LogMin("crearProc", nuevoProceso.Pid, 0, "")
 
 	if len(globals.ColaNew) == 0 {
-		if apisSend.SolicitarMemoria(tamanio, nuevoProceso.Pid) {
-			CrearHilo(nuevoProceso, prioridad, nuevoProceso.Path)
+		if apisSend.InicializarProcesoMem(tamanio, nuevoProceso.Pid) {
+			CrearHilo(nuevoProceso, prioridad, filename)
 			return
 		}
 	}
@@ -39,6 +38,7 @@ func CrearProceso(path string, tamanio int, prioridad int) {
 		Pcb:            nuevoProceso,
 		PrioridadHilo0: prioridad,
 		Tamanio:        tamanio,
+		Filename:       filename,
 	}
 	globals.Mutex_ColaNew.Lock()
 	globals.ColaNew = append(globals.ColaNew, x)
@@ -49,7 +49,7 @@ func CrearProceso(path string, tamanio int, prioridad int) {
 }
 
 func FinalizarProceso(pid int) {
-	if apisSend.InformarMemoriaProceso(pid) {
+	if apisSend.FinalizarProcesoMem(pid) {
 		for i, cola := range globals.ColaProcesos {
 			if cola.Pid == pid {
 				for _, hilo := range globals.ColaProcesos[i].Tids {
@@ -68,25 +68,25 @@ func FinalizarProceso(pid int) {
 
 func ActualizarNew() {
 	if len(globals.ColaNew) > 0 {
-		if apisSend.SolicitarMemoria(globals.ColaNew[0].Tamanio, globals.ColaNew[0].Pcb.Pid) {
+		if apisSend.InicializarProcesoMem(globals.ColaNew[0].Tamanio, globals.ColaNew[0].Pcb.Pid) {
 			var nuevoProceso *globals.NewProc
 			globals.Mutex_ColaNew.Lock()
 			nuevoProceso, globals.ColaNew = globals.ColaNew[0], globals.ColaNew[1:]
 			globals.Mutex_ColaNew.Unlock()
-			CrearHilo(nuevoProceso.Pcb, nuevoProceso.PrioridadHilo0, nuevoProceso.Pcb.Path)
+			CrearHilo(nuevoProceso.Pcb, nuevoProceso.PrioridadHilo0, nuevoProceso.Filename)
 		}
 	}
 }
 
 //----------------- HILOS ----------------\\
 
-func CrearHilo(proceso *globals.Pcb, prioridad int, path string) {
+func CrearHilo(proceso *globals.Pcb, prioridad int, filename string) {
 	nuevoHilo := &globals.Tcb{
 		Tid:       proceso.ContadorTids,
 		Prioridad: prioridad,
 		Estado:    "READY",
 		Pcb:       proceso,
-		Path:      path,
+		Filename:  filename,
 	}
 	proceso.Tids = append(proceso.Tids, nuevoHilo)
 	proceso.ContadorTids++
@@ -97,7 +97,7 @@ func CrearHilo(proceso *globals.Pcb, prioridad int, path string) {
 func FinalizarHilo(pid int, tid int, informar bool) {
 	var avisoMem bool
 	if informar {
-		avisoMem = apisSend.InformarMemoriaHilo(pid, tid)
+		avisoMem = apisSend.FinalizarHiloMem(pid, tid)
 	} else {
 		avisoMem = true
 	}

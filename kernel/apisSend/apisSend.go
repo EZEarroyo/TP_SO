@@ -12,7 +12,7 @@ import (
 
 //---------------------- MEMORIA ----------------------\\
 
-func InformarMemoriaProceso(pid int) bool {
+func FinalizarProcesoMem(pid int) bool {
 	paquete := globalvar.Paquete_Pid{
 		Pid: pid,
 	}
@@ -20,7 +20,7 @@ func InformarMemoriaProceso(pid int) bool {
 	return res
 }
 
-func InformarMemoriaHilo(pid int, tid int) bool {
+func FinalizarHiloMem(pid int, tid int) bool {
 	paquete := globalvar.Paquete_PidTid{
 		Pid: pid,
 		Tid: tid,
@@ -29,12 +29,22 @@ func InformarMemoriaHilo(pid int, tid int) bool {
 	return res
 }
 
-func SolicitarMemoria(tamanio int, pid int) bool {
+func InicializarProcesoMem(tamanio int, pid int) bool {
 	paquete := globalvar.Paquete_Tamanio{
 		Tamanio: tamanio,
 		Pid:     pid,
 	}
 	res := commons.EnviarPaqueteYEsperarOK[globalvar.Paquete_Tamanio](paquete, "MEMORIA", "InicializarProceso")
+	return res
+}
+func InicializarHiloMem(hilo globals.Tcb) bool {
+	paquete := globalvar.Paquete_CrearHilo{
+		Pid:       hilo.Pcb.Pid,
+		Tid:       hilo.Tid,
+		Prioridad: hilo.Prioridad,
+		Filename:  hilo.Filename,
+	}
+	res := commons.EnviarPaqueteYEsperarOK[globalvar.Paquete_CrearHilo](paquete, "MEMORIA", "InicializarHilo")
 	return res
 }
 

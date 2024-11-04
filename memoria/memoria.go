@@ -38,6 +38,7 @@ func main() {
 	// Kernel
 	mux.HandleFunc("POST /InicializarProceso", apis.Handler_InicializarProceso)
 	mux.HandleFunc("POST /FinalizarProceso", apis.Handler_FinalizarProceso)
+	mux.HandleFunc("POST /InicializarHilo", apis.Handler_InicializarHilo)
 	mux.HandleFunc("POST /FinalizarHilo", apis.Handler_FinalizarHilo)
 	mux.HandleFunc("POST /DUMP_MEMORY", apis.Handler_DumpMemory)
 

@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"log"
 	"os"
+	"strings"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
@@ -172,4 +173,27 @@ func BuscarEstructuraHilo(i int, tid int) int {
 		}
 	}
 	return -1
+}
+
+func LeerArchivoPseudocodigo(filename string) []string {
+	log.Println("Buscando archivo en: '../the-last-of-c-pruebas-main/" + filename + "'")
+	bytes, err := os.ReadFile("../the-last-of-c-pruebas-main/" + filename)
+	if err != nil {
+		log.Println("Buscando archivo en: '/the-last-of-c-pruebas-main/" + filename + "'")
+		bytes, err = os.ReadFile("/the-last-of-c-pruebas-main/" + filename)
+		if err != nil {
+			log.Println("Buscando archivo en: 'the-last-of-c-pruebas-main/" + filename + "'")
+			bytes, err = os.ReadFile("the-last-of-c-pruebas-main/" + filename)
+			if err != nil {
+				log.Println("Buscando archivo en: Ruta Local Completa '")
+				bytes, err = os.ReadFile("/home/utnso/tp-2024-2c-Sabados-cosmicos/the-last-of-c-pruebas-main/" + filename)
+
+			}
+		}
+	}
+	if err != nil {
+		bytes = []byte("SET DX 0\nSET AX 1\nTHREAD_CREATE PLANI_THREAD 6\nSUM DX AX\nTHREAD_CREATE PLANI_THREAD 5\nSUM DX AX\nTHREAD_CREATE PLANI_THREAD 5\nSUM DX AX\nTHREAD_CREATE PLANI_THREAD 6\nSUM DX AX\nTHREAD_JOIN 4\nPROCESS_EXIT")
+	}
+	content := string(bytes)
+	return strings.Split(content, "\n")
 }

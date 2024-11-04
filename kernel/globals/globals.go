@@ -30,7 +30,6 @@ type Pcb struct {
 	Tids         []*Tcb
 	Mutexs       []Mutex_type
 	Estado       string
-	Path         string
 }
 type Mutex_type struct {
 	NombreMutex string
@@ -42,13 +41,14 @@ type NewProc struct {
 	Pcb            *Pcb
 	PrioridadHilo0 int
 	Tamanio        int
+	Filename       string
 }
 type Tcb struct {
 	Tid             int    `json:"tid"`
 	Prioridad       int    `json:"prioridad"`
 	Estado          string `json:"estado"`
 	Pcb             *Pcb   `json:"pid"`
-	Path            string `json:"path"`
+	Filename        string `json:"Filename"`
 	HilosBloqueados []*Tcb `json:"hilosbloqueados"`
 }
 type IO_type struct {
