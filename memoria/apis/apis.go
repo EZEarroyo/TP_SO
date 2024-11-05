@@ -30,6 +30,7 @@ func Handler_InicializarProceso(w http.ResponseWriter, r *http.Request) {
 
 	memSis.CrearEstructuraProceso(globals.MemUs.TablaParticiones[i])
 
+	globals.LogMin("proceso", true, req.Pid, 0, make([]string, 0))
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -52,6 +53,7 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	globals.LogMin("proceso", false, req.Pid, 0, make([]string, 0))
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -66,7 +68,7 @@ func Handler_InicializarHilo(w http.ResponseWriter, r *http.Request) {
 		commons.ResponderError(w, res)
 		return
 	}
-	log.Println("Se creo la estructura del hilo %d, pid %d", req.Tid, req.Pid)
+	globals.LogMin("hilo", true, req.Pid, req.Tid, make([]string, 0))
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -81,7 +83,7 @@ func Handler_FinalizarHilo(w http.ResponseWriter, r *http.Request) {
 		commons.ResponderError(w, res)
 		return
 	}
-
+	globals.LogMin("hilo", false, req.Pid, req.Tid, make([]string, 0))
 	w.WriteHeader(http.StatusOK)
 }
 func Handler_DumpMemory(w http.ResponseWriter, r *http.Request) {
@@ -99,6 +101,7 @@ func Handler_DumpMemory(w http.ResponseWriter, r *http.Request) {
 		commons.ResponderError(w, res)
 		return
 	}
+	globals.LogMin("dump", false, req.Pid, req.Tid, make([]string, 0))
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -116,6 +119,7 @@ func Handler_SolicitudContexto(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	globals.LogMin("contexto", false, req.Pid, req.Tid, make([]string, 0))
 	w.WriteHeader(http.StatusOK)
 	commons.ResponderPost[globalvar.ContextoEjecucion](w, contexto)
 }
@@ -135,6 +139,7 @@ func Handler_SolicitudInstruccion(w http.ResponseWriter, r *http.Request) {
 	paquete := globalvar.Paquete_Instruccion{
 		Instruccion: instruccion,
 	}
+	globals.LogMin("instruccion", false, req.Pid, req.Tid, instruccion)
 	w.WriteHeader(http.StatusOK)
 	commons.ResponderPost[globalvar.Paquete_Instruccion](w, paquete)
 }
@@ -152,6 +157,8 @@ func Handler_LeerMemoria(w http.ResponseWriter, r *http.Request) {
 	}
 	paquete := globalvar.LeerMemoriaResponse{Valor: valor}
 
+	// falta tid + Ver como pasamos dir fisica y tamanio
+	//globals.LogMin("instruccion", false, req.Pid, , instruccion)
 	w.WriteHeader(http.StatusOK)
 	commons.ResponderPost[globalvar.LeerMemoriaResponse](w, paquete)
 }
@@ -168,5 +175,7 @@ func Handler_EscribirMemoria(w http.ResponseWriter, r *http.Request) {
 		commons.ResponderError(w, res)
 		return
 	}
+	// falta tid + Ver como pasamos dir fisica y tamanio
+	//globals.LogMin("instruccion", false, req.Pid, , instruccion)
 	w.WriteHeader(http.StatusOK)
 }
