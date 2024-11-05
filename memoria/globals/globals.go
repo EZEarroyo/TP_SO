@@ -1,6 +1,8 @@
 package globals
 
 import (
+	"log"
+	"strconv"
 	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
@@ -97,3 +99,58 @@ var MemSis []Type_MemSis_Contexto = make([]Type_MemSis_Contexto, 0)
 
 // Map que asocia el tid con nombre de archivo
 var InstruccionesHilo = make(map[int]string)
+
+// MOTIVOS: "proceso" -- "hilo" -- "contexto" -- "instruccion" -- "RAM" -- "dump" _____________
+// ESCRITURA = TRUE --> Creación Proc/Hilo, Actualizacion Contexto, Escritura RAM _____________
+// ESCRITURA = FALSE --> Destruccion Proc/Hilo, Solicitud Contexto, Lectura RAM _____________
+// PARAMS: "proceso" --> param[0]= tamanio _____________
+// PARAMS: "instruccion" --> []param= []instruccion _____________
+// PARAMS: "RAM" --> param[0]= DirFisica +++ param[1]= tamanio
+func LogMin(motivo string, escritura bool, pidInt int, tidInt int, params []string) {
+	pid := strconv.Itoa(pidInt)
+	tid := strconv.Itoa(tidInt)
+	var str string
+	switch motivo {
+	case "proceso":
+		str = "## Proceso "
+		if escritura {
+			str = str + "Creado "
+		} else {
+			str = str + "Destruido "
+		}
+		str = str + "-  PID: " + pid + " - Tamaño: " + params[0]
+	case "hilo":
+		str = "## Hilo "
+		if escritura {
+			str = str + "Creado "
+		} else {
+			str = str + "Destruido "
+		}
+		str = str + "- (PID:TID) - (" + pid + ":" + tid + ")"
+	case "contexto":
+		str = "## Contexto "
+		if escritura {
+			str = str + "Actualizado "
+		} else {
+			str = str + "Solicitado "
+		}
+		str = str + "- (PID:TID) - (" + pid + ":" + tid + ")"
+	case "instruccion":
+		str = "## Obtener instrucción - (PID:TID) - (" + pid + ":" + tid + ") - Instrucción:"
+		for _, arg := range params {
+			str = str + " " + arg
+		}
+	case "RAM":
+		str = "## Contexto "
+		if escritura {
+			str = "## Escritura "
+		} else {
+			str = "## Lectura "
+		}
+		str = str + "- (PID:TID) - (" + pid + ":" + tid + ") - Dir. Física: " + params[0] + " - Tamaño: " + params[1]
+	case "dump":
+		str = "## Memory Dump solicitado - (PID:TID) - (" + pid + ":" + tid + ")"
+	}
+
+	log.Println(str)
+}

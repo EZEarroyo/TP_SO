@@ -15,19 +15,6 @@ import (
 // Map que asocia el tid con nombre de archivo
 var InstruccionesHilo = make(map[int]string)
 
-//LOGICA PARA GUARDAR LOS CONTEXTOS DE EJECUCIÓN DE HILOS/PROCESOS (memoria de sistema) en maps (tablas hash)
-
-type ContextoProceso struct {
-	Base   uint32                       `json:"base"`
-	Limite uint32                       `json:"limite"`
-	Hilos  map[int]*globalvar.Registros // La clave del submapa es el TID
-}
-
-// MemoriaDeSistema es un mapa donde la clave es el PID y el valor es el contexto del proceso
-var MemoriaDeSistema = make(map[int]*ContextoProceso)
-
-//TERMINA LOGICA PARA GUARDAR LOS CONTEXTOS DE EJECUCION
-
 func Buscar_instruccion(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
 	var instruccion globalvar.Pedir_instruccion_memoria
@@ -131,38 +118,6 @@ func LeerLineaDeArchivo(filePath string, lineNumber uint32) (string, error) {
 
 }
 
-func DevolverContexto(w http.ResponseWriter, r *http.Request) {
-	var requestData struct {
-		PID int `json:"pid"`
-		TID int `json:"tid"`
-	}
-
-	// Decodificar el cuerpo de la solicitud
-	err := json.NewDecoder(r.Body).Decode(&requestData)
-	if err != nil {
-		http.Error(w, "Solicitud invalida", http.StatusBadRequest)
-		return
-	}
-
-	// SOLO PARA CHECKPOINT 2, despues de checkpoint 2 usar BUSCAR_EN_PATH
-	contexto := buscarContexto(requestData.PID, requestData.TID)
-	if contexto == nil {
-		http.Error(w, "Contexto no encontrado", http.StatusNotFound)
-		return
-	}
-
-	// Serializa el contexto a JSON y envíalo en la respuesta
-	w.Header().Set("Content-Type", "application/json")
-	err = json.NewEncoder(w).Encode(contexto)
-	if err != nil {
-		http.Error(w, "Error serializando JSON", http.StatusInternalServerError)
-		return
-	}
-
-	log.Printf("## PID: %d, TID: %d - Contexto de Ejecución devuelto", requestData.PID, requestData.TID)
-
-}
-
 func DevolverInstruccionACPU(w http.ResponseWriter, r *http.Request) {
 	var requestData struct {
 		Tid int `json:"tid"`
@@ -191,61 +146,5 @@ func DevolverInstruccionACPU(w http.ResponseWriter, r *http.Request) {
 	}
 
 	log.Printf("## PID: %d - Instrucción devuelta", requestData.Tid)
-
-}
-
-// Función para buscar el contexto de ejecución
-func buscarContexto(pid int, tid int) *globalvar.ContextoEjecucion {
-
-	var contexto globalvar.ContextoEjecucion
-
-	contexto.Pid = pid
-	contexto.Tid = tid
-
-	contexto.Registros.Base = MemoriaDeSistema[pid].Base
-	contexto.Registros.Limite = MemoriaDeSistema[pid].Limite
-
-	//modularizar si pinta
-	contexto.Registros.AX = MemoriaDeSistema[pid].Hilos[tid].AX
-	contexto.Registros.BX = MemoriaDeSistema[pid].Hilos[tid].BX
-	contexto.Registros.CX = MemoriaDeSistema[pid].Hilos[tid].CX
-	contexto.Registros.DX = MemoriaDeSistema[pid].Hilos[tid].DX
-	contexto.Registros.EX = MemoriaDeSistema[pid].Hilos[tid].EX
-	contexto.Registros.FX = MemoriaDeSistema[pid].Hilos[tid].FX
-	contexto.Registros.GX = MemoriaDeSistema[pid].Hilos[tid].GX
-	contexto.Registros.HX = MemoriaDeSistema[pid].Hilos[tid].HX
-	contexto.Registros.PC = MemoriaDeSistema[pid].Hilos[tid].PC
-
-	return &contexto
-}
-
-func SegmentationFault(w http.ResponseWriter, r *http.Request) {
-
-	var contexto globalvar.ContextoEjecucion
-
-	// Decodificar el cuerpo de la solicitud
-	err := json.NewDecoder(r.Body).Decode(&contexto)
-	if err != nil {
-		http.Error(w, "Solicitud invalida", http.StatusBadRequest)
-		return
-	}
-
-	ActualizarContextoHilo(contexto)
-}
-
-func ActualizarContextoHilo(unContexto globalvar.ContextoEjecucion) {
-
-	MemoriaDeSistema[unContexto.Pid].Base = unContexto.Registros.Base
-	MemoriaDeSistema[unContexto.Pid].Limite = unContexto.Registros.Limite
-
-	MemoriaDeSistema[unContexto.Pid].Hilos[unContexto.Tid].AX = unContexto.Registros.AX
-	MemoriaDeSistema[unContexto.Pid].Hilos[unContexto.Tid].BX = unContexto.Registros.BX
-	MemoriaDeSistema[unContexto.Pid].Hilos[unContexto.Tid].CX = unContexto.Registros.CX
-	MemoriaDeSistema[unContexto.Pid].Hilos[unContexto.Tid].DX = unContexto.Registros.DX
-	MemoriaDeSistema[unContexto.Pid].Hilos[unContexto.Tid].EX = unContexto.Registros.EX
-	MemoriaDeSistema[unContexto.Pid].Hilos[unContexto.Tid].FX = unContexto.Registros.FX
-	MemoriaDeSistema[unContexto.Pid].Hilos[unContexto.Tid].GX = unContexto.Registros.GX
-	MemoriaDeSistema[unContexto.Pid].Hilos[unContexto.Tid].HX = unContexto.Registros.HX
-	MemoriaDeSistema[unContexto.Pid].Hilos[unContexto.Tid].PC = unContexto.Registros.PC
 
 }

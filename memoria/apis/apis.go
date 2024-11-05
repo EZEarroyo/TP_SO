@@ -3,9 +3,11 @@ package apis
 import (
 	"log"
 	"net/http"
+	"strconv"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/apisSend"
 	"github.com/sisoputnfrba/tp-golang/memoria/cpu"
+	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/memSis"
 	"github.com/sisoputnfrba/tp-golang/memoria/memUs"
@@ -30,6 +32,9 @@ func Handler_InicializarProceso(w http.ResponseWriter, r *http.Request) {
 
 	memSis.CrearEstructuraProceso(globals.MemUs.TablaParticiones[i])
 
+	tamLog := make([]string, 0)
+	tamLog = append(tamLog, strconv.Itoa(req.Tamanio))
+	globals.LogMin("proceso", true, req.Pid, 0, tamLog)
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -38,6 +43,9 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
+	particion := funcs.BuscarParticionPorPID(req.Pid)
+	tamLog := make([]string, 0)
+	tamLog = append(tamLog, strconv.Itoa(int(particion.Limite-particion.Base)))
 
 	limite, resp := memUs.DesocuparParticion(req.Pid)
 	if !resp {
@@ -52,6 +60,7 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	globals.LogMin("proceso", false, req.Pid, 0, tamLog)
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -66,7 +75,7 @@ func Handler_InicializarHilo(w http.ResponseWriter, r *http.Request) {
 		commons.ResponderError(w, res)
 		return
 	}
-	log.Println("Se creo la estructura del hilo %d, pid %d", req.Tid, req.Pid)
+	globals.LogMin("hilo", true, req.Pid, req.Tid, make([]string, 0))
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -81,7 +90,7 @@ func Handler_FinalizarHilo(w http.ResponseWriter, r *http.Request) {
 		commons.ResponderError(w, res)
 		return
 	}
-
+	globals.LogMin("hilo", false, req.Pid, req.Tid, make([]string, 0))
 	w.WriteHeader(http.StatusOK)
 }
 func Handler_DumpMemory(w http.ResponseWriter, r *http.Request) {
@@ -99,52 +108,27 @@ func Handler_DumpMemory(w http.ResponseWriter, r *http.Request) {
 		commons.ResponderError(w, res)
 		return
 	}
+	globals.LogMin("dump", false, req.Pid, req.Tid, make([]string, 0))
 	w.WriteHeader(http.StatusOK)
 }
 
 // ------------- CPU --------------\\
 
-func SolicitudContexto(w http.ResponseWriter, r *http.Request) {
+func Handler_SolicitudContexto(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Paquete_PidTid
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 
-	go cpu.EnviarContexto(req.Pid, req.Tid)
-
-	w.WriteHeader(http.StatusOK)
-}
-
-func Handler_LeerMemoria(w http.ResponseWriter, r *http.Request) {
-	var req globalvar.LeerMemoriaRequest
-	if commons.DecodificarJSON(w, r, &req) != nil {
-		return
-	}
-
-	valor, err := cpu.LeerRAM_Instruccion(req.Pid, req.Direccion)
+	contexto, err := cpu.DevolverContexto(req.Pid, req.Tid)
 	if err != "" {
 		commons.ResponderError(w, err)
 		return
 	}
-	paquete := globalvar.LeerMemoriaResponse{Valor: valor}
 
+	globals.LogMin("contexto", false, req.Pid, req.Tid, make([]string, 0))
 	w.WriteHeader(http.StatusOK)
-	commons.ResponderPost[globalvar.LeerMemoriaResponse](w, paquete)
-}
-
-func Handler_EscribirMemoria(w http.ResponseWriter, r *http.Request) {
-	var req globalvar.EscribirMemoriaRequest
-	if commons.DecodificarJSON(w, r, &req) != nil {
-		return
-	}
-
-	res := cpu.EscribirEnRAM_Instruccion(req.Pid, req.Direccion, req.Valor)
-
-	if res != "" {
-		commons.ResponderError(w, res)
-		return
-	}
-	w.WriteHeader(http.StatusOK)
+	commons.ResponderPost[globalvar.ContextoEjecucion](w, contexto)
 }
 
 func Handler_SolicitudInstruccion(w http.ResponseWriter, r *http.Request) {
@@ -162,6 +146,55 @@ func Handler_SolicitudInstruccion(w http.ResponseWriter, r *http.Request) {
 	paquete := globalvar.Paquete_Instruccion{
 		Instruccion: instruccion,
 	}
+	globals.LogMin("instruccion", false, req.Pid, req.Tid, instruccion)
 	w.WriteHeader(http.StatusOK)
 	commons.ResponderPost[globalvar.Paquete_Instruccion](w, paquete)
 }
+
+func Handler_LeerMemoria(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.LeerMemoriaRequest
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+
+	valor, err := cpu.LeerRAM_Instruccion(req.Pid, req.Direccion)
+	if err != "" {
+		commons.ResponderError(w, err)
+		return
+	}
+	paquete := globalvar.LeerMemoriaResponse{Valor: valor}
+
+	// falta tid + Ver como pasamos dir fisica y tamanio
+	//globals.LogMin("instruccion", false, req.Pid, , instruccion)
+	w.WriteHeader(http.StatusOK)
+	commons.ResponderPost[globalvar.LeerMemoriaResponse](w, paquete)
+}
+
+func Handler_EscribirMemoria(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.EscribirMemoriaRequest
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+
+	res := cpu.EscribirEnRAM_Instruccion(req.Pid, req.Direccion, req.Valor)
+
+	if res != "" {
+		commons.ResponderError(w, res)
+		return
+	}
+	// falta tid + Ver como pasamos dir fisica y tamanio
+	//globals.LogMin("instruccion", false, req.Pid, , instruccion)
+	w.WriteHeader(http.StatusOK)
+}
+
+func SegmentationFault(w http.ResponseWriter, r *http.Request) {
+
+	var contexto globalvar.ContextoEjecucion
+	if commons.DecodificarJSON(w, r, &contexto) != nil {
+		return
+	}
+
+	funcs.ActualizarContextoHilo(contexto)
+}
+
+
