@@ -23,6 +23,9 @@ type PaqueteError struct {
 type Instruccion struct {
 	Instruccion string `json:"instruccion"`
 }
+type Paquete_Instruccion struct {
+	Instruccion []string `json:"instruccion"`
+}
 
 type Pedir_instruccion_memoria struct {
 	Pid             int    `json:"pid"`

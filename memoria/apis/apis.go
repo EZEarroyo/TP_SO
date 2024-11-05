@@ -1,13 +1,11 @@
 package apis
 
 import (
-	"encoding/json"
 	"log"
 	"net/http"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/apisSend"
 	"github.com/sisoputnfrba/tp-golang/memoria/cpu"
-	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/memSis"
 	"github.com/sisoputnfrba/tp-golang/memoria/memUs"
@@ -143,32 +141,22 @@ func Crear_proceso(w http.ResponseWriter, r *http.Request) {
 
 }
 */
-func Buscar_instruccion(w http.ResponseWriter, r *http.Request) {
-	var instruccion globalvar.Pedir_instruccion_memoria
-
-	err := commons.DecodificarJSON(w, r, &instruccion)
+func SolicitudInstruccion(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Pedir_instruccion_memoria
+	err := commons.DecodificarJSON(w, r, &req)
 	if err != nil {
 		return
 	}
 
-	instruccionPath, err := funcs.Buscar_en_path(instruccion)
+	instruccion, err2 := cpu.BuscarInstruccion(req.Pid, req.Tid, req.Program_counter)
 
-	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		w.Write([]byte("Error al buscar instruccion"))
+	if len(instruccion) == 0 {
+		commons.ResponderError(w, err2)
 		return
 	}
-
-	resp := globalvar.Instruccion{
-		Instruccion: instruccionPath,
+	paquete := globalvar.Paquete_Instruccion{
+		Instruccion: instruccion,
 	}
-
-	respuesta, err := json.Marshal(resp)
-	if err != nil {
-		log.Printf("Error codificando mensaje: %s", err.Error())
-	}
-
 	w.WriteHeader(http.StatusOK)
-	w.Write(respuesta)
-
+	commons.ResponderPost[globalvar.Paquete_Instruccion](w, paquete)
 }

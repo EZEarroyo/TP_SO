@@ -33,7 +33,8 @@ func main() {
 	// Instrucciones
 	mux.HandleFunc("/pedido_instruccion", utils.DevolverInstruccionACPU) //cambiar a pedido_instruccion
 
-	// Memory dump
+	// CPU
+	mux.HandleFunc("POST /SolicitudInstruccion", apis.SolicitudInstruccion)
 
 	// Kernel
 	mux.HandleFunc("POST /InicializarProceso", apis.Handler_InicializarProceso)
