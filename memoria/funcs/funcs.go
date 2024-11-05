@@ -252,3 +252,17 @@ func ContextoMemToCpu(i int, j int) globalvar.ContextoEjecucion {
 		},
 	}
 }
+
+func ContextoCpuToMem(contexto globalvar.ContextoEjecucion) globals.Registros {
+	return globals.Registros{
+		PC: contexto.Registros.PC,
+		AX: contexto.Registros.AX,
+		BX: contexto.Registros.BX,
+		CX: contexto.Registros.CX,
+		DX: contexto.Registros.DX,
+		EX: contexto.Registros.EX,
+		FX: contexto.Registros.FX,
+		GX: contexto.Registros.GX,
+		HX: contexto.Registros.HX,
+	}
+}
