@@ -103,6 +103,34 @@ func MostrarColas(w http.ResponseWriter, r *http.Request) {
 	log.Printf("ColaExec: %v", globals.ColaExec)
 }
 
+func MostrarColasLocal() {
+
+	new := make([]globals.NewProc, 0)
+	for _, hilo := range globals.ColaNew {
+		new = append(new, *hilo)
+	}
+	ready := make([]globals.Tcb, 0)
+	for _, hilo := range globals.ColaReady {
+		ready = append(ready, *hilo)
+	}
+	block := make([]globals.Tcb, 0)
+	for _, hilo := range globals.ColaBlock {
+		block = append(block, *hilo)
+	}
+	exit := make([]globals.Tcb, 0)
+	for _, hilo := range globals.ColaExit {
+		exit = append(exit, *hilo)
+	}
+	log.Println("")
+	log.Printf("ColaNew[%d]: %v", len(globals.ColaNew), new)
+	log.Printf("ColaReady[%d]: %v", len(globals.ColaReady), ready)
+	log.Printf("ColaBlock[%d]: %v", len(globals.ColaBlock), block)
+	log.Printf("ColaExit[%d]: %v", len(globals.ColaExit), exit)
+	log.Printf("ColaExec: %v", globals.ColaExec)
+	log.Println("")
+	log.Println("")
+}
+
 /*
 type Respuesta struct {
 	IP        string

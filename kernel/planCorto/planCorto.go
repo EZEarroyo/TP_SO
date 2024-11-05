@@ -52,7 +52,7 @@ func SiguientePrioridades() *globals.Tcb {
 		hilo := globals.ColaReady[0]
 
 		for _, tcb := range globals.ColaReady {
-			if hilo.Prioridad < tcb.Prioridad {
+			if hilo.Prioridad > tcb.Prioridad {
 				hilo = tcb
 			}
 		}
@@ -148,8 +148,8 @@ func ReadyToExec() {
 			return
 		}
 	}
-	go apisSend.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
 	MoverHilo(hilo, "EXEC")
+	apisSend.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
 	if globals.Config.SchedulerAlgorithm == "CMN" {
 		go WaitQuantum(*hilo)
 	}

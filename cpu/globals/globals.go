@@ -57,10 +57,10 @@ func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Printf("## PID: %d - Contexto de ejecucion recibido: %+v", paquete.Pid, contexto)
 
-	//CicloDeInstruccion(contexto)
+	CicloDeInstruccion(contexto)
 
-	PedirInstruccionMemoria(paquete.Pid, paquete.Tid, contexto.Registros.PC) //(PARA PROBAR)
-	EjecutarProceso(contexto)                                                //(PARA PROBAR)
+	//PedirInstruccionMemoria(paquete.Pid, paquete.Tid, contexto.Registros.PC) //(PARA PROBAR)
+	//EjecutarProceso(contexto)                                                //(PARA PROBAR)
 }
 
 func SolicitarContextoMemoria(pid int, tid int) *globalvar.ContextoEjecucion {
@@ -115,8 +115,8 @@ func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
 		log.Println(str)
 
 		// Execute
-		err2 := EjecutarProceso(contexto)
-		if err2 {
+		err2 := EjecutarProceso(contexto, instruccion)
+		if !err2 {
 			log.Println("Error en la ejecución")
 			break
 		}
@@ -144,14 +144,16 @@ func Fetch(unProceso *globalvar.ContextoEjecucion) ([]string, error) {
 }
 
 // EXECUTE
-func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
+func EjecutarProceso(unProceso *globalvar.ContextoEjecucion, palabras []string) bool {
 
-	palabras, err := Fetch(unProceso)
+	//palabras, err := Fetch(unProceso)
 
-	if err != nil {
-		log.Println("Error al obtener instruccion")
-		return false
-	}
+	/*
+		if err != nil {
+			log.Println("Error al obtener instruccion")
+			return false
+		}
+	*/
 
 	//palabras es un slice con cada palabra de "instruccion" en una celda distinta
 	//separadas por el espacio " "
@@ -195,12 +197,10 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		valorDestino, err := ObtenerValorDeRegistro(registroDestino, unProceso)
 
 		if err != nil {
-			log.Println("Error al obtener valor de registro")
 			return false
 		}
 
 		valorOrigen, err := ObtenerValorDeRegistro(registroOrigen, unProceso)
-
 		if err != nil {
 			log.Println("Error al obtener valor de registro")
 			return false
@@ -393,9 +393,11 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		unProceso.Registros.PC++
 
 		paquete := globalvar.Request_PROCESS_EXIT{}
-		commons.EnviarPaquete[globalvar.Request_PROCESS_EXIT](paquete, "KERNEL", "PROCESS_EXIT")
+		res := commons.EnviarPaqueteYEsperarOK[globalvar.Request_PROCESS_EXIT](paquete, "KERNEL", "PROCESS_EXIT")
 
-		log.Printf("TID: %d - Ejecutado PROCESS_EXIT", unProceso.Tid)
+		if res {
+			log.Printf("TID: %d - Ejecutado PROCESS_EXIT", unProceso.Tid)
+		}
 	case "THREAD_CREATE":
 		unProceso.Registros.PC++
 		archivo := palabras[1]
@@ -447,9 +449,11 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 		unProceso.Registros.PC++
 
 		paquete := globalvar.Request_THREAD_EXIT{}
-		commons.EnviarPaquete[globalvar.Request_THREAD_EXIT](paquete, "KERNEL", "THREAD_EXIT")
+		res := commons.EnviarPaqueteYEsperarOK[globalvar.Request_THREAD_EXIT](paquete, "KERNEL", "THREAD_EXIT")
 
-		log.Printf("TID: %d - Ejecutado THREAD_EXIT", unProceso.Tid)
+		if res {
+			log.Printf("TID: %d - Ejecutado THREAD_EXIT", unProceso.Tid)
+		}
 
 	case "MUTEX_CREATE":
 		unProceso.Registros.PC++
@@ -627,9 +631,10 @@ func ObtenerValorDeRegistro(registro string, unProceso *globalvar.ContextoEjecuc
 		valor = unProceso.Registros.GX
 	case "HX":
 		valor = unProceso.Registros.HX
+	default:
+		return 0, fmt.Errorf("registro no válido: %s", registro)
 	}
-
-	return valor, fmt.Errorf("registro no válido: %s", registro)
+	return valor, nil
 }
 
 func LeerDeMemoria(pid int, direccionFisica uint32) (uint32, error) {

@@ -82,7 +82,7 @@ func HandlerProcessExit(w http.ResponseWriter, r *http.Request) {
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "PROCESS_EXIT")
 
 	if tcbActual.Tid == 0 {
-		go planLargo.FinalizarProceso(tcbActual.Pcb.Pid)
+		planLargo.FinalizarProceso(tcbActual.Pcb.Pid)
 		w.WriteHeader(http.StatusOK)
 	} else {
 		log.Printf("El Hilo solicitante (%d:%d) no cumple con la condicion de ser Hilo Main (0)", tcbActual.Pcb.Pid, tcbActual.Tid)
@@ -158,7 +158,7 @@ func HandlerThreadExit(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Unlock()
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "THREAD_EXIT")
 
-	go planLargo.FinalizarHilo(tcbActual.Pcb.Pid, tcbActual.Tid, true)
+	planLargo.FinalizarHilo(tcbActual.Pcb.Pid, tcbActual.Tid, true)
 
 	w.WriteHeader(http.StatusOK)
 }
