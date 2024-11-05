@@ -27,16 +27,16 @@ func main() {
 
 	//DevolverContexto
 	//mux.HandleFunc("/devolverContexto", utils.DevolverContexto)
-	mux.HandleFunc("POST /SolicitudContexto", apis.SolicitudContexto)
 	//mux.HandleFunc("POST /SegmentationFault", utils.DevolverContexto)
 
 	// Instrucciones
 	mux.HandleFunc("/pedido_instruccion", utils.DevolverInstruccionACPU) //cambiar a pedido_instruccion
 
 	// CPU
-	http.HandleFunc("POST /LeerMemoria", apis.Handler_LeerMemoria)
+	mux.HandleFunc("POST /SolicitudContexto", apis.Handler_SolicitudContexto)
 	mux.HandleFunc("POST /SolicitudInstruccion", apis.Handler_SolicitudInstruccion)
-	http.HandleFunc("POST /EscribirMemoria", apis.Handler_EscribirMemoria)
+	mux.HandleFunc("POST /LeerMemoria", apis.Handler_LeerMemoria)
+	mux.HandleFunc("POST /EscribirMemoria", apis.Handler_EscribirMemoria)
 
 	// Kernel
 	mux.HandleFunc("POST /InicializarProceso", apis.Handler_InicializarProceso)

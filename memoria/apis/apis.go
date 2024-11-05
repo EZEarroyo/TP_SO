@@ -104,15 +104,39 @@ func Handler_DumpMemory(w http.ResponseWriter, r *http.Request) {
 
 // ------------- CPU --------------\\
 
-func SolicitudContexto(w http.ResponseWriter, r *http.Request) {
+func Handler_SolicitudContexto(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Paquete_PidTid
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 
-	go cpu.EnviarContexto(req.Pid, req.Tid)
+	contexto, err := cpu.DevolverContexto(req.Pid, req.Tid)
+	if err != "" {
+		commons.ResponderError(w, err)
+		return
+	}
 
 	w.WriteHeader(http.StatusOK)
+	commons.ResponderPost[globalvar.ContextoEjecucion](w, contexto)
+}
+
+func Handler_SolicitudInstruccion(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Pedir_instruccion_memoria
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+
+	instruccion, err2 := cpu.BuscarInstruccion(req.Pid, req.Tid, req.Program_counter)
+
+	if len(instruccion) == 0 {
+		commons.ResponderError(w, err2)
+		return
+	}
+	paquete := globalvar.Paquete_Instruccion{
+		Instruccion: instruccion,
+	}
+	w.WriteHeader(http.StatusOK)
+	commons.ResponderPost[globalvar.Paquete_Instruccion](w, paquete)
 }
 
 func Handler_LeerMemoria(w http.ResponseWriter, r *http.Request) {
@@ -145,23 +169,4 @@ func Handler_EscribirMemoria(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusOK)
-}
-
-func Handler_SolicitudInstruccion(w http.ResponseWriter, r *http.Request) {
-	var req globalvar.Pedir_instruccion_memoria
-	if commons.DecodificarJSON(w, r, &req) != nil {
-		return
-	}
-
-	instruccion, err2 := cpu.BuscarInstruccion(req.Pid, req.Tid, req.Program_counter)
-
-	if len(instruccion) == 0 {
-		commons.ResponderError(w, err2)
-		return
-	}
-	paquete := globalvar.Paquete_Instruccion{
-		Instruccion: instruccion,
-	}
-	w.WriteHeader(http.StatusOK)
-	commons.ResponderPost[globalvar.Paquete_Instruccion](w, paquete)
 }

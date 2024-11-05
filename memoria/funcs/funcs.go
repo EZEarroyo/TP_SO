@@ -232,3 +232,23 @@ func EscribirMemoria(direccion uint32, valor uint32) error {
 func AplicarRetardo() {
 	time.Sleep(time.Duration(globals.Config.ResponseDelay) * time.Millisecond)
 }
+
+func ContextoMemToCpu(i int, j int) globalvar.ContextoEjecucion {
+	return globalvar.ContextoEjecucion{
+		Pid: globals.MemSis[i].Pid,
+		Tid: globals.MemSis[i].Hilos[j].Tid,
+		Registros: globalvar.Registros{
+			PC:     globals.MemSis[i].Hilos[j].Registros.PC,
+			AX:     globals.MemSis[i].Hilos[j].Registros.AX,
+			BX:     globals.MemSis[i].Hilos[j].Registros.BX,
+			CX:     globals.MemSis[i].Hilos[j].Registros.CX,
+			DX:     globals.MemSis[i].Hilos[j].Registros.DX,
+			EX:     globals.MemSis[i].Hilos[j].Registros.EX,
+			FX:     globals.MemSis[i].Hilos[j].Registros.FX,
+			GX:     globals.MemSis[i].Hilos[j].Registros.GX,
+			HX:     globals.MemSis[i].Hilos[j].Registros.HX,
+			Base:   globals.MemSis[i].Base,
+			Limite: globals.MemSis[i].Limite,
+		},
+	}
+}
