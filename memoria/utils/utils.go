@@ -6,7 +6,6 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"sync"
 	"time"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
@@ -195,28 +194,6 @@ func DevolverInstruccionACPU(w http.ResponseWriter, r *http.Request) {
 
 }
 
-////////////////// Funciones solo para testear //////////////////////
-
-var contextos = []globalvar.ContextoEjecucion{
-	{
-		Tid: 1,
-		Pid: 100,
-		Registros: globalvar.Registros{
-			PC:     0,
-			AX:     1,
-			BX:     2,
-			CX:     3,
-			DX:     4,
-			EX:     5,
-			FX:     6,
-			GX:     7,
-			HX:     8,
-			Base:   1000,
-			Limite: 2000,
-		},
-	},
-}
-
 // Función para buscar el contexto de ejecución
 func buscarContexto(pid int, tid int) *globalvar.ContextoEjecucion {
 
@@ -240,42 +217,6 @@ func buscarContexto(pid int, tid int) *globalvar.ContextoEjecucion {
 	contexto.Registros.PC = MemoriaDeSistema[pid].Hilos[tid].PC
 
 	return &contexto
-}
-
-var (
-	instrucciones = map[int]map[int]string{
-		100: {
-			1: "IO 1",
-			2: "SUM AX BX",
-		},
-	}
-	instruccionesMutex sync.RWMutex
-)
-
-func DevolverInstruccionACPU2(w http.ResponseWriter, r *http.Request) {
-	var pedido globalvar.Pedir_instruccion_memoria
-
-	err := json.NewDecoder(r.Body).Decode(&pedido)
-	if err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
-		return
-	}
-
-	instruccionesMutex.RLock()
-	defer instruccionesMutex.RUnlock()
-
-	if tidMap, ok := instrucciones[pedido.Pid]; ok {
-		if instruccion, ok := tidMap[pedido.Tid]; ok {
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(map[string]string{"instruccion": instruccion})
-
-			log.Printf("Instrucción devuelta para PID: %d, TID: %d", pedido.Pid, pedido.Tid)
-			return
-		}
-	}
-
-	log.Printf("Instrucción no encontrada para PID: %d, TID: %d", pedido.Pid, pedido.Tid)
-	http.Error(w, "Instrucción no encontrada", http.StatusNotFound)
 }
 
 func SegmentationFault(w http.ResponseWriter, r *http.Request) {
