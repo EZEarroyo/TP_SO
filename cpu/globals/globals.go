@@ -66,36 +66,19 @@ func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 }
 
 func SolicitarContextoMemoria(pid int, tid int) *globalvar.ContextoEjecucion {
-
-	requestBody, err := json.Marshal(map[string]int{
-		"pid": pid,
-		"tid": tid,
-	})
-	if err != nil {
-		log.Printf("Error creando el cuerpo de la solicitud")
-		return nil
+	paquete := globalvar.Paquete_PidTid{
+		Pid: pid,
+		Tid: tid,
 	}
-
-	// Crea la solicitud para la Memoria
-	url := fmt.Sprintf("http://%s:%d/devolverContexto", Config.IpMemory, Config.PortMemory)
-
-	resp, err := http.Post(url, "application/json", bytes.NewBuffer(requestBody))
+	resp, err := commons.EnviarPaqueteYEsperar[globalvar.Paquete_PidTid, globalvar.ContextoEjecucion](paquete, "MEMORIA", "SolicitudContexto")
 	if err != nil {
 		log.Printf("Error enviando la solicitud de contexto")
 		return nil
 	}
-	defer resp.Body.Close()
 
 	log.Printf("## TID: %d - Solicito Contexto Ejecución", tid)
 
-	var contexto globalvar.ContextoEjecucion
-	err = json.NewDecoder(resp.Body).Decode(&contexto)
-	if err != nil {
-		log.Printf("Error decodificando mensaje de solicitud de contexto")
-		return nil
-	}
-
-	return &contexto
+	return &resp
 }
 
 func PedirInstruccionMemoria(pidProceso int, tidProceso int, pcProceso uint32) (string, error) {
