@@ -96,7 +96,7 @@ func PedirInstruccionMemoria(pidProceso int, tidProceso int, pcProceso uint32) (
 	for _, arg := range resp.Instruccion {
 		str = str + " " + arg
 	}
-	log.Printf(str)
+	log.Println(str)
 	return resp.Instruccion, nil
 }
 
@@ -114,7 +114,7 @@ func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
 		for _, arg := range instruccion {
 			str = str + " " + arg
 		}
-		log.Printf(str)
+		log.Println(str)
 
 		// Execute
 		err2 := EjecutarProceso(contexto)
