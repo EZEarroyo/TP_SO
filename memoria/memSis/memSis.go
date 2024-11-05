@@ -3,6 +3,7 @@ package memSis
 import (
 	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
+	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
 func CrearEstructuraProceso(particion globals.Type_TablaParticiones) {
@@ -78,5 +79,21 @@ func EliminarEstructuraHilo(pid int, tid int) string {
 	} else {
 		globals.MemSis[i].Hilos = append(globals.MemSis[i].Hilos[:j], globals.MemSis[i].Hilos[j+1:]...)
 	}
+	return ""
+}
+
+func ActualizarContextoHilo(contexto globalvar.ContextoEjecucion) string {
+
+	i := funcs.BuscarEstructuraProceso(contexto.Pid)
+	if i == -1 {
+		return "Error: No se a encontrado la estructura del Proceso en Memoria de Sistema"
+	}
+	j := funcs.BuscarEstructuraHilo(i, contexto.Tid)
+	if j == -1 {
+		return "Error: No se a encontrado la estructura del Hilo en Memoria de Sistema"
+	}
+
+	globals.MemSis[i].Hilos[j].Registros = funcs.ContextoCpuToMem(contexto)
+
 	return ""
 }

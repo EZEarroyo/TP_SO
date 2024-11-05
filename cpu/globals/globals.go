@@ -545,7 +545,7 @@ func DevolverTID() {
 	commons.EnviarPaquete[globalvar.Paquete_Motivo](paquete, "KERNEL", "DevolverHilo")
 }
 func GuardarContexto(contexto globalvar.ContextoEjecucion) {
-	commons.EnviarPaquete[globalvar.ContextoEjecucion](contexto, "MEMORIA", "interrupt")
+	commons.EnviarPaquete[globalvar.ContextoEjecucion](contexto, "MEMORIA", "ActualizarContextoF")
 }
 
 func LoadConfig(path string) error {

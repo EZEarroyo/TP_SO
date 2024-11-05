@@ -253,16 +253,16 @@ func ContextoMemToCpu(i int, j int) globalvar.ContextoEjecucion {
 	}
 }
 
-
-func ActualizarContextoHilo(contexto globalvar.ContextoEjecucion){
-
-	globals.MemSis[contexto.Pid].Hilos[contexto.Tid].Registros.AX = contexto.Registros.AX
-	globals.MemSis[contexto.Pid].Hilos[contexto.Tid].Registros.BX = contexto.Registros.BX
-	globals.MemSis[contexto.Pid].Hilos[contexto.Tid].Registros.CX = contexto.Registros.CX
-	globals.MemSis[contexto.Pid].Hilos[contexto.Tid].Registros.DX = contexto.Registros.DX
-	globals.MemSis[contexto.Pid].Hilos[contexto.Tid].Registros.EX = contexto.Registros.EX
-	globals.MemSis[contexto.Pid].Hilos[contexto.Tid].Registros.FX = contexto.Registros.FX
-	globals.MemSis[contexto.Pid].Hilos[contexto.Tid].Registros.GX = contexto.Registros.GX
-	globals.MemSis[contexto.Pid].Hilos[contexto.Tid].Registros.HX = contexto.Registros.HX
-	globals.MemSis[contexto.Pid].Hilos[contexto.Tid].Registros.PC = contexto.Registros.PC
+func ContextoCpuToMem(contexto globalvar.ContextoEjecucion) globals.Registros {
+	return globals.Registros{
+		PC: contexto.Registros.PC,
+		AX: contexto.Registros.AX,
+		BX: contexto.Registros.BX,
+		CX: contexto.Registros.CX,
+		DX: contexto.Registros.DX,
+		EX: contexto.Registros.EX,
+		FX: contexto.Registros.FX,
+		GX: contexto.Registros.GX,
+		HX: contexto.Registros.HX,
+	}
 }

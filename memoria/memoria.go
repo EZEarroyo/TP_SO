@@ -34,6 +34,8 @@ func main() {
 
 	// CPU
 	mux.HandleFunc("POST /SolicitudContexto", apis.Handler_SolicitudContexto)
+	mux.HandleFunc("POST /ActualizarContexto", apis.Handler_ActualizarContexto)
+	mux.HandleFunc("POST /SegmentationFault", apis.Handler_ActualizarContexto)
 	mux.HandleFunc("POST /SolicitudInstruccion", apis.Handler_SolicitudInstruccion)
 	mux.HandleFunc("POST /LeerMemoria", apis.Handler_LeerMemoria)
 	mux.HandleFunc("POST /EscribirMemoria", apis.Handler_EscribirMemoria)
@@ -44,9 +46,6 @@ func main() {
 	mux.HandleFunc("POST /InicializarHilo", apis.Handler_InicializarHilo)
 	mux.HandleFunc("POST /FinalizarHilo", apis.Handler_FinalizarHilo)
 	mux.HandleFunc("POST /DUMP_MEMORY", apis.Handler_DumpMemory)
-
-	//Recibir segmentation fault, para actualizar el contexto del hilo
-	mux.HandleFunc("POST /SegmentationFault", apis.SegmentationFault)
 
 	// Inicio //
 	port := fmt.Sprintf(":%d", globals.Config.Port)

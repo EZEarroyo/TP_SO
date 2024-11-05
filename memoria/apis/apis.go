@@ -115,6 +115,7 @@ func Handler_DumpMemory(w http.ResponseWriter, r *http.Request) {
 // ------------- CPU --------------\\
 
 func Handler_SolicitudContexto(w http.ResponseWriter, r *http.Request) {
+	funcs.AplicarRetardo()
 	var req globalvar.Paquete_PidTid
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
@@ -132,6 +133,7 @@ func Handler_SolicitudContexto(w http.ResponseWriter, r *http.Request) {
 }
 
 func Handler_SolicitudInstruccion(w http.ResponseWriter, r *http.Request) {
+	funcs.AplicarRetardo()
 	var req globalvar.Pedir_instruccion_memoria
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
@@ -152,6 +154,7 @@ func Handler_SolicitudInstruccion(w http.ResponseWriter, r *http.Request) {
 }
 
 func Handler_LeerMemoria(w http.ResponseWriter, r *http.Request) {
+	funcs.AplicarRetardo()
 	var req globalvar.LeerMemoriaRequest
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
@@ -171,6 +174,7 @@ func Handler_LeerMemoria(w http.ResponseWriter, r *http.Request) {
 }
 
 func Handler_EscribirMemoria(w http.ResponseWriter, r *http.Request) {
+	funcs.AplicarRetardo()
 	var req globalvar.EscribirMemoriaRequest
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
@@ -187,14 +191,18 @@ func Handler_EscribirMemoria(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-func SegmentationFault(w http.ResponseWriter, r *http.Request) {
-
+func Handler_ActualizarContexto(w http.ResponseWriter, r *http.Request) {
+	funcs.AplicarRetardo()
 	var contexto globalvar.ContextoEjecucion
 	if commons.DecodificarJSON(w, r, &contexto) != nil {
 		return
 	}
 
-	funcs.ActualizarContextoHilo(contexto)
+	err := memSis.ActualizarContextoHilo(contexto)
+	if err != "" {
+		commons.ResponderError(w, err)
+		return
+	}
+	globals.LogMin("contexto", true, contexto.Pid, contexto.Tid, make([]string, 0))
+	w.WriteHeader(http.StatusOK)
 }
-
-
