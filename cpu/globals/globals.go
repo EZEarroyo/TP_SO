@@ -81,42 +81,23 @@ func SolicitarContextoMemoria(pid int, tid int) *globalvar.ContextoEjecucion {
 	return &resp
 }
 
-func PedirInstruccionMemoria(pidProceso int, tidProceso int, pcProceso uint32) (string, error) {
-	pedido := globalvar.Pedir_instruccion_memoria{
+func PedirInstruccionMemoria(pidProceso int, tidProceso int, pcProceso uint32) ([]string, error) {
+	paquete := globalvar.Pedir_instruccion_memoria{
 		Pid:             pidProceso,
 		Tid:             tidProceso,
 		Program_counter: pcProceso,
 	}
-
-	body, err := json.Marshal(pedido)
+	resp, err := commons.EnviarPaqueteYEsperar[globalvar.Pedir_instruccion_memoria, globalvar.Paquete_Instruccion](paquete, "MEMORIA", "SolicitudInstruccion")
 	if err != nil {
-		log.Printf("Error codificando mensaje: %s", err.Error())
-		return "", err
+		log.Printf("Error enviando la solicitud de contexto")
+		return make([]string, 0), err
 	}
-
-	url := fmt.Sprintf("http://%s:%d/pedido_instruccion", Config.IpMemory, Config.PortMemory)
-
-	resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
-	if err != nil {
-		log.Printf("Error enviando mensaje a ip:%s puerto:%d: %s", Config.IpMemory, Config.PortMemory, err.Error())
-		return "", err
+	var str string = "Instrucción recibida: "
+	for _, arg := range resp.Instruccion {
+		str = str + " " + arg
 	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		log.Printf("Error en la respuesta del servidor: %s", resp.Status)
-		return "", fmt.Errorf("error en la respuesta del servidor: %s", resp.Status)
-	}
-
-	var instruccionEjecutar globalvar.Instruccion
-	err = json.NewDecoder(resp.Body).Decode(&instruccionEjecutar)
-	if err != nil {
-		log.Printf("Error decodificando respuesta: %s", err.Error())
-		return "", err
-	}
-
-	log.Printf("Instrucción recibida: %s", instruccionEjecutar.Instruccion)
-	return instruccionEjecutar.Instruccion, nil
+	log.Printf(str)
+	return resp.Instruccion, nil
 }
 
 func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
@@ -129,7 +110,11 @@ func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
 		}
 
 		// Decode
-		log.Printf("Instrucción obtenida: %s", instruccion)
+		var str string = "Instrucción obtenida: "
+		for _, arg := range instruccion {
+			str = str + " " + arg
+		}
+		log.Printf(str)
 
 		// Execute
 		err2 := EjecutarProceso(contexto)
@@ -142,7 +127,7 @@ func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
 	}
 }
 
-func Fetch(unProceso *globalvar.ContextoEjecucion) (string, error) {
+func Fetch(unProceso *globalvar.ContextoEjecucion) ([]string, error) {
 
 	pid_proceso := unProceso.Pid
 	tid_proceso := unProceso.Tid
@@ -153,7 +138,7 @@ func Fetch(unProceso *globalvar.ContextoEjecucion) (string, error) {
 	fetch, err := PedirInstruccionMemoria(pid_proceso, tid_proceso, pc_proceso)
 	if err != nil {
 		log.Println("Error al pedir instruccion a memoria")
-		return "", err
+		return make([]string, 0), err
 	}
 
 	return fetch, nil
@@ -163,7 +148,7 @@ func Fetch(unProceso *globalvar.ContextoEjecucion) (string, error) {
 // EXECUTE
 func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 
-	instruccion, err := Fetch(unProceso)
+	palabras, err := Fetch(unProceso)
 
 	if err != nil {
 		log.Println("Error al obtener instruccion")
@@ -172,7 +157,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion) bool {
 
 	//palabras es un slice con cada palabra de "instruccion" en una celda distinta
 	//separadas por el espacio " "
-	palabras := strings.Split(instruccion, " ")
+	//palabras := strings.Split(instruccion, " ")
 	switch palabras[0] {
 
 	case "SET":
