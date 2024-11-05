@@ -1,6 +1,7 @@
 package cpu
 
 import (
+	"encoding/binary"
 	"strings"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
@@ -33,4 +34,25 @@ func BuscarInstruccion(pid int, tid int, PC uint32) ([]string, string) {
 		return make([]string, 0), "Error: No se a encontrado la estructura del Hilo en Memoria de Sistema"
 	}
 	return strings.Split(globals.MemSis[i].Hilos[j].Pseudocodigo[PC], " "), ""
+}
+
+func EscribirEnRAM_Instruccion(pid int, offset uint32, valor uint32) string {
+	particion := funcs.BuscarParticionPorPID(pid)
+	if particion.Pid == -1 {
+		return "Error: No se a encontrado la particion del Proceso"
+	}
+
+	bytes := make([]byte, 4)
+	binary.LittleEndian.PutUint32(bytes, valor)
+	copy(globals.MemUs.RAM[int(particion.Base+offset):int(particion.Base+offset+4)], bytes)
+
+	return ""
+}
+
+func LeerRAM_Instruccion(pid int, offset uint32) (uint32, string) {
+	bytes := funcs.ContenidoEnRAM(pid)
+	if len(bytes) == 0 {
+		return 0, "Error: No se a encontrado la particion del Proceso"
+	}
+	return binary.LittleEndian.Uint32(bytes[int(offset) : int(offset)+4]), ""
 }

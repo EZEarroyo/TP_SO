@@ -124,15 +124,18 @@ type Request_IO struct {
 //----------------- Structs para Comunicacion Memoria - CPU ----------------\\
 
 type LeerMemoriaRequest struct {
+	Pid       int    `json:"pid"`
 	Direccion uint32 `json:"direccion"`
 }
 
 type LeerMemoriaResponse struct {
+	Pid   int    `json:"pid"`
 	Valor uint32 `json:"valor"`
 	Error string `json:"error,omitempty"`
 }
 
 type EscribirMemoriaRequest struct {
+	Pid       int    `json:"pid"`
 	Direccion uint32 `json:"direccion"`
 	Valor     uint32 `json:"valor"`
 }

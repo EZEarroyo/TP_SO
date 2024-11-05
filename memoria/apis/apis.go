@@ -1,13 +1,11 @@
 package apis
 
 import (
-	"encoding/json"
 	"log"
 	"net/http"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/apisSend"
 	"github.com/sisoputnfrba/tp-golang/memoria/cpu"
-	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/memSis"
 	"github.com/sisoputnfrba/tp-golang/memoria/memUs"
@@ -104,90 +102,54 @@ func Handler_DumpMemory(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-// FALTA IMPLEMENTAR O DAR OK
-
 // ------------- CPU --------------\\
 
 func SolicitudContexto(w http.ResponseWriter, r *http.Request) {
-	var paquete globalvar.Paquete_PidTid
-	err := commons.DecodificarJSON(w, r, &paquete)
-	if err != nil {
+	var req globalvar.Paquete_PidTid
+	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 
-	go cpu.EnviarContexto(paquete.Pid, paquete.Tid)
+	go cpu.EnviarContexto(req.Pid, req.Tid)
 
 	w.WriteHeader(http.StatusOK)
 }
 
-func LeerMemoriaHandler(w http.ResponseWriter, r *http.Request) {
+func Handler_LeerMemoria(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.LeerMemoriaRequest
-
-	// Decodifica r y la guarda en req
-	err := commons.DecodificarJSON(w, r, &req)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 
-	valor, err := funcs.Leer4PrimerosBytesMemoria(req.Direccion)
-	resp := globalvar.LeerMemoriaResponse{Valor: valor}
-	if err != nil {
-		resp.Error = err.Error()
+	valor, err := cpu.LeerRAM_Instruccion(req.Pid, req.Direccion)
+	if err != "" {
+		commons.ResponderError(w, err)
+		return
 	}
+	paquete := globalvar.LeerMemoriaResponse{Valor: valor}
 
 	w.WriteHeader(http.StatusOK)
-
-	if err := json.NewEncoder(w).Encode(resp); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
-		return
-	}
+	commons.ResponderPost[globalvar.LeerMemoriaResponse](w, paquete)
 }
 
-func EscribirMemoriaHandler(w http.ResponseWriter, r *http.Request) {
+func Handler_EscribirMemoria(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.EscribirMemoriaRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 
-	err := funcs.EscribirMemoria(req.Direccion, req.Valor)
-	resp := globalvar.EscribirMemoriaResponse{}
-	if err != nil {
-		resp.Error = err.Error()
-	}
+	res := cpu.EscribirEnRAM_Instruccion(req.Pid, req.Direccion, req.Valor)
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(resp)
-}
-
-/*
-	Perdon pero no entiendo para q esta esta funcion, by Santi
-
-func Crear_proceso(w http.ResponseWriter, r *http.Request) {
-
-	var proceso globalvar.Path_proceso
-
-	err := commons.DecodificarJSON(w, r, proceso)
-	if err != nil {
+	if res != "" {
+		commons.ResponderError(w, res)
 		return
 	}
-
-	// Asignar el path de instrucciones al hilo
-	globals.InstruccionesHilo[proceso.Tid] = proceso.Path
-
-	// Simular un retraso en la respuesta
-	time.Sleep(time.Duration(globals.Config.ResponseDelay) * time.Millisecond)
-
 	w.WriteHeader(http.StatusOK)
-	w.Write([]byte("ok"))
-
 }
-*/
-func SolicitudInstruccion(w http.ResponseWriter, r *http.Request) {
+
+func Handler_SolicitudInstruccion(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Pedir_instruccion_memoria
-	err := commons.DecodificarJSON(w, r, &req)
-	if err != nil {
+	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
 
