@@ -3,6 +3,7 @@ package globals
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -666,12 +667,52 @@ func ObtenerValorDeRegistro(registro string, unProceso *globalvar.ContextoEjecuc
 }
 
 func LeerDeMemoria(direccionFisica uint32) (uint32, error) {
-	// FALTA IMPLEMENTAR
-	return 0, nil
+	reqBody, err := json.Marshal(globalvar.LeerMemoriaRequest{Direccion: direccionFisica})
+	if err != nil {
+		return 0, err
+	}
+
+	url := fmt.Sprintf("http://%s:%d/LeerMemoria", Config.IpMemory, Config.PortMemory)
+	resp, err := http.Post(url, "application/json", bytes.NewBuffer(reqBody))
+	if err != nil {
+		return 0, err
+	}
+	defer resp.Body.Close()
+
+	var respBody globalvar.LeerMemoriaResponse
+	if err := json.NewDecoder(resp.Body).Decode(&respBody); err != nil {
+		return 0, err
+	}
+
+	if respBody.Error != "" {
+		return 0, errors.New(respBody.Error)
+	}
+
+	return respBody.Valor, nil
 }
 
 func EscribirMemoria(direccionFisica uint32, valor uint32) error {
-	// FALTA IMPLEMENTAR
+	reqBody, err := json.Marshal(globalvar.EscribirMemoriaRequest{Direccion: direccionFisica, Valor: valor})
+	if err != nil {
+		return err
+	}
+
+	url := fmt.Sprintf("http://%s:%d/EscribirMemoria", Config.IpMemory, Config.PortMemory)
+	resp, err := http.Post(url, "application/json", bytes.NewBuffer(reqBody))
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	var respBody globalvar.EscribirMemoriaResponse
+	if err := json.NewDecoder(resp.Body).Decode(&respBody); err != nil {
+		return err
+	}
+
+	if respBody.Error != "" {
+		return errors.New(respBody.Error)
+	}
+
 	return nil
 }
 

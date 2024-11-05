@@ -120,3 +120,23 @@ type Request_DUMP_MEMORY struct{}
 type Request_IO struct {
 	Tiempo int `json:"tiempo"`
 }
+
+//----------------- Structs para Comunicacion Memoria - CPU ----------------\\
+
+type LeerMemoriaRequest struct {
+	Direccion uint32 `json:"direccion"`
+}
+
+type LeerMemoriaResponse struct {
+	Valor uint32 `json:"valor"`
+	Error string `json:"error,omitempty"`
+}
+
+type EscribirMemoriaRequest struct {
+	Direccion uint32 `json:"direccion"`
+	Valor     uint32 `json:"valor"`
+}
+
+type EscribirMemoriaResponse struct {
+	Error string `json:"error,omitempty"`
+}

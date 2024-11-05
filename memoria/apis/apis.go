@@ -1,11 +1,13 @@
 package apis
 
 import (
+	"encoding/json"
 	"log"
 	"net/http"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/apisSend"
 	"github.com/sisoputnfrba/tp-golang/memoria/cpu"
+	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/memSis"
 	"github.com/sisoputnfrba/tp-golang/memoria/memUs"
@@ -116,6 +118,47 @@ func SolicitudContexto(w http.ResponseWriter, r *http.Request) {
 	go cpu.EnviarContexto(paquete.Pid, paquete.Tid)
 
 	w.WriteHeader(http.StatusOK)
+}
+
+func LeerMemoriaHandler(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.LeerMemoriaRequest
+
+	// Decodifica r y la guarda en req
+	err := commons.DecodificarJSON(w, r, &req)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	valor, err := funcs.Leer4PrimerosBytesMemoria(req.Direccion)
+	resp := globalvar.LeerMemoriaResponse{Valor: valor}
+	if err != nil {
+		resp.Error = err.Error()
+	}
+
+	w.WriteHeader(http.StatusOK)
+
+	if err := json.NewEncoder(w).Encode(resp); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+}
+
+func EscribirMemoriaHandler(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.EscribirMemoriaRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	err := funcs.EscribirMemoria(req.Direccion, req.Valor)
+	resp := globalvar.EscribirMemoriaResponse{}
+	if err != nil {
+		resp.Error = err.Error()
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(resp)
 }
 
 /*

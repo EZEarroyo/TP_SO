@@ -2,9 +2,12 @@ package funcs
 
 import (
 	"bufio"
+	"encoding/binary"
+	"errors"
 	"log"
 	"os"
 	"strings"
+	"time"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
@@ -197,4 +200,35 @@ func LeerArchivoPseudocodigo(filename string) []string {
 	*/
 	content := string(bytes)
 	return strings.Split(content, "\n")
+}
+
+// ------------- Funciones para comunicación con CPU --------------\\
+
+// se leen los primeros 4 bytes a partir de la dirección física dada en la memoria de usuario.
+func Leer4PrimerosBytesMemoria(direccion uint32) (uint32, error) {
+
+	// Verifica si la dirección está dentro de los límites de la memoria de usuario
+	if direccion+4 > uint32(len(globals.MemUs.RAM)) {
+		return 0, errors.New("dirección fuera de los límites")
+	}
+
+	// Lee los primeros 4 bytes a partir de la dirección dada
+	valor := binary.LittleEndian.Uint32(globals.MemUs.RAM[direccion : direccion+4])
+	return valor, nil
+}
+
+// Se escriben los primeros 4 bytes a partir de la dirección física dada en la memoria de usuario
+func EscribirMemoria(direccion uint32, valor uint32) error {
+	// Verifica si la dirección está dentro de los límites de la memoria de usuario
+	if direccion+4 > uint32(len(globals.MemUs.RAM)) {
+		return errors.New("dirección fuera de los límites")
+	}
+
+	// Escribir los primeros 4 bytes a partir de la dirección dada
+	binary.LittleEndian.PutUint32(globals.MemUs.RAM[direccion:direccion+4], valor)
+	return nil
+}
+
+func AplicarRetardo() {
+	time.Sleep(time.Duration(globals.Config.ResponseDelay) * time.Millisecond)
 }

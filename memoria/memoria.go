@@ -34,7 +34,9 @@ func main() {
 	mux.HandleFunc("/pedido_instruccion", utils.DevolverInstruccionACPU) //cambiar a pedido_instruccion
 
 	// CPU
+	http.HandleFunc("POST /LeerMemoria", apis.LeerMemoriaHandler)
 	mux.HandleFunc("POST /SolicitudInstruccion", apis.SolicitudInstruccion)
+	http.HandleFunc("POST /EscribirMemoria", apis.EscribirMemoriaHandler)
 
 	// Kernel
 	mux.HandleFunc("POST /InicializarProceso", apis.Handler_InicializarProceso)
