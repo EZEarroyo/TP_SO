@@ -211,7 +211,11 @@ func EnviarPaqueteYEsperar[tipoPaquete any, tipoRespuesta any](paquete tipoPaque
 
 			var respuesta tipoRespuesta
 			err2 := json.NewDecoder(resp.Body).Decode(&respuesta)
-			return respuesta, err2
+			if err2 != nil {
+				log.Println("Error: No se pudo decodificar la respuesta JSON")
+				return respuesta, err2
+			}
+			return respuesta, err
 		}
 		log.Println("Handshake fallido")
 		time.Sleep(time.Duration(1000) * time.Millisecond)

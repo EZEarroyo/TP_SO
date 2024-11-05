@@ -129,9 +129,7 @@ type LeerMemoriaRequest struct {
 }
 
 type LeerMemoriaResponse struct {
-	Pid   int    `json:"pid"`
 	Valor uint32 `json:"valor"`
-	Error string `json:"error,omitempty"`
 }
 
 type EscribirMemoriaRequest struct {
