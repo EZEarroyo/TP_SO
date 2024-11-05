@@ -3,9 +3,11 @@ package apis
 import (
 	"log"
 	"net/http"
+	"strconv"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/apisSend"
 	"github.com/sisoputnfrba/tp-golang/memoria/cpu"
+	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/memSis"
 	"github.com/sisoputnfrba/tp-golang/memoria/memUs"
@@ -30,7 +32,9 @@ func Handler_InicializarProceso(w http.ResponseWriter, r *http.Request) {
 
 	memSis.CrearEstructuraProceso(globals.MemUs.TablaParticiones[i])
 
-	globals.LogMin("proceso", true, req.Pid, 0, make([]string, 0))
+	tamLog := make([]string, 0)
+	tamLog = append(tamLog, strconv.Itoa(req.Tamanio))
+	globals.LogMin("proceso", true, req.Pid, 0, tamLog)
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -39,6 +43,9 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
+	particion := funcs.BuscarParticionPorPID(req.Pid)
+	tamLog := make([]string, 0)
+	tamLog = append(tamLog, strconv.Itoa(int(particion.Limite-particion.Base)))
 
 	limite, resp := memUs.DesocuparParticion(req.Pid)
 	if !resp {
@@ -53,7 +60,7 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	globals.LogMin("proceso", false, req.Pid, 0, make([]string, 0))
+	globals.LogMin("proceso", false, req.Pid, 0, tamLog)
 	w.WriteHeader(http.StatusOK)
 }
 
