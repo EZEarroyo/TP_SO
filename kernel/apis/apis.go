@@ -111,6 +111,9 @@ func HandlerThreadCreate(w http.ResponseWriter, r *http.Request) {
 
 func HandlerThreadJoin(w http.ResponseWriter, r *http.Request) {
 	var req globalvar.Request_THREAD_JOIN
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()

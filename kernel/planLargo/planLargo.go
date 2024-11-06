@@ -109,8 +109,14 @@ func FinalizarHilo(pid int, tid int, informar bool) {
 	if avisoMem {
 		globals.Mutex_ColaExec.Lock()
 		if globals.ColaExec.Tid == tid && globals.ColaExec.Pcb.Pid == pid {
+			tcbActual := globals.ColaExec
 			globals.Mutex_ColaExec.Unlock()
 			apisSend.DesalojarHilo("FinHilo")
+			if len(tcbActual.HilosBloqueados) > 0 {
+				for _, hilo := range tcbActual.HilosBloqueados {
+					planCorto.DesbloquearHilo(hilo)
+				}
+			}
 			return
 		}
 		globals.Mutex_ColaExec.Unlock()
