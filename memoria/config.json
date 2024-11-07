@@ -9,8 +9,8 @@
   "port_cpu": 8001,
   "ip_filesystem": "127.0.0.1",
   "port_filesystem": 8002,
-  "scheme": "FIJAS",
-  "search_algorithm": "FIRST",
+  "scheme": "DINAMICAS",
+  "search_algorithm": "WORST",
   "partitions": [512, 16, 32, 16, 256, 64, 128],
   "log_level": "TRACE"
 }

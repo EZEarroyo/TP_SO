@@ -88,6 +88,9 @@ func CrearHilo(proceso *globals.Pcb, prioridad int, filename string) {
 		Pcb:       proceso,
 		Filename:  filename,
 	}
+	if prioridad > globals.PrioridadMinima {
+		globals.PrioridadMinima = prioridad
+	}
 	if apisSend.InicializarHiloMem(*nuevoHilo) {
 		proceso.Tids = append(proceso.Tids, nuevoHilo)
 		proceso.ContadorTids++
