@@ -149,10 +149,10 @@ func ReadyToExec() {
 		}
 	}
 	MoverHilo(hilo, "EXEC")
-	apisSend.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
 	if globals.Config.SchedulerAlgorithm == "CMN" {
 		go WaitQuantum(*hilo)
 	}
+	apisSend.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
 }
 
 // ------------------ IN/OUT --------------------\\
