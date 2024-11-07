@@ -32,7 +32,6 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 	case "FinHilo":
 		planCorto.MoverHilo(hilo, "EXIT")
 		if !funcs.ChequearSeguirFuncionando() {
-			log.Printf("No se encuentra ningun hilo disponible para seguir ejecutando")
 			return
 		}
 	case "MUTEX":
@@ -65,7 +64,7 @@ func HandleProcessCreate(w http.ResponseWriter, r *http.Request) {
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
 	if tcbActual == nil {
-		globals.LogMin("syscall", 0, 0, "PROCESS_CREATE")
+		globals.LogMin("syscall", globals.ContProcesos, 0, "PROCESS_CREATE")
 	} else {
 		globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "PROCESS_CREATE")
 	}

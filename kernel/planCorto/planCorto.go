@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
+	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 )
 
@@ -134,23 +135,26 @@ func ReadyToExec() {
 	if globals.Config.SchedulerAlgorithm == "CMN" {
 		hilo = SiguienteMultiColas()
 		if hilo == nil {
-			ColaReadyVacia()
-			return
+			if !funcs.ChequearSeguirFuncionando() {
+				return
+			}
 		}
 	} else if globals.Config.SchedulerAlgorithm == "FIFO" {
 		globals.Mutex_ColaReady.Lock()
 		if len(globals.ColaReady) == 0 {
 			globals.Mutex_ColaReady.Unlock()
-			ColaReadyVacia()
-			return
+			if !funcs.ChequearSeguirFuncionando() {
+				return
+			}
 		}
 		hilo = globals.ColaReady[0]
 		globals.Mutex_ColaReady.Unlock()
 	} else { // PRIORIDADES
 		hilo = SiguientePrioridades()
 		if hilo == nil {
-			ColaReadyVacia()
-			return
+			if !funcs.ChequearSeguirFuncionando() {
+				return
+			}
 		}
 	}
 	MoverHilo(hilo, "EXEC")
@@ -270,8 +274,4 @@ func BloquearHilo(hilo *globals.Tcb, motivo string) {
 func DesbloquearHilo(tcb *globals.Tcb) {
 	log.Printf("## (%d:%d) Desbloqueado", tcb.Pcb.Pid, tcb.Tid)
 	MoverHilo(tcb, "READY")
-}
-
-func ColaReadyVacia() {
-	log.Println("No se ha encontrado un hilo para ejecutar (ColaReady Vacia)")
 }

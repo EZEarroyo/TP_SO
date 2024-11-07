@@ -77,10 +77,9 @@ func ActualizarNew() {
 		}
 	}
 	if funcs.ChequearSeguirFuncionando() {
-		log.Printf("Puede seguir funcionando")
 		planCorto.ReadyToExec()
 	} else {
-		log.Printf("No puede seguir funcionando")
+		go funcs.ColaReadyVacia()
 	}
 }
 

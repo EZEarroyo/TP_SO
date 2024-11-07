@@ -1,7 +1,13 @@
 package funcs
 
 import (
+	"fmt"
+	"log"
+	"strings"
+
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
+	"github.com/sisoputnfrba/tp-golang/utils/commons"
+	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
 //---------------------- HILOS ------------------------\\
@@ -102,4 +108,43 @@ func ChequearSeguirFuncionando() bool {
 	}
 	//apisSend.MostrarColasLocal()
 	return false
+}
+
+func ColaReadyVacia() {
+	log.Println("No se encuentra ningun hilo disponible para seguir ejecutando")
+	globals.Inicial = true
+	var filename string
+	var tamanio string
+	var prio string
+	fmt.Println("Ingrese parametros para iniciar un nuevo Proceso (<NombreArchivo> _ <Tamaño> _ <PrioridadHilo0>): ")
+	for {
+		_, err1 := fmt.Scan(&filename)
+		_, err2 := fmt.Scan(&tamanio)
+		_, err3 := fmt.Scan(&prio)
+		if err1 == err2 && err1 == err3 && err3 == nil {
+			filename = strings.Trim(filename, " ")
+			tamanio = strings.Trim(tamanio, " ")
+			prio = strings.Trim(prio, " ")
+			if filename != "" && tamanio != "" && prio != "" {
+				break
+			}
+		}
+		if err1 != nil {
+			fmt.Println("Error:", err1)
+		}
+		if err2 != nil {
+			fmt.Println("Error:", err2)
+		}
+		if err3 != nil {
+			fmt.Println("Error:", err3)
+		}
+		fmt.Println("Parametros ingresados de manera incorrecta. Por favor intente nuevamente.")
+		fmt.Println("Ingrese parametros para iniciar un nuevo Proceso (<NombreArchivo> _ <Tamaño> _ <PrioridadHilo0>): ")
+	}
+	paquete := globalvar.Request_PROCESS_CREATE{
+		NombreArchivo:  filename,
+		Tamanio:        commons.StrToInt(tamanio),
+		PrioridadHilo0: commons.StrToInt(prio),
+	}
+	commons.EnviarPaquete[globalvar.Request_PROCESS_CREATE](paquete, "KERNEL", "PROCESS_CREATE")
 }

@@ -18,7 +18,9 @@ func main() {
 	var wg sync.WaitGroup
 	arg1 := os.Args[1]
 	arg2 := os.Args[2]
+	arg3 := os.Args[3]
 	arg2int := commons.StrToInt(arg2)
+	arg3int := commons.StrToInt(arg3)
 
 	// Inicializa el log y el config
 	globals.Config = commons.InstanciarPaths[globals.ModuleConfig]()
@@ -55,7 +57,7 @@ func main() {
 
 	log.Printf("El módulo kernel está a la escucha en el puerto %s", port)
 
-	planLargo.CrearProceso(arg1, arg2int, 1)
+	planLargo.CrearProceso(arg1, arg2int, arg3int)
 
 	wg.Wait()
 }
