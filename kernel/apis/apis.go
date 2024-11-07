@@ -30,10 +30,11 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 
 	switch paquete.Motivo {
 	case "FinHilo":
+		planCorto.MoverHilo(hilo, "EXIT")
 		if !funcs.ChequearSeguirFuncionando() {
+			log.Printf("No se encuentra ningun hilo disponible para seguir ejecutando")
 			return
 		}
-		planCorto.MoverHilo(hilo, "EXIT")
 	case "MUTEX":
 		planCorto.BloquearHilo(hilo, paquete.Motivo)
 	case "THREAD_JOIN":

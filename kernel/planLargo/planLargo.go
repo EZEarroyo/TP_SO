@@ -61,8 +61,8 @@ func FinalizarProceso(pid int) {
 				break
 			}
 		}
-		ActualizarNew()
 		globals.LogMin("finProc", pid, 0, "")
+		ActualizarNew()
 	}
 }
 
@@ -75,6 +75,12 @@ func ActualizarNew() {
 			globals.Mutex_ColaNew.Unlock()
 			CrearHilo(nuevoProceso.Pcb, nuevoProceso.PrioridadHilo0, nuevoProceso.Filename)
 		}
+	}
+	if funcs.ChequearSeguirFuncionando() {
+		log.Printf("Puede seguir funcionando")
+		planCorto.ReadyToExec()
+	} else {
+		log.Printf("No puede seguir funcionando")
 	}
 }
 
@@ -114,7 +120,8 @@ func FinalizarHilo(pid int, tid int, informar bool) {
 			tcbActual := globals.ColaExec
 			globals.Mutex_ColaExec.Unlock()
 			apisSend.DesalojarHilo("FinHilo")
-			DesbloquearPendientes(*tcbActual)
+			globals.Ejecutando = false
+			DesbloquearPendientes(tcbActual)
 			globals.LogMin("finHilo", tcbActual.Pcb.Pid, tcbActual.Tid, "")
 			return
 		}
@@ -127,6 +134,7 @@ func FinalizarHilo(pid int, tid int, informar bool) {
 		if tcbActual == nil {
 			tcbActual = funcs.BuscarHiloPorPidYTid("EXIT", pid, tid)
 			if tcbActual != nil {
+				log.Printf("## (%d:%d) Hilo finalizado previamente ", pid, tid)
 				return
 			}
 		}
@@ -134,7 +142,7 @@ func FinalizarHilo(pid int, tid int, informar bool) {
 			log.Printf("Hilo (%d:%d) no encontrado\n", pid, tid)
 			return
 		}
-		DesbloquearPendientes(*tcbActual)
+		DesbloquearPendientes(tcbActual)
 		planCorto.MoverHilo(tcbActual, "EXIT")
 		globals.LogMin("finHilo", tcbActual.Pcb.Pid, tcbActual.Tid, "")
 	}
@@ -230,7 +238,7 @@ func BuscarMutex(pcb *globals.Pcb, recurso string) int {
 	return -1
 }
 
-func DesbloquearPendientes(tcb globals.Tcb) {
+func DesbloquearPendientes(tcb *globals.Tcb) {
 	if len(tcb.HilosBloqueados) > 0 {
 		for _, hilo := range tcb.HilosBloqueados {
 			planCorto.DesbloquearHilo(hilo)

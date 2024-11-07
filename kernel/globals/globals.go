@@ -74,6 +74,7 @@ var PrioridadMinima int = 0
 var Ejecutando bool = false
 var IO_Ejecutando bool = false
 var Inicial bool = true
+var ContEjecucion int = 0
 
 // ------------- Mutex --------------\\
 

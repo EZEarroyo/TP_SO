@@ -100,5 +100,6 @@ func ChequearSeguirFuncionando() bool {
 	if len(globals.ColaNew) > 0 {
 		return true
 	}
+	//apisSend.MostrarColasLocal()
 	return false
 }

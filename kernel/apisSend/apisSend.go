@@ -55,13 +55,13 @@ func MandarHiloCPU(pid int, tid int) {
 		Tid: tid,
 		Pid: pid,
 	}
-	log.Printf("## Hilo (%d:%d) enviado a CPU", pid, tid)
+	log.Printf("## (%d:%d) Siendo enviado a CPU", pid, tid)
 	globals.Ejecutando = true
 	commons.EnviarPaquete[globalvar.Paquete_PidTid](paquete, "CPU", "RecibirHilo")
 }
 
 func DesalojarHilo(motivo string) {
-	log.Printf("## Desalojando el hilo (%d:%d)", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid)
+	log.Printf("## (%d:%d) Desalojado por %s", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, motivo)
 	paquete := globalvar.Paquete_Motivo{
 		Motivo: motivo,
 	}
@@ -123,14 +123,13 @@ func MostrarColasLocal() {
 	for _, hilo := range globals.ColaExit {
 		exit = append(exit, *hilo)
 	}
-	log.Println("")
+	log.Println("############")
 	log.Printf("ColaNew[%d]: %v", len(globals.ColaNew), new)
 	log.Printf("ColaReady[%d]: %v", len(globals.ColaReady), ready)
 	log.Printf("ColaBlock[%d]: %v", len(globals.ColaBlock), block)
 	log.Printf("ColaExit[%d]: %v", len(globals.ColaExit), exit)
 	log.Printf("ColaExec: %v", globals.ColaExec)
-	log.Println("")
-	log.Println("")
+	log.Println("############")
 }
 
 /*

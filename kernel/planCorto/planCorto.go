@@ -104,17 +104,22 @@ func SiguienteMultiColas() *globals.Tcb {
 	return cola[0]
 }
 func SeleccionarColaPrioritaria() []*globals.Tcb {
-	for _, cola := range globals.ColaMultiPrio {
-		if len(cola) > 0 {
-			return cola
+	globals.Mutex_Multicola.Lock()
+	if len(globals.ColaMultiPrio) > 0 {
+		for _, cola := range globals.ColaMultiPrio {
+			if len(cola) > 0 {
+				globals.Mutex_Multicola.Unlock()
+				return cola
+			}
 		}
 	}
+	globals.Mutex_Multicola.Unlock()
 	return nil
 }
-func WaitQuantum(hilo globals.Tcb) {
+func WaitQuantum(Instancia int) {
 	time.Sleep(time.Duration(globals.Config.Quantum))
 	globals.Mutex_ColaExec.Lock()
-	if globals.Ejecutando && globals.ColaExec.Tid == hilo.Tid && globals.ColaExec.Pcb.Pid == hilo.Pcb.Pid {
+	if Instancia == globals.ContEjecucion {
 		globals.Mutex_ColaExec.Unlock()
 		apisSend.DesalojarHilo("Quantum")
 		return
@@ -129,14 +134,14 @@ func ReadyToExec() {
 	if globals.Config.SchedulerAlgorithm == "CMN" {
 		hilo = SiguienteMultiColas()
 		if hilo == nil {
-			log.Println("No se ha encontrado un hilo para ejecutar (ColaReady Vacia)")
+			ColaReadyVacia()
 			return
 		}
 	} else if globals.Config.SchedulerAlgorithm == "FIFO" {
 		globals.Mutex_ColaReady.Lock()
 		if len(globals.ColaReady) == 0 {
 			globals.Mutex_ColaReady.Unlock()
-			log.Println("No se ha encontrado un hilo para ejecutar (ColaReady Vacia)")
+			ColaReadyVacia()
 			return
 		}
 		hilo = globals.ColaReady[0]
@@ -144,13 +149,14 @@ func ReadyToExec() {
 	} else { // PRIORIDADES
 		hilo = SiguientePrioridades()
 		if hilo == nil {
-			log.Println("No se ha encontrado un hilo para ejecutar (ColaReady Vacia)")
+			ColaReadyVacia()
 			return
 		}
 	}
 	MoverHilo(hilo, "EXEC")
 	if globals.Config.SchedulerAlgorithm == "CMN" {
-		go WaitQuantum(*hilo)
+		globals.ContEjecucion++
+		go WaitQuantum(globals.ContEjecucion)
 	}
 	apisSend.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
 }
@@ -234,12 +240,16 @@ func SacarHiloDeCola(hilo *globals.Tcb) {
 			}
 			globals.Mutex_ColaReady.Unlock()
 		}
-	case "BLOCKED":
+	case "BLOCK":
 		globals.Mutex_ColaBlock.Lock()
-		for i, encolado := range globals.ColaBlock {
-			if encolado.Tid == hilo.Tid && encolado.Pcb.Pid == hilo.Pcb.Pid {
-				globals.ColaBlock = append(globals.ColaBlock[:i], globals.ColaBlock[i+1:]...)
-				break
+		if len(globals.ColaBlock) == 1 {
+			globals.ColaBlock = make([]*globals.Tcb, 0)
+		} else {
+			for i, encolado := range globals.ColaBlock {
+				if encolado.Tid == hilo.Tid && encolado.Pcb.Pid == hilo.Pcb.Pid {
+					globals.ColaBlock = append(globals.ColaBlock[:i], globals.ColaBlock[i+1:]...)
+					break
+				}
 			}
 		}
 		globals.Mutex_ColaBlock.Unlock()
@@ -258,6 +268,10 @@ func BloquearHilo(hilo *globals.Tcb, motivo string) {
 }
 
 func DesbloquearHilo(tcb *globals.Tcb) {
-	log.Printf("## Hilo (%d:%d) Desbloqueado", tcb.Pcb.Pid, tcb.Tid)
+	log.Printf("## (%d:%d) Desbloqueado", tcb.Pcb.Pid, tcb.Tid)
 	MoverHilo(tcb, "READY")
+}
+
+func ColaReadyVacia() {
+	log.Println("No se ha encontrado un hilo para ejecutar (ColaReady Vacia)")
 }
