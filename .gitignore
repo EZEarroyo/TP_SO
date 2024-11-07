@@ -1,2 +1,8 @@
 # ignore ALL .log files
 *.log
+
+# IDE
+.idea
+
+# Temporal
+filesystem/mount_dir/

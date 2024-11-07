@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"sync"
 
+	"github.com/sisoputnfrba/tp-golang/filesystem/utils"
+
 	"github.com/sisoputnfrba/tp-golang/filesystem/globals"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 	"github.com/sisoputnfrba/tp-golang/utils/configs"
@@ -15,57 +17,36 @@ import (
 )
 
 func main() {
-
 	var wg sync.WaitGroup
 
-	// Obtiene el directorio
+	// Obtenemos el directorio actual
 	path, err := os.Getwd()
-
 	if err != nil {
 		panic(err)
 	}
 
-	// Configuro log para que los logs se guarden en el archivo "cpu.log"
-	logs.ConfigurarLogger(filepath.Join(path, "cpu.log"))
+	// Crear logger
+	logs.ConfigurarLogger(filepath.Join(path, "filesystem.log"))
 
-	configFile := "config.json"
-
-	// Si se pasa un argumento al ejecutar el programa (por ejemplo, una ruta a un archivo de configuración diferente)
-	// se usa ese archivo en lugar de 'config.json'
-	if len(os.Args) > 1 {
-		configFile = os.Args[1]
-	}
-
-	// IniciarConfiguracion: carga config del json(configFile, config.json)
-	// filepath.Join(path, configFile): combina el directorio de trabajo con el nombre del configFile
-	globals.Config = configs.IniciarConfiguracion(filepath.Join(path, configFile),
-		&globals.ModuleConfig{}).(*globals.ModuleConfig)
-
+	// Instanciar config
+	configPath := filepath.Join(path, "config.json")
+	globals.Config = configs.IniciarConfiguracion(configPath, &globals.ModuleConfig{}).(*globals.ModuleConfig)
 	if globals.Config == nil {
 		log.Fatalln("Error al cargar la configuración")
 	}
 
-	// Interfaz //
+	// Inicializar filesystem
+	if err := utils.FSInit(); err != nil {
+		log.Fatalf("Error inicializando el sistema de archivos: %v", err)
+	}
 
-	// Crea un mux HTTP que va a gestionar las solicitudes entrantes
 	mux := http.NewServeMux()
+	mux.HandleFunc("POST /DUMP_MEMORY", utils.HandleCreateDump)
 
-	// Cuando el servidor recibe una solicitud POST en la ruta /mensaje,
-	// va a ejecutar la función RecibirMensaje
-	mux.HandleFunc("POST /mensaje", commons.RecibirMensaje)
-	mux.HandleFunc("/handshake", commons.HandshakeHandler) // PARA MANEJAR EL HANDSHAKE
-
-	// Inicio //
-
-	// Obtiene el puerto desde la configuración cargada y lo
-	// formatea como una cadena para usarlo en el servidor HTTP.
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
 	go commons.LevantarServidor(port, mux, &wg)
-
 	log.Printf("El módulo fileSystem está a la escucha en el puerto %s", port)
-
-	commons.EnviarMensaje("127.0.0.1", 8004, "msj desde filesystem")
 
 	wg.Wait()
 }
