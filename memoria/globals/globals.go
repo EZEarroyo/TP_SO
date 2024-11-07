@@ -44,7 +44,6 @@ type ContextoProceso struct {
 
 type Type_MemSis_Contexto struct {
 	Pid    int
-	Estado string
 	Base   uint32
 	Limite uint32
 	Hilos  []Type_MemSis_Thread
@@ -52,7 +51,6 @@ type Type_MemSis_Contexto struct {
 
 type Type_MemSis_Thread struct {
 	Tid          int
-	Estado       string
 	Prioridad    int
 	Pseudocodigo []string
 	Registros    Registros

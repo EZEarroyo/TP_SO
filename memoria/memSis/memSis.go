@@ -1,6 +1,8 @@
 package memSis
 
 import (
+	"strconv"
+
 	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
@@ -9,7 +11,6 @@ import (
 func CrearEstructuraProceso(particion globals.Type_TablaParticiones) {
 	globals.MemSis = append(globals.MemSis, globals.Type_MemSis_Contexto{
 		Pid:    particion.Pid,
-		Estado: "NEW",
 		Base:   particion.Base,
 		Limite: particion.Limite,
 		Hilos:  make([]globals.Type_MemSis_Thread, 0),
@@ -17,6 +18,7 @@ func CrearEstructuraProceso(particion globals.Type_TablaParticiones) {
 }
 
 func EliminarEstructuraProceso(pid int) bool {
+	//log.Printf("#### Pid: %d --- Memsis: %v", pid, globals.MemSis)
 	i := funcs.BuscarEstructuraProceso(pid)
 	if i == -1 {
 		return false
@@ -28,18 +30,17 @@ func EliminarEstructuraProceso(pid int) bool {
 	} else {
 		globals.MemSis = append(globals.MemSis[:i], globals.MemSis[i+1:]...)
 	}
-	return false
+	return true
 }
 
 func CrearEstructuraHilo(pid int, tid int, prio int, filename string) string {
 	i := funcs.BuscarEstructuraProceso(pid)
 	if i == -1 {
-		return "Error: No se a encontrado la estructura del Proceso en Memoria de Sistema"
+		return "Error: No se a encontrado la estructura del Proceso (" + strconv.Itoa(pid) + ") en Memoria de Sistema"
 	}
 
 	tcb := globals.Type_MemSis_Thread{
 		Tid:       tid,
-		Estado:    "READY",
 		Prioridad: prio,
 		Registros: globals.Registros{
 			PC: 0,
@@ -66,11 +67,11 @@ func CrearEstructuraHilo(pid int, tid int, prio int, filename string) string {
 func EliminarEstructuraHilo(pid int, tid int) string {
 	i := funcs.BuscarEstructuraProceso(pid)
 	if i == -1 {
-		return "Error: No se a encontrado la estructura del Proceso en Memoria de Sistema"
+		return "Error: No se a encontrado la estructura del Proceso (" + strconv.Itoa(pid) + ") en Memoria de Sistema"
 	}
 	j := funcs.BuscarEstructuraHilo(i, tid)
 	if j == -1 {
-		return "Error: No se a encontrado la estructura del Hilo en Memoria de Sistema"
+		return "Error: No se a encontrado la estructura del Hilo (" + strconv.Itoa(pid) + ":" + strconv.Itoa(tid) + ") en Memoria de Sistema"
 	}
 	if len(globals.MemSis[i].Hilos) == 1 {
 		globals.MemSis[i].Hilos = make([]globals.Type_MemSis_Thread, 0)
@@ -86,11 +87,11 @@ func ActualizarContextoHilo(contexto globalvar.ContextoEjecucion) string {
 
 	i := funcs.BuscarEstructuraProceso(contexto.Pid)
 	if i == -1 {
-		return "Error: No se a encontrado la estructura del Proceso en Memoria de Sistema"
+		return "Error: No se a encontrado la estructura del Proceso (" + strconv.Itoa(contexto.Pid) + ") en Memoria de Sistema"
 	}
 	j := funcs.BuscarEstructuraHilo(i, contexto.Tid)
 	if j == -1 {
-		return "Error: No se a encontrado la estructura del Hilo en Memoria de Sistema"
+		return "Error: No se a encontrado la estructura del Hilo (" + strconv.Itoa(contexto.Pid) + ":" + strconv.Itoa(contexto.Tid) + ") en Memoria de Sistema"
 	}
 
 	globals.MemSis[i].Hilos[j].Registros = funcs.ContextoCpuToMem(contexto)

@@ -1,7 +1,6 @@
 package apis
 
 import (
-	"log"
 	"net/http"
 	"strconv"
 
@@ -43,19 +42,24 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
+	//log.Printf("## FinalizarProceso intenta buscar Particion del Proceso " + strconv.Itoa(req.Pid))
 	particion := funcs.BuscarParticionPorPID(req.Pid)
+	if particion.Pid == -1 {
+		commons.ResponderError(w, "Error: No se a encontrado la Particion del Proceso "+strconv.Itoa(req.Pid))
+		return
+	}
 	tamLog := make([]string, 0)
 	tamLog = append(tamLog, strconv.Itoa(int(particion.Limite-particion.Base)))
 
 	limite, resp := memUs.DesocuparParticion(req.Pid)
 	if !resp {
-		commons.ResponderError(w, "Error: No se a encontrado la Particion del Proceso")
+		commons.ResponderError(w, "Error: No se logro desocupar la Particion del Proceso "+strconv.Itoa(req.Pid))
 		return
 	}
 
 	resp = memSis.EliminarEstructuraProceso(req.Pid)
 	if !resp {
-		commons.ResponderError(w, "Error: No se a encontrado la estructura del Proceso en Memoria de Sistema")
+		commons.ResponderError(w, "Error: No se a encontrado la estructura del Proceso ("+strconv.Itoa(req.Pid)+") en Memoria de Sistema")
 		memUs.AsignarParticion(limite, req.Pid)
 		return
 	}
@@ -98,9 +102,6 @@ func Handler_DumpMemory(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
-
-	// LogMin
-	log.Printf("## Memory Dump solicitado - (PID:TID) - (%d:%d)", req.Pid, req.Tid)
 
 	res := apisSend.EnviarDumpAFileSystem(req.Pid, req.Tid)
 

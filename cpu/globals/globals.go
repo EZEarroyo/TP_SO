@@ -39,7 +39,7 @@ func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Mostrar los valores recibidos
-	fmt.Printf("Recibido TID: %d, PID: %d\n", paquete.Tid, paquete.Pid)
+	log.Printf("## Hilo recibido TID: %d - PID: %d\n", paquete.Tid, paquete.Pid)
 
 	//confirmar la recepción
 	responseMessage := fmt.Sprintf("TID %d y PID %d recibidos correctamente", paquete.Tid, paquete.Pid)
@@ -48,14 +48,14 @@ func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 
 	// Llama a la función para solicitar el contexto de ejecución a la Memoria
 
-	log.Printf("## PID: %d - Recibiendo Contexto de ejecucion", paquete.Tid)
+	//log.Printf("## PID: %d - Recibiendo Contexto de ejecucion", paquete.Tid)
 
 	contexto := SolicitarContextoMemoria(paquete.Pid, paquete.Tid)
 	if contexto == nil {
 		http.Error(w, "Error al obtener el contexto de memoria", http.StatusInternalServerError)
 		return
 	}
-	log.Printf("## PID: %d - Contexto de ejecucion recibido: %+v", paquete.Pid, contexto)
+	//log.Printf("## TID: %d - Contexto de ejecucion recibido: %+v", paquete.Tid, contexto)
 
 	CicloDeInstruccion(contexto)
 
@@ -90,11 +90,6 @@ func PedirInstruccionMemoria(pidProceso int, tidProceso int, pcProceso uint32) (
 		log.Printf("Error enviando la solicitud de contexto")
 		return make([]string, 0), err
 	}
-	var str string = "Instrucción recibida: "
-	for _, arg := range resp.Instruccion {
-		str = str + " " + arg
-	}
-	log.Println(str)
 	return resp.Instruccion, nil
 }
 
@@ -121,7 +116,9 @@ func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
 			break
 		}
 
-		CheckInterrupt(*contexto)
+		if CheckInterrupt(*contexto) {
+			break
+		}
 	}
 }
 
@@ -181,7 +178,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion, palabras []string) 
 
 		SetearValorRegistro(registro, unProceso, valorInt32)
 
-		log.Printf("Registros: %+v", unProceso.Registros) //BORRAR
+		//log.Printf("Registros: %+v", unProceso.Registros) //BORRAR
 
 		log.Printf("TID: %d - Ejecutado SET - %s = %d", unProceso.Tid, registro, valorInt32)
 
@@ -510,7 +507,7 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion, palabras []string) 
 		}
 		commons.EnviarPaquete[globalvar.Request_IO](paquete, "KERNEL", "IO")
 	}
-	log.Printf("## TID: %d - Actualizo contexto de ejecucion", unProceso.Tid)
+	//log.Printf("## TID: %d - Actualizo contexto de ejecucion", unProceso.Tid)
 	return true
 }
 
@@ -522,17 +519,21 @@ func UpdateInterrupt(w http.ResponseWriter, r *http.Request) {
 	}
 
 	HayInterrupcion = true
+
 	MotivoInterrupcion = paquete.Motivo
 
 	w.WriteHeader(http.StatusOK)
 }
-func CheckInterrupt(contexto globalvar.ContextoEjecucion) {
+func CheckInterrupt(contexto globalvar.ContextoEjecucion) bool {
 	if !HayInterrupcion {
-		return
+		return false
 	}
 	HayInterrupcion = false
-	GuardarContexto(contexto)
+	if MotivoInterrupcion != "FinHilo" {
+		GuardarContexto(contexto)
+	}
 	DevolverTID()
+	return true
 	/*
 		log.Printf("PID: %d, TID: %d - Se ha detectado una interrupción", unProceso.Pid, unProceso.Tid)
 		log.Printf("PID: %d, TID: %d - Contexto guardado y devuelto al Kernel", unProceso.Pid, unProceso.Tid)
@@ -547,6 +548,7 @@ func DevolverTID() {
 	commons.EnviarPaquete[globalvar.Paquete_Motivo](paquete, "KERNEL", "DevolverHilo")
 }
 func GuardarContexto(contexto globalvar.ContextoEjecucion) {
+	log.Printf("## TID: %d - Actualizo contexto de ejecucion", contexto.Tid)
 	commons.EnviarPaquete[globalvar.ContextoEjecucion](contexto, "MEMORIA", "ActualizarContexto")
 }
 

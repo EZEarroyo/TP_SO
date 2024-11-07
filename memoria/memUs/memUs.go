@@ -95,12 +95,23 @@ func AsignarWorst(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_
 
 func DesocuparParticion(pid int) (uint32, bool) {
 	espacio := globals.Type_EspacioLibre{Indice: -1}
-	for i := 0; i < len(globals.MemUs.TablaParticiones); i++ {
-		if globals.MemUs.TablaParticiones[i].Pid == pid {
+	/*
+		for i := 0; i < len(globals.MemUs.TablaParticiones); i++ {
+			if globals.MemUs.TablaParticiones[i].Pid == pid {
+				globals.MemUs.TablaParticiones[i].Pid = -1
+				globals.MemUs.TablaParticiones[i].Ocupado = false
+				espacio.Base = globals.MemUs.TablaParticiones[i].Base
+				espacio.Limite = globals.MemUs.TablaParticiones[i].Limite
+				espacio.Indice = i
+			}
+		}
+	*/
+	for i, particion := range globals.MemUs.TablaParticiones {
+		if particion.Pid == pid {
 			globals.MemUs.TablaParticiones[i].Pid = -1
 			globals.MemUs.TablaParticiones[i].Ocupado = false
-			espacio.Base = globals.MemUs.TablaParticiones[i].Base
-			espacio.Limite = globals.MemUs.TablaParticiones[i].Limite
+			espacio.Base = particion.Base
+			espacio.Limite = particion.Limite
 			espacio.Indice = i
 		}
 	}

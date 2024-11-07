@@ -36,7 +36,7 @@ func InsertarPrioridades(nuevoHilo *globals.Tcb) {
 	globals.ColaReady = append(globals.ColaReady, nuevoHilo)
 	globals.Mutex_ColaReady.Unlock()
 	globals.Mutex_ColaExec.Lock()
-	if globals.ColaExec != nil {
+	if globals.ColaExec != nil && globals.Ejecutando {
 		if nuevoHilo.Prioridad < globals.ColaExec.Prioridad {
 			globals.Mutex_ColaExec.Unlock()
 			apisSend.DesalojarHilo("Prioridad")
@@ -83,7 +83,7 @@ func InsertarMulticolas(nuevoHilo *globals.Tcb) {
 }
 func ChequearDesalojo() {
 	globals.Mutex_ColaExec.Lock()
-	if globals.ColaExec != nil {
+	if globals.ColaExec != nil && globals.Ejecutando {
 		for _, cola := range globals.ColaMultiPrio {
 			if len(cola) > 0 {
 				if cola[0].Prioridad < globals.ColaExec.Prioridad {
@@ -258,5 +258,6 @@ func BloquearHilo(hilo *globals.Tcb, motivo string) {
 }
 
 func DesbloquearHilo(tcb *globals.Tcb) {
+	log.Printf("## Hilo (%d:%d) Desbloqueado", tcb.Pcb.Pid, tcb.Tid)
 	MoverHilo(tcb, "READY")
 }

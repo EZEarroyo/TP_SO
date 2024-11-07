@@ -55,11 +55,13 @@ func MandarHiloCPU(pid int, tid int) {
 		Tid: tid,
 		Pid: pid,
 	}
-	commons.EnviarPaquete[globalvar.Paquete_PidTid](paquete, "CPU", "RecibirHilo")
+	log.Printf("## Hilo (%d:%d) enviado a CPU", pid, tid)
 	globals.Ejecutando = true
+	commons.EnviarPaquete[globalvar.Paquete_PidTid](paquete, "CPU", "RecibirHilo")
 }
 
 func DesalojarHilo(motivo string) {
+	log.Printf("## Desalojando el hilo (%d:%d)", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid)
 	paquete := globalvar.Paquete_Motivo{
 		Motivo: motivo,
 	}

@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
+	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/kernel/planCorto"
 	"github.com/sisoputnfrba/tp-golang/kernel/planLargo"
@@ -15,6 +16,7 @@ import (
 // ------------------ Recibir Post-Desalojo ---------------\\
 
 func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
+	globals.Ejecutando = false
 	var paquete globalvar.Paquete_Motivo
 	err := commons.DecodificarJSON(w, r, &paquete)
 	if err != nil {
@@ -22,16 +24,16 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(http.StatusOK)
 
-	globals.Ejecutando = false
-
 	globals.Mutex_ColaExec.Lock()
 	hilo := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
 
 	switch paquete.Motivo {
 	case "FinHilo":
+		if !funcs.ChequearSeguirFuncionando() {
+			return
+		}
 		planCorto.MoverHilo(hilo, "EXIT")
-		go globals.LogMin("finHilo", hilo.Pcb.Pid, hilo.Tid, "")
 	case "MUTEX":
 		planCorto.BloquearHilo(hilo, paquete.Motivo)
 	case "THREAD_JOIN":
@@ -89,7 +91,6 @@ func HandlerProcessExit(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 		_, _ = w.Write([]byte("El Hilo solicitante no cumple con la condicion de ser Hilo Main (0)"))
 	}
-	w.WriteHeader(http.StatusOK)
 }
 
 func HandlerThreadCreate(w http.ResponseWriter, r *http.Request) {

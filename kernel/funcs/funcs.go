@@ -77,6 +77,28 @@ func BuscarHiloPorPidYTid(cola string, pid int, Tid int) *globals.Tcb {
 			}
 		}
 		globals.Mutex_ColaBlock.Unlock()
+	case "EXIT":
+		globals.Mutex_ColaExit.Lock()
+		for _, tcb := range globals.ColaExit {
+			if tcb.Pcb.Pid == pid && tcb.Tid == Tid {
+				globals.Mutex_ColaExit.Unlock()
+				return tcb
+			}
+		}
+		globals.Mutex_ColaExit.Unlock()
 	}
 	return nil
+}
+
+func ChequearSeguirFuncionando() bool {
+	if len(globals.ColaReady) > 0 {
+		return true
+	}
+	if len(globals.ColaBlock) > 0 {
+		return true
+	}
+	if len(globals.ColaNew) > 0 {
+		return true
+	}
+	return false
 }

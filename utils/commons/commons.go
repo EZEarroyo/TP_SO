@@ -32,7 +32,7 @@ func RecibirMensaje(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	log.Printf("Mensaje recibido %+v\n", mensaje)
+	log.Printf("Mensaje recibido %+v\n", mensaje.Mensaje)
 
 	w.WriteHeader(http.StatusOK)
 
@@ -101,7 +101,7 @@ func Handshake(ip string, puerto int) bool {
 	defer resp.Body.Close()
 
 	if resp.StatusCode == http.StatusOK {
-		log.Println("Handshake exitoso con el servidor")
+		//log.Println("Handshake exitoso con el servidor")
 		return true
 	}
 
@@ -177,7 +177,6 @@ func EnviarPaquete[tipoPaquete any](paquete tipoPaquete, modulo string, url stri
 			http.Post(url, "application/json", bytes.NewBuffer(body))
 			return
 		}
-		log.Println("Handshake fallido")
 		time.Sleep(time.Duration(1000) * time.Millisecond)
 	}
 }
@@ -207,7 +206,7 @@ func EnviarPaqueteYEsperar[tipoPaquete any, tipoRespuesta any](paquete tipoPaque
 			if err != nil {
 				log.Printf("Error enviando paquete a ip:%s puerto:%d -- Error: %s", ip, port, err.Error())
 			}
-			log.Printf("Respuesta sobre el paquete enviado: %s %d", resp.Status, port)
+			//log.Printf("Respuesta sobre el paquete enviado: %s %d", resp.Status, port)
 
 			var respuesta tipoRespuesta
 			err2 := json.NewDecoder(resp.Body).Decode(&respuesta)
@@ -217,7 +216,6 @@ func EnviarPaqueteYEsperar[tipoPaquete any, tipoRespuesta any](paquete tipoPaque
 			}
 			return respuesta, err
 		}
-		log.Println("Handshake fallido")
 		time.Sleep(time.Duration(1000) * time.Millisecond)
 	}
 }
@@ -241,18 +239,17 @@ func EnviarPaqueteYEsperarOK[tipoPaquete any](paquete tipoPaquete, modulo string
 			if err != nil {
 				log.Printf("Error al formatear el paquete: %s", err.Error())
 			}
-			log.Printf("Enviando paquete a ip:%s puerto:%d url:%s", ip, port, url)
+			//log.Printf("Enviando paquete a ip:%s puerto:%d url:%s", ip, port, url)
 			url := fmt.Sprintf("http://%s:%d/%s", ip, port, url)
 
 			resp, err := http.Post(url, "application/json", bytes.NewBuffer(body))
 			if err != nil {
 				log.Printf("Error enviando paquete a ip:%s puerto:%d -- Error: %s", ip, port, err.Error())
 			}
-			log.Printf(" Respuesta sobre el paquete enviado: %s %d", resp.Status, port)
+			//log.Printf(" Respuesta sobre el paquete enviado: %s %d", resp.Status, port)
 
 			return resp.StatusCode == http.StatusOK
 		}
-		log.Println("Handshake fallido")
 		time.Sleep(time.Duration(1000) * time.Millisecond)
 	}
 }
@@ -263,6 +260,6 @@ func ResponderPost[tipoPaquete any](w http.ResponseWriter, paquete tipoPaquete) 
 }
 
 func ResponderError(w http.ResponseWriter, error string) {
+	w.WriteHeader(http.StatusInternalServerError)
 	log.Printf("%s", error)
-	http.Error(w, error, http.StatusInternalServerError)
 }
