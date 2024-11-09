@@ -57,7 +57,7 @@ func AsignarParticion(limite uint32, pid int) int {
 		nuevaParticion := globals.Type_TablaParticiones{
 			Pid:     pid,
 			Base:    huecoSeleccionado.Base,
-			Limite:  huecoSeleccionado.Base + limite,
+			Limite:  huecoSeleccionado.Base + limite - 1,
 			Ocupado: true,
 		}
 		if huecoSeleccionado.Espacio > nuevaParticion.Limite-nuevaParticion.Base {
