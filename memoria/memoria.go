@@ -9,7 +9,6 @@ import (
 	"github.com/sisoputnfrba/tp-golang/memoria/apis"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 	"github.com/sisoputnfrba/tp-golang/memoria/memUs"
-	"github.com/sisoputnfrba/tp-golang/memoria/utils"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 )
 
@@ -23,14 +22,11 @@ func main() {
 	// Interfaz //
 	mux := http.NewServeMux()
 	mux.HandleFunc("/mensaje", commons.RecibirMensaje)
-	mux.HandleFunc("/handshake", commons.HandshakeHandler) // PARA MANEJAR EL HANDSHAKE
+	mux.HandleFunc("/handshake", commons.HandshakeHandler)
 
 	//DevolverContexto
 	//mux.HandleFunc("/devolverContexto", utils.DevolverContexto)
 	//mux.HandleFunc("POST /SegmentationFault", utils.DevolverContexto)
-
-	// Instrucciones
-	mux.HandleFunc("/pedido_instruccion", utils.DevolverInstruccionACPU) //cambiar a pedido_instruccion
 
 	// CPU
 	mux.HandleFunc("POST /SolicitudContexto", apis.Handler_SolicitudContexto)

@@ -56,8 +56,6 @@ type Registros struct {
 	Limite uint32 `json:"limite"`
 }
 
-//------------ Structs CPU-KERNEL -----------\\
-
 // ------------ Structs KERNEL-MEMORIA -----------\\
 type Paquete_Tamanio struct {
 	Pid     int `json:"pid"`

@@ -3,7 +3,6 @@ package globals
 import (
 	"log"
 	"strconv"
-	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
@@ -26,13 +25,6 @@ type ModuleConfig struct {
 }
 
 var Config *ModuleConfig
-
-// ------------- Structs--------------\\
-
-type ContentFile struct {
-	Mutex            sync.Mutex
-	InstruccionesPCB map[int][]string
-}
 
 // ------------- MEMORIA SISTEMA --------------\\
 
@@ -94,9 +86,6 @@ var MemoriaDeSistema = make(map[int]*ContextoProceso)
 
 var MemUs Type_MemoriaUsuario
 var MemSis []Type_MemSis_Contexto = make([]Type_MemSis_Contexto, 0)
-
-// Map que asocia el tid con nombre de archivo
-var InstruccionesHilo = make(map[int]string)
 
 // MOTIVOS: "proceso" -- "hilo" -- "contexto" -- "instruccion" -- "RAM" -- "dump" _____________
 // ESCRITURA = TRUE --> Creación Proc/Hilo, Actualizacion Contexto, Escritura RAM _____________
