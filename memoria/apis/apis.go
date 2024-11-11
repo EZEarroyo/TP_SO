@@ -161,11 +161,7 @@ func Handler_LeerMemoria(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	valor, err := cpu.LeerRAM_Instruccion(req.Pid, req.Direccion)
-	if err != "" {
-		commons.ResponderError(w, err)
-		return
-	}
+	valor := cpu.LeerRAM_Instruccion(req.Direccion)
 	paquete := globalvar.LeerMemoriaResponse{Valor: valor}
 
 	// falta tid + Ver como pasamos dir fisica y tamanio
@@ -180,13 +176,8 @@ func Handler_EscribirMemoria(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
+	cpu.EscribirEnRAM_Instruccion(req.Direccion, req.Valor)
 
-	res := cpu.EscribirEnRAM_Instruccion(req.Pid, req.Direccion, req.Valor)
-
-	if res != "" {
-		commons.ResponderError(w, res)
-		return
-	}
 	// falta tid + Ver como pasamos dir fisica y tamanio
 	//globals.LogMin("instruccion", false, req.Pid, , instruccion)
 	w.WriteHeader(http.StatusOK)

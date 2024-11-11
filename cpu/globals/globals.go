@@ -290,22 +290,22 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion, palabras []string) 
 		log.Printf("TID: %d - Ejecutando: READ_MEM - %s %s", unProceso.Tid, registroDatos, registroDireccion)
 
 		// Obtener la dirección lógica del registroDireccion
-		direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
-		if err != nil {
-			log.Println("Error al obtener la dirección lógica del registro")
+		direccionLogica := ObtenerDireccionLogica(registroDireccion)
+		if direccionLogica == -1 {
+			log.Println("Error: No se logro obtener el offset del registro")
 			return false
 		}
 
 		// convierte la dir logica en una dir fisica de la RAM
-		direccionFisica := MMU(direccionLogica, unProceso.Registros.Base, unProceso.Registros.Limite)
-		if direccionFisica == 0 {
+		direccionFisica := MMU(uint32(direccionLogica), unProceso.Registros.Base, unProceso.Registros.Limite)
+		if direccionFisica == -1 {
 			SegmentationFault(unProceso)
 			return false
 		}
 
 		// Busca con la dir fisica de la RAM el contenido que hay en memoria en esa
 		// posicion fisica
-		valorMemoria, err := LeerDeMemoria(unProceso.Pid, direccionFisica)
+		valorMemoria, err := LeerDeMemoria(direccionFisica)
 		if err != nil {
 			log.Println("Error al leer memoria")
 			return false
@@ -325,36 +325,32 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion, palabras []string) 
 		unProceso.Registros.PC++
 
 		// Obtener los registros de datos y dirección
-		registroDatos := palabras[1]
-		registroDireccion := strings.TrimRight(palabras[2], "\n")
+		registroDireccion := palabras[1]
+		registroDatos := strings.TrimRight(palabras[2], "\n")
 
 		log.Printf("TID: %d - Ejecutando: WRITE_MEM - %s %s", unProceso.Tid, registroDatos, registroDireccion)
 
-		direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
-
-		if err != nil {
-			log.Println("Error al obtener valor de registro de direccion")
+		direccionLogica := ObtenerDireccionLogica(registroDireccion)
+		if direccionLogica == -1 {
+			log.Println("Error: No se logro obtener el offset del registro")
 			return false
 		}
 
-		// Traducir la dirección lógica a dirección física de la RAM
-		// convierte la dir logica en una dir fisica de la RAM
-		direccionFisica := MMU(direccionLogica, unProceso.Registros.Base, unProceso.Registros.Limite)
-		if direccionFisica == 0 {
+		direccionFisica := MMU(uint32(direccionLogica), unProceso.Registros.Base, unProceso.Registros.Limite)
+		if direccionFisica == -1 {
 			SegmentationFault(unProceso)
 			return false
 		}
 
 		// Obtener el valor del registro de datos
 		valorDatos, err := ObtenerValorDeRegistro(registroDatos, unProceso)
-
 		if err != nil {
 			log.Println("Error al obtener valor de registro de datos")
 			return false
 		}
 
 		// Escribir el valor en la memoria en la dirección física
-		res := EscribirMemoria(unProceso.Pid, direccionFisica, valorDatos)
+		res := EscribirMemoria(direccionFisica, valorDatos)
 
 		if !res {
 			log.Println("Error al escribir en memoria")
@@ -639,9 +635,34 @@ func ObtenerValorDeRegistro(registro string, unProceso *globalvar.ContextoEjecuc
 	return valor, nil
 }
 
-func LeerDeMemoria(pid int, direccionFisica uint32) (uint32, error) {
+// Devuelve el offset del registro. Devuelve -1 si hay error
+func ObtenerDireccionLogica(registro string) int {
+	var dir int = 4
+	switch registro {
+	case "AX":
+		dir = dir * 0
+	case "BX":
+		dir = dir * 1
+	case "CX":
+		dir = dir * 2
+	case "DX":
+		dir = dir * 3
+	case "EX":
+		dir = dir * 4
+	case "FX":
+		dir = dir * 5
+	case "GX":
+		dir = dir * 6
+	case "HX":
+		dir = dir * 7
+	default:
+		dir = -1
+	}
+	return dir
+}
+
+func LeerDeMemoria(direccionFisica int) (uint32, error) {
 	paquete := globalvar.LeerMemoriaRequest{
-		Pid:       pid,
 		Direccion: direccionFisica,
 	}
 	resp, err := commons.EnviarPaqueteYEsperar[globalvar.LeerMemoriaRequest, globalvar.LeerMemoriaResponse](paquete, "MEMORIA", "LeerMemoria")
@@ -652,26 +673,25 @@ func LeerDeMemoria(pid int, direccionFisica uint32) (uint32, error) {
 	return resp.Valor, nil
 }
 
-func EscribirMemoria(pid int, direccionFisica uint32, valor uint32) bool {
+func EscribirMemoria(direccionFisica int, valor uint32) bool {
 	paquete := globalvar.EscribirMemoriaRequest{
-		Pid:       pid,
 		Direccion: direccionFisica,
 		Valor:     valor,
 	}
 	return commons.EnviarPaqueteYEsperarOK[globalvar.EscribirMemoriaRequest](paquete, "MEMORIA", "EscribirMemoria")
 }
 
-func MMU(desplazamiento uint32, base uint32, limite uint32) uint32 {
+func MMU(desplazamiento uint32, base uint32, limite uint32) int {
 
 	dirFisica := base + desplazamiento
 
 	if dirFisica > limite {
 		fmt.Println("Segmentation fault")
 		log.Println("Error al traducir dirección lógica a física")
-		return 0
+		return -1
 	}
 
-	return dirFisica
+	return int(dirFisica)
 }
 
 func SegmentationFault(unProceso *globalvar.ContextoEjecucion) {

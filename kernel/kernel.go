@@ -57,7 +57,7 @@ func main() {
 
 	log.Printf("El módulo kernel está a la escucha en el puerto %s", port)
 
-	planLargo.CrearProceso(arg1, arg2int, arg3int)
+	go planLargo.CrearProceso(arg1, arg2int, arg3int)
 
 	wg.Wait()
 }
