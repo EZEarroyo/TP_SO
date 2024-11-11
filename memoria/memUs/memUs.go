@@ -194,7 +194,11 @@ func JuntarParticiones(h1 globals.Type_EspacioLibre, h2 globals.Type_EspacioLibr
 		nuevaParticion.Limite = h1.Limite
 	}
 	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h1.Indice], globals.MemUs.TablaParticiones[h1.Indice+1:]...)
-	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h2.Indice-1], globals.MemUs.TablaParticiones[h2.Indice:]...)
+	if h2.Indice > 0 {
+		globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h2.Indice-1], globals.MemUs.TablaParticiones[h2.Indice:]...)
+	} else {
+		globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h2.Indice], globals.MemUs.TablaParticiones[h2.Indice+1:]...)
+	}
 	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, nuevaParticion)
 
 	return globals.Type_EspacioLibre{
