@@ -100,6 +100,7 @@ func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
 		instruccion, err := Fetch(contexto)
 		if err != nil {
 			log.Println("Error en Fetch:", err)
+			break
 		}
 
 		// Decode
@@ -128,7 +129,7 @@ func Fetch(unProceso *globalvar.ContextoEjecucion) ([]string, error) {
 	tid_proceso := unProceso.Tid
 	pc_proceso := unProceso.Registros.PC
 
-	log.Printf("## TID: %d - FETCH - Program counter: %d", tid_proceso, pc_proceso)
+	log.Printf("## TID: %d PID: %d- FETCH - Program counter: %d", tid_proceso, pid_proceso, pc_proceso)
 
 	fetch, err := PedirInstruccionMemoria(pid_proceso, tid_proceso, pc_proceso)
 	if err != nil {
@@ -511,6 +512,7 @@ func UpdateInterrupt(w http.ResponseWriter, r *http.Request) {
 	var paquete globalvar.Paquete_Motivo
 	err := commons.DecodificarJSON(w, r, &paquete)
 	if err != nil {
+		log.Println("Error: No se pudo decodificar la Interrupcion")
 		return
 	}
 
@@ -525,10 +527,10 @@ func CheckInterrupt(contexto globalvar.ContextoEjecucion) bool {
 		return false
 	}
 	HayInterrupcion = false
-	if MotivoInterrupcion != "FinHilo" {
+	if MotivoInterrupcion != "FinHilo" && MotivoInterrupcion != "FinProceso" {
 		GuardarContexto(contexto)
 	}
-	DevolverTID()
+	go DevolverTID()
 	return true
 	/*
 		log.Printf("PID: %d, TID: %d - Se ha detectado una interrupción", unProceso.Pid, unProceso.Tid)

@@ -29,6 +29,10 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Unlock()
 
 	switch paquete.Motivo {
+	case "FinProceso":
+		planCorto.MoverHilo(hilo, "EXIT")
+		planLargo.ActualizarNew()
+		return
 	case "FinHilo":
 		planCorto.MoverHilo(hilo, "EXIT")
 		if !funcs.ChequearSeguirFuncionando() {
@@ -128,11 +132,11 @@ func HandlerThreadJoin(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if hiloJoin == nil {
-		log.Printf("## THREAD_JOIN: Hilo %d no encontrado, hilo %d continúa su ejecución\n", req.Tid, tcbActual.Tid)
+		log.Printf("## (%d:%d) - THREAD_JOIN: Hilo %d no encontrado, Hilo %d continúa su ejecución\n", tcbActual.Pcb.Pid, tcbActual.Tid, req.Tid, tcbActual.Tid)
 		return
 	}
 	if hiloJoin.Estado == "EXIT" {
-		log.Printf("## THREAD_JOIN: Hilo %d ya ha finalizado, hilo %d continúa su ejecución\n", req.Tid, tcbActual.Tid)
+		log.Printf("## (%d:%d) - THREAD_JOIN: Hilo %d ya ha finalizado, Hilo %d continúa su ejecución\n", tcbActual.Pcb.Pid, tcbActual.Tid, req.Tid, tcbActual.Tid)
 		return
 	}
 	apisSend.DesalojarHilo("THREAD_JOIN")

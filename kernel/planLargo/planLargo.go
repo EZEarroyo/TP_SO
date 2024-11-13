@@ -62,7 +62,6 @@ func FinalizarProceso(pid int) {
 			}
 		}
 		globals.LogMin("finProc", pid, 0, "")
-		ActualizarNew()
 	}
 }
 
@@ -118,8 +117,11 @@ func FinalizarHilo(pid int, tid int, informar bool) {
 		if globals.ColaExec.Tid == tid && globals.ColaExec.Pcb.Pid == pid {
 			tcbActual := globals.ColaExec
 			globals.Mutex_ColaExec.Unlock()
-			apisSend.DesalojarHilo("FinHilo")
-			globals.Ejecutando = false
+			if informar {
+				apisSend.DesalojarHilo("FinHilo")
+			} else {
+				apisSend.DesalojarHilo("FinProceso")
+			}
 			DesbloquearPendientes(tcbActual)
 			globals.LogMin("finHilo", tcbActual.Pcb.Pid, tcbActual.Tid, "")
 			return
