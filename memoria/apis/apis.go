@@ -49,7 +49,11 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	tamLog := make([]string, 0)
-	tamLog = append(tamLog, strconv.Itoa(int(particion.Limite-particion.Base)))
+	if particion.Base == 0 {
+		tamLog = append(tamLog, strconv.Itoa(int(particion.Limite-particion.Base)+1))
+	} else {
+		tamLog = append(tamLog, strconv.Itoa(int(particion.Limite-particion.Base)))
+	}
 
 	limite, resp := memUs.DesocuparParticion(req.Pid)
 	if !resp {

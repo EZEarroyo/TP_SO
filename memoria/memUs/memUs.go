@@ -1,6 +1,8 @@
 package memUs
 
 import (
+	"log"
+
 	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 )
@@ -57,8 +59,11 @@ func AsignarParticion(limite uint32, pid int) int {
 		nuevaParticion := globals.Type_TablaParticiones{
 			Pid:     pid,
 			Base:    huecoSeleccionado.Base,
-			Limite:  huecoSeleccionado.Base + limite - 1,
 			Ocupado: true,
+			Limite:  huecoSeleccionado.Base + limite,
+		}
+		if nuevaParticion.Base == 0 {
+			nuevaParticion.Limite = nuevaParticion.Limite - 1
 		}
 		if huecoSeleccionado.Espacio > nuevaParticion.Limite-nuevaParticion.Base {
 			globals.MemUs.TablaParticiones[i].Base = nuevaParticion.Limite + 1
@@ -95,17 +100,7 @@ func AsignarWorst(espaciosDisponibles []globals.Type_EspacioLibre) globals.Type_
 
 func DesocuparParticion(pid int) (uint32, bool) {
 	espacio := globals.Type_EspacioLibre{Indice: -1}
-	/*
-		for i := 0; i < len(globals.MemUs.TablaParticiones); i++ {
-			if globals.MemUs.TablaParticiones[i].Pid == pid {
-				globals.MemUs.TablaParticiones[i].Pid = -1
-				globals.MemUs.TablaParticiones[i].Ocupado = false
-				espacio.Base = globals.MemUs.TablaParticiones[i].Base
-				espacio.Limite = globals.MemUs.TablaParticiones[i].Limite
-				espacio.Indice = i
-			}
-		}
-	*/
+	log.Printf("## PID: %d - TablaParticiones Pre  : %v", pid, globals.MemUs.TablaParticiones)
 	for i, particion := range globals.MemUs.TablaParticiones {
 		if particion.Pid == pid {
 			globals.MemUs.TablaParticiones[i].Pid = -1
@@ -120,15 +115,23 @@ func DesocuparParticion(pid int) (uint32, bool) {
 	}
 	limite := espacio.Limite
 	if globals.Config.Scheme == "DINAMICAS" {
-		lista := funcs.EspaciosLibres()
-		for _, hueco := range lista {
-			if hueco.Base == espacio.Limite+1 {
-				espacio = JuntarParticiones(hueco, espacio)
-			}
-			if hueco.Limite+1 == espacio.Base {
-				espacio = JuntarParticiones(hueco, espacio)
-			}
-		}
+		log.Printf("##  Espacio Pre Juntar: %v", espacio)
+		log.Printf("##  TablaParticiones Post Desocupar: %v", globals.MemUs.TablaParticiones)
+		JuntarParticiones(espacio)
+		/*
+			lista := funcs.EspaciosLibres()
+
+				for _, hueco := range lista {
+					if hueco.Base == espacio.Limite+1 {
+						espacio = JuntarParticiones(hueco, espacio)
+						log.Printf("##  hueco.Base == espacio.Limite+1 , Espacio Post Juntar: %v", espacio)
+					}
+					if hueco.Limite+1 == espacio.Base {
+						espacio = JuntarParticiones(hueco, espacio)
+						log.Printf("##  hueco.Limite+1 == espacio.Base , Espacio Post Juntar: %v", espacio)
+					}
+				}
+		*/
 	}
 	return limite, true
 }
@@ -181,6 +184,7 @@ func CompactarMemoria() {
 	})
 }
 
+/*
 func JuntarParticiones(h1 globals.Type_EspacioLibre, h2 globals.Type_EspacioLibre) globals.Type_EspacioLibre {
 	nuevaParticion := globals.Type_TablaParticiones{
 		Pid:     -1,
@@ -193,13 +197,27 @@ func JuntarParticiones(h1 globals.Type_EspacioLibre, h2 globals.Type_EspacioLibr
 		nuevaParticion.Base = h2.Base
 		nuevaParticion.Limite = h1.Limite
 	}
+	if h1.Indice > h2.Indice {
+		log.Printf("PreCambio h1: %v -- h2: %v", h1, h2)
+		aux := h1
+		h1 = h2
+		h2 = aux
+		log.Printf("PostCambio h1: %v -- h2: %v", h1, h2)
+	}
+	log.Printf("##  Nueva Particion: %v", nuevaParticion)
+	log.Printf(" TablaParticiones 1: %v", globals.MemUs.TablaParticiones)
 	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h1.Indice], globals.MemUs.TablaParticiones[h1.Indice+1:]...)
+	log.Printf(" TablaParticiones 2: %v", globals.MemUs.TablaParticiones)
 	if h2.Indice > 0 {
+		log.Println("h2.Indice > 0")
 		globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h2.Indice-1], globals.MemUs.TablaParticiones[h2.Indice:]...)
 	} else {
+		log.Println("h2.Indice == 0")
 		globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:h2.Indice], globals.MemUs.TablaParticiones[h2.Indice+1:]...)
 	}
+	log.Printf(" TablaParticiones 3: %v", globals.MemUs.TablaParticiones)
 	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, nuevaParticion)
+	log.Printf(" TablaParticiones 4: %v", globals.MemUs.TablaParticiones)
 
 	return globals.Type_EspacioLibre{
 		Base:    nuevaParticion.Base,
@@ -207,4 +225,33 @@ func JuntarParticiones(h1 globals.Type_EspacioLibre, h2 globals.Type_EspacioLibr
 		Espacio: nuevaParticion.Limite - nuevaParticion.Base,
 		Indice:  len(globals.MemUs.TablaParticiones) - 1,
 	}
+}
+*/
+
+func JuntarParticiones(espacio globals.Type_EspacioLibre) {
+	nuevaParticion := globals.Type_TablaParticiones{
+		Pid:     -1,
+		Base:    espacio.Base,
+		Limite:  espacio.Limite,
+		Ocupado: false,
+	}
+	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:espacio.Indice], globals.MemUs.TablaParticiones[espacio.Indice+1:]...)
+	log.Printf("## TablaParticiones Sin Espacio: %v", globals.MemUs.TablaParticiones)
+	for i := 0; i < len(globals.MemUs.TablaParticiones); i++ {
+		if !globals.MemUs.TablaParticiones[i].Ocupado && (globals.MemUs.TablaParticiones[i].Base == nuevaParticion.Limite+1 || globals.MemUs.TablaParticiones[i].Limite+1 == nuevaParticion.Base) {
+			if nuevaParticion.Base < globals.MemUs.TablaParticiones[i].Base {
+				nuevaParticion.Limite = globals.MemUs.TablaParticiones[i].Limite
+			} else {
+				nuevaParticion.Base = globals.MemUs.TablaParticiones[i].Base
+			}
+			log.Printf("## TablaParticiones Pre-Quite: %v", globals.MemUs.TablaParticiones)
+			globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones[:i], globals.MemUs.TablaParticiones[i+1:]...)
+			log.Printf("## TablaParticiones PostQuite: %v", globals.MemUs.TablaParticiones)
+			i--
+		}
+	}
+	log.Printf("##  Nueva Particion: %v", nuevaParticion)
+	log.Printf("## TablaParticiones Pre-Nuev: %v", globals.MemUs.TablaParticiones)
+	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, nuevaParticion)
+	log.Printf("## TablaParticiones PostNuev: %v", globals.MemUs.TablaParticiones)
 }
