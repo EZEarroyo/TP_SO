@@ -30,6 +30,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /mensaje", commons.RecibirMensaje)
 	mux.HandleFunc("/handshake", commons.HandshakeHandler)
+	mux.HandleFunc("/NewHandshake", commons.Handler_HandshakeProlijo)
 
 	// Externas
 	mux.HandleFunc("POST /DevolverHilo", apis.RecibirHiloDevuelto)
@@ -56,6 +57,7 @@ func main() {
 	go commons.LevantarServidor(port, mux, &wg)
 
 	log.Printf("El módulo kernel está a la escucha en el puerto %s", port)
+	commons.EsperarConexion("CPU")
 
 	go planLargo.CrearProceso(arg1, arg2int, arg3int)
 

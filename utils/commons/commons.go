@@ -17,6 +17,8 @@ import (
 	"github.com/sisoputnfrba/tp-golang/utils/logs"
 )
 
+var IpGlobal string = "127.0.0.1"
+
 type Mensaje struct {
 	Mensaje string `json:"mensaje"`
 }
@@ -152,8 +154,41 @@ func StrToInt(str string) int {
 	return x
 }
 
+func EsperarConexion(modulo string) {
+	var ip string = IpGlobal
+	var port int
+	switch modulo {
+	case "CPU":
+		port = 8001
+	case "FS":
+		port = 8002
+	case "KERNEL":
+		port = 8003
+	case "MEMORIA":
+		port = 8004
+	}
+	for {
+		if HandshakeProlijo(ip, port) {
+			break
+		}
+		time.Sleep(5 * time.Second)
+	}
+}
+func HandshakeProlijo(ip string, port int) bool {
+	url := fmt.Sprintf("http://%s:%d/NewHandshake", ip, port)
+	resp, err := http.Get(url)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	return resp.StatusCode == http.StatusOK
+}
+func Handler_HandshakeProlijo(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+}
+
 func EnviarPaquete[tipoPaquete any](paquete tipoPaquete, modulo string, url string) {
-	var ip string = "127.0.0.1"
+	var ip string = IpGlobal
 	var port int
 	switch modulo {
 	case "CPU":
@@ -182,7 +217,7 @@ func EnviarPaquete[tipoPaquete any](paquete tipoPaquete, modulo string, url stri
 }
 
 func EnviarPaqueteYEsperar[tipoPaquete any, tipoRespuesta any](paquete tipoPaquete, modulo string, url string) (resp tipoRespuesta, err error) {
-	var ip string = "127.0.0.1"
+	var ip string = IpGlobal
 	var port int
 	switch modulo {
 	case "CPU":
@@ -221,7 +256,7 @@ func EnviarPaqueteYEsperar[tipoPaquete any, tipoRespuesta any](paquete tipoPaque
 }
 
 func EnviarPaqueteYEsperarOK[tipoPaquete any](paquete tipoPaquete, modulo string, url string) bool {
-	var ip string = "127.0.0.1"
+	var ip string = IpGlobal
 	var port int
 	switch modulo {
 	case "CPU":

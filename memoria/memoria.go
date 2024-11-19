@@ -23,10 +23,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/mensaje", commons.RecibirMensaje)
 	mux.HandleFunc("/handshake", commons.HandshakeHandler)
-
-	//DevolverContexto
-	//mux.HandleFunc("/devolverContexto", utils.DevolverContexto)
-	//mux.HandleFunc("POST /SegmentationFault", utils.DevolverContexto)
+	mux.HandleFunc("/NewHandshake", commons.Handler_HandshakeProlijo)
 
 	// CPU
 	mux.HandleFunc("POST /SolicitudContexto", apis.Handler_SolicitudContexto)
@@ -50,7 +47,7 @@ func main() {
 
 	log.Printf("El módulo memoria está a la escucha en el puerto %s", port)
 
-	commons.EnviarMensaje("127.0.0.1", 8001, "msj desde memoria")
+	//commons.EsperarConexion("FS")
 	memUs.InitRAM()
 
 	wg.Wait()

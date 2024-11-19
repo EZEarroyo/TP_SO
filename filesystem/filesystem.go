@@ -41,12 +41,15 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
+	mux.HandleFunc("/NewHandshake", commons.Handler_HandshakeProlijo)
 	mux.HandleFunc("POST /DUMP_MEMORY", utils.HandleCreateDump)
 
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
 	go commons.LevantarServidor(port, mux, &wg)
 	log.Printf("El módulo fileSystem está a la escucha en el puerto %s", port)
+
+	commons.EsperarConexion("MEMORIA")
 
 	wg.Wait()
 }
