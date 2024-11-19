@@ -1,7 +1,7 @@
 {
   "port": 8004,
   "memory_size": 1024,
-  "instruction_path": "/home/utnso/scripts-pruebas",
+  "instruction_path": "/home/utnso/tp-2024-2c-Sabados-cosmicos/the-last-of-c-pruebas-main",
   "response_delay": 1000,
   "ip_kernel": "127.0.0.1",
   "port_kernel": 8003,

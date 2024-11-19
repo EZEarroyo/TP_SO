@@ -100,25 +100,10 @@ func BuscarEstructuraHilo(i int, tid int) int {
 }
 
 func LeerArchivoPseudocodigo(filename string) []string {
-	bytes, err := os.ReadFile("../the-last-of-c-pruebas-main/" + filename)
+	bytes, err := os.ReadFile(globals.Config.InstructionPath + "/" + filename)
 	if err != nil {
 		return make([]string, 0)
 	}
-	/* ME DEJO ESTO POR LAS DUDAS PERO CON ../ FUNCIONO
-	if err != nil {
-		log.Println("Buscando archivo en: '/the-last-of-c-pruebas-main/" + filename + "'")
-		bytes, err = os.ReadFile("/the-last-of-c-pruebas-main/" + filename)
-		if err != nil {
-			log.Println("Buscando archivo en: 'the-last-of-c-pruebas-main/" + filename + "'")
-			bytes, err = os.ReadFile("the-last-of-c-pruebas-main/" + filename)
-			if err != nil {
-				log.Println("Buscando archivo en: Ruta Local Completa '")
-				bytes, err = os.ReadFile("/home/utnso/tp-2024-2c-Sabados-cosmicos/the-last-of-c-pruebas-main/" + filename)
-
-			}
-		}
-	}
-	*/
 	content := string(bytes)
 	return strings.Split(content, "\n")
 }
