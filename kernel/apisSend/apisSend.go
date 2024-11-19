@@ -65,6 +65,7 @@ func DesalojarHilo(motivo string) {
 	paquete := globalvar.Paquete_Motivo{
 		Motivo: motivo,
 	}
+	globals.Ejecutando = false
 	commons.EnviarPaquete[globalvar.Paquete_Motivo](paquete, "CPU", "Interrupcion")
 }
 
