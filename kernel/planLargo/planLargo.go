@@ -240,9 +240,9 @@ func BuscarMutex(pcb *globals.Pcb, recurso string) int {
 }
 
 func DesbloquearPendientes(tcb *globals.Tcb) {
-	if len(tcb.HilosBloqueados) > 0 {
-		for _, hilo := range tcb.HilosBloqueados {
-			planCorto.DesbloquearHilo(hilo)
-		}
+	for i := 0; i < len(tcb.HilosBloqueados); i++ {
+		planCorto.DesbloquearHilo(tcb.HilosBloqueados[i])
+		tcb.HilosBloqueados = append(tcb.HilosBloqueados[:i], tcb.HilosBloqueados[i+1:]...)
+		i--
 	}
 }
