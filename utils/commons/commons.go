@@ -203,7 +203,7 @@ func EnviarPaquete[tipoPaquete any](paquete tipoPaquete, modulo string, url stri
 	}
 
 	for {
-		if Handshake(ip, port) {
+		if HandshakeProlijo(ip, port) {
 			body, err := json.Marshal(paquete)
 			if err != nil {
 				log.Printf("Error al formatear el paquete: %s", err.Error())
@@ -231,7 +231,7 @@ func EnviarPaqueteYEsperar[tipoPaquete any, tipoRespuesta any](paquete tipoPaque
 		port = 8004
 	}
 	for {
-		if Handshake(ip, port) {
+		if HandshakeProlijo(ip, port) {
 			body, err := json.Marshal(paquete)
 			if err != nil {
 				log.Printf("Error al formatear el paquete: %s", err.Error())
@@ -270,7 +270,7 @@ func EnviarPaqueteYEsperarOK[tipoPaquete any](paquete tipoPaquete, modulo string
 		port = 8004
 	}
 	for {
-		if Handshake(ip, port) {
+		if HandshakeProlijo(ip, port) {
 			body, err := json.Marshal(paquete)
 			if err != nil {
 				log.Printf("Error al formatear el paquete: %s", err.Error())

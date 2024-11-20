@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"sync"
+	"time"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/apis"
 	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
@@ -57,9 +58,12 @@ func main() {
 	go commons.LevantarServidor(port, mux, &wg)
 
 	log.Printf("El módulo kernel está a la escucha en el puerto %s", port)
+
+	commons.EsperarConexion("FS")
 	commons.EsperarConexion("CPU")
 	commons.EsperarConexion("MEMORIA")
-	commons.EsperarConexion("FS")
+
+	time.Sleep(3 * time.Second)
 
 	go planLargo.CrearProceso(arg1, arg2int, arg3int)
 
