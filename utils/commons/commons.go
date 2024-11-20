@@ -167,11 +167,12 @@ func EsperarConexion(modulo string) {
 	case "MEMORIA":
 		port = 8004
 	}
+	log.Printf("Conectando con %s", modulo)
 	for {
 		if HandshakeProlijo(ip, port) {
 			break
 		}
-		time.Sleep(5 * time.Second)
+		time.Sleep(1 * time.Second)
 	}
 }
 func HandshakeProlijo(ip string, port int) bool {

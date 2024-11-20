@@ -47,7 +47,7 @@ func main() {
 
 	log.Printf("El módulo memoria está a la escucha en el puerto %s", port)
 
-	//commons.EsperarConexion("FS")
+	commons.EsperarConexion("FS")
 	memUs.InitRAM()
 
 	wg.Wait()
