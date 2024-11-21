@@ -2,6 +2,7 @@ package apisSend
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 
@@ -124,9 +125,18 @@ func MostrarColasLocal() {
 	for _, hilo := range globals.ColaExit {
 		exit = append(exit, *hilo)
 	}
+	multi := globals.ColaMultiPrio
 	log.Println("############")
 	log.Printf("ColaNew[%d]: %v", len(globals.ColaNew), new)
 	log.Printf("ColaReady[%d]: %v", len(globals.ColaReady), ready)
+	log.Printf("MultiPrio[%d]: %v", len(multi), multi)
+	for i, cola := range multi {
+		log.Printf("## Prioridad [%d]: (", i)
+		for _, hilo := range cola {
+			fmt.Printf("%v", *hilo)
+		}
+		fmt.Printf(")")
+	}
 	log.Printf("ColaBlock[%d]: %v", len(globals.ColaBlock), block)
 	log.Printf("ColaExit[%d]: %v", len(globals.ColaExit), exit)
 	log.Printf("ColaExec: %v", globals.ColaExec)
