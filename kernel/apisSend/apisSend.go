@@ -61,7 +61,7 @@ func MandarHiloCPU(pid int, tid int) {
 }
 
 func DesalojarHilo(motivo string) {
-	log.Printf("## (%d:%d) Desalojado por %s", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, motivo)
+	log.Printf("## (%d:%d) - Desalojado por %s", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, motivo)
 	paquete := globalvar.Paquete_Motivo{
 		Motivo: motivo,
 	}

@@ -51,7 +51,6 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 		}
 	case "Quantum":
 		planCorto.MoverHilo(hilo, "READY")
-		go globals.LogMin("quantum", hilo.Pcb.Pid, hilo.Tid, "")
 	case "Prioridad":
 		planCorto.MoverHilo(hilo, "READY")
 	case "SegmentationFault":
