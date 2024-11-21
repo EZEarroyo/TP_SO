@@ -63,7 +63,7 @@ func main() {
 	commons.EsperarConexion("CPU")
 	commons.EsperarConexion("MEMORIA")
 
-	time.Sleep(3 * time.Second)
+	time.Sleep(2 * time.Second)
 
 	go planLargo.CrearProceso(arg1, arg2int, arg3int)
 

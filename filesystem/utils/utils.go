@@ -213,8 +213,8 @@ func HandleCreateDump(w http.ResponseWriter, r *http.Request) {
 	}
 	log.Printf("## Fin de solicitud - Archivo: %s", filename)
 
-	w.WriteHeader(http.StatusCreated)
-	json.NewEncoder(w).Encode(map[string]string{"filename": filename})
+	w.WriteHeader(http.StatusOK)
+	//json.NewEncoder(w).Encode(map[string]string{"filename": filename})
 }
 
 func FSInit() error {

@@ -138,6 +138,8 @@ func ReadyToExec() {
 			if !funcs.ChequearSeguirFuncionando() {
 				return
 			}
+			go EsperarDesbloqueo()
+			return
 		}
 	} else if globals.Config.SchedulerAlgorithm == "FIFO" {
 		globals.Mutex_ColaReady.Lock()
@@ -146,6 +148,8 @@ func ReadyToExec() {
 			if !funcs.ChequearSeguirFuncionando() {
 				return
 			}
+			go EsperarDesbloqueo()
+			return
 		}
 		hilo = globals.ColaReady[0]
 		globals.Mutex_ColaReady.Unlock()
@@ -155,6 +159,8 @@ func ReadyToExec() {
 			if !funcs.ChequearSeguirFuncionando() {
 				return
 			}
+			go EsperarDesbloqueo()
+			return
 		}
 	}
 	MoverHilo(hilo, "EXEC")
@@ -163,6 +169,17 @@ func ReadyToExec() {
 		go WaitQuantum(globals.ContEjecucion)
 	}
 	apisSend.MandarHiloCPU(hilo.Pcb.Pid, hilo.Tid)
+}
+
+func EsperarDesbloqueo() {
+	log.Printf("\n## No se han encontrado hilos para ejecutar.\nEsperando un desbloqueo ...")
+	for {
+		if len(globals.ColaReady) > 0 {
+			go ReadyToExec()
+			return
+		}
+		time.Sleep(2 * time.Second)
+	}
 }
 
 // ------------------ IN/OUT --------------------\\

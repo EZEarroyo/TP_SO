@@ -7,6 +7,8 @@ import (
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
 	"github.com/sisoputnfrba/tp-golang/kernel/globals"
 	"github.com/sisoputnfrba/tp-golang/kernel/planCorto"
+	"github.com/sisoputnfrba/tp-golang/utils/commons"
+	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
 //----------------- PROCESOS ----------------\\
@@ -244,5 +246,19 @@ func DesbloquearPendientes(tcb *globals.Tcb) {
 		planCorto.DesbloquearHilo(tcb.HilosBloqueados[i])
 		tcb.HilosBloqueados = append(tcb.HilosBloqueados[:i], tcb.HilosBloqueados[i+1:]...)
 		i--
+	}
+}
+
+func DoDump(hilo *globals.Tcb) {
+	paquete := globalvar.Paquete_PidTid{
+		Pid: hilo.Pcb.Pid,
+		Tid: hilo.Tid,
+	}
+	resp := commons.EnviarPaqueteYEsperarOK[globalvar.Paquete_PidTid](paquete, "MEMORIA", "DUMP_MEMORY")
+
+	if resp {
+		planCorto.DesbloquearHilo(hilo)
+	} else {
+		FinalizarProceso(paquete.Pid)
 	}
 }

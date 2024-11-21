@@ -229,17 +229,7 @@ func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 
 	apisSend.DesalojarHilo("DUMP_MEMORY")
 
-	paquete := globalvar.Paquete_PidTid{
-		Pid: tcbActual.Pcb.Pid,
-		Tid: tcbActual.Tid,
-	}
-	resp := commons.EnviarPaqueteYEsperarOK[globalvar.Paquete_PidTid](paquete, "MEMORIA", "DUMP_MEMORY")
-
-	if resp {
-		planCorto.DesbloquearHilo(tcbActual)
-	} else {
-		planLargo.FinalizarProceso(paquete.Pid)
-	}
+	go planLargo.DoDump(tcbActual)
 }
 
 func HandlerIO(w http.ResponseWriter, r *http.Request) {
