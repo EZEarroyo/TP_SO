@@ -97,8 +97,16 @@ func BuscarHiloPorPidYTid(cola string, pid int, Tid int) *globals.Tcb {
 }
 
 func ChequearSeguirFuncionando() bool {
-	if len(globals.ColaReady) > 0 {
-		return true
+	if globals.Config.SchedulerAlgorithm == "CMN" {
+		for _, cola := range globals.ColaMultiPrio {
+			if len(cola) > 0 {
+				return true
+			}
+		}
+	} else {
+		if len(globals.ColaReady) > 0 {
+			return true
+		}
 	}
 	if len(globals.ColaBlock) > 0 {
 		return true
