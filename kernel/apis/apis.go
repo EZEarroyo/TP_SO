@@ -242,7 +242,7 @@ func HandlerIO(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	go planCorto.InsertarIO(tcbActual, req.Tiempo)
+	planCorto.InsertarIO(tcbActual, req.Tiempo)
 
 	w.WriteHeader(http.StatusOK)
 }

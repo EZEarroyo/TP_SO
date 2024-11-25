@@ -1,6 +1,7 @@
 package planCorto
 
 import (
+	"fmt"
 	"log"
 	"time"
 
@@ -118,9 +119,10 @@ func SeleccionarColaPrioritaria() []*globals.Tcb {
 	return nil
 }
 func WaitQuantum(Instancia int) {
-	time.Sleep(time.Duration(globals.Config.Quantum))
+	time.Sleep(time.Duration(globals.Config.Quantum) * time.Millisecond)
 	globals.Mutex_ColaExec.Lock()
-	if Instancia == globals.ContEjecucion {
+	fmt.Printf("## Instancia: %d -- ContEjecucion: %d\n", Instancia, globals.ContEjecucion)
+	if Instancia == globals.ContEjecucion && globals.Ejecutando {
 		globals.Mutex_ColaExec.Unlock()
 		apisSend.DesalojarHilo("Quantum")
 		return
@@ -174,9 +176,18 @@ func ReadyToExec() {
 func EsperarDesbloqueo() {
 	log.Printf("\n## No se han encontrado hilos para ejecutar.\nEsperando un desbloqueo ...")
 	for {
-		if len(globals.ColaReady) > 0 {
-			go ReadyToExec()
-			return
+		if globals.Config.SchedulerAlgorithm == "CMN" {
+			for _, cola := range globals.ColaMultiPrio {
+				if len(cola) > 0 {
+					go ReadyToExec()
+					return
+				}
+			}
+		} else {
+			if len(globals.ColaReady) > 0 {
+				go ReadyToExec()
+				return
+			}
 		}
 		time.Sleep(2 * time.Second)
 	}

@@ -26,7 +26,7 @@ func createMetadataFile(filename string, metadata FileMetadata) error {
 
 	file, err := json.MarshalIndent(metadata, "", "  ")
 	if err != nil {
-		return fmt.Errorf("error al identar el archivo emtadata: %v", err)
+		return fmt.Errorf("error al identar el archivo metadata: %v", err)
 	}
 
 	return os.WriteFile(metadataPath, file, 0644)
@@ -219,6 +219,9 @@ func HandleCreateDump(w http.ResponseWriter, r *http.Request) {
 
 func FSInit() error {
 	log.Printf("Iniciando sistema de archivos en: %s", globals.Config.MountDir)
+
+	pathRemove := filepath.Join(globals.Config.MountDir, "bloques.dat")
+	os.Remove(pathRemove)
 
 	// Verificar/crear directorio de montaje
 	if err := createMountDir(); err != nil {

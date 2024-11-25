@@ -13,7 +13,11 @@ func InitRAM() {
 		for i, particion := range globals.Config.Partitions {
 			globals.MemUs.TablaParticiones[i].Pid = -1
 			globals.MemUs.TablaParticiones[i].Base = limiteAnterior
-			globals.MemUs.TablaParticiones[i].Limite = globals.MemUs.TablaParticiones[i].Base + uint32(particion)
+			if limiteAnterior == 0 {
+				globals.MemUs.TablaParticiones[i].Limite = globals.MemUs.TablaParticiones[i].Base + uint32(particion) - 1
+			} else {
+				globals.MemUs.TablaParticiones[i].Limite = globals.MemUs.TablaParticiones[i].Base + uint32(particion)
+			}
 			globals.MemUs.TablaParticiones[i].Ocupado = false
 			limiteAnterior = limiteAnterior + uint32(particion+1)
 		}

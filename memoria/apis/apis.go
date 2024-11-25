@@ -42,7 +42,6 @@ func Handler_FinalizarProceso(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
-	//log.Printf("## FinalizarProceso intenta buscar Particion del Proceso " + strconv.Itoa(req.Pid))
 	particion := funcs.BuscarParticionPorPID(req.Pid)
 	if particion.Pid == -1 {
 		commons.ResponderError(w, "Error: No se a encontrado la Particion del Proceso "+strconv.Itoa(req.Pid))
