@@ -54,3 +54,361 @@
 2024/09/20 16:46:08 respuesta del servidor: 200 OK
 2024/11/26 19:05:16 El módulo CPU está a la escucha en el puerto :8001
 2024/11/26 19:05:16 Conectando con MEMORIA
+2024/11/27 17:17:29 El módulo CPU está a la escucha en el puerto :8001
+2024/11/27 17:17:29 Conectando con MEMORIA
+2024/11/27 17:18:40 El módulo CPU está a la escucha en el puerto :8001
+2024/11/27 17:18:40 Conectando con MEMORIA
+2024/11/27 17:20:13 El módulo CPU está a la escucha en el puerto :8001
+2024/11/27 17:20:13 Conectando con MEMORIA
+2024/11/27 17:21:49 El módulo CPU está a la escucha en el puerto :8001
+2024/11/27 17:21:49 Conectando con MEMORIA
+2024/11/27 17:23:57 El módulo CPU está a la escucha en el puerto :8001
+2024/11/27 17:23:57 Conectando con MEMORIA
+2024/11/27 17:33:59 El módulo CPU está a la escucha en el puerto :8001
+2024/11/27 17:33:59 Conectando con MEMORIA
+2024/11/27 17:34:08 ## Hilo recibido TID: 0 - PID: 0
+2024/11/27 17:34:08 ## TID: 0 - Solicito Contexto Ejecución
+2024/11/27 17:34:08 ## TID: 0 PID: 0- FETCH - Program counter: 0
+2024/11/27 17:34:08 Instrucción obtenida:  SET DX 0
+2024/11/27 17:34:08 TID: 0 - Ejecutando: SET - DX 0
+2024/11/27 17:34:08 TID: 0 - Ejecutado SET - DX = 0
+2024/11/27 17:34:08 ## TID: 0 PID: 0- FETCH - Program counter: 1
+2024/11/27 17:34:08 Instrucción obtenida:  SET AX 1
+2024/11/27 17:34:08 TID: 0 - Ejecutando: SET - AX 1
+2024/11/27 17:34:08 TID: 0 - Ejecutado SET - AX = 1
+2024/11/27 17:34:08 ## TID: 0 - Actualizo contexto de ejecucion
+2024/11/27 17:34:08 ## Hilo recibido TID: 0 - PID: 0
+2024/11/27 17:34:09 ## TID: 0 - Solicito Contexto Ejecución
+2024/11/27 17:34:09 ## TID: 0 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:09 Instrucción obtenida:  THREAD_CREATE PLANI_THREAD 6
+2024/11/27 17:34:09 TID: 0 - Ejecutado THREAD_CREATE - El archivo es PLANI_THREAD y la prioridad es 6
+2024/11/27 17:34:09 ## TID: 0 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:09 Instrucción obtenida:  SUM DX AX
+2024/11/27 17:34:09 TID: 0 - Ejecutando: SUM - DX AX
+2024/11/27 17:34:09 TID: 0 - Ejecutado SUM - DX = 1
+2024/11/27 17:34:09 ## TID: 0 - Actualizo contexto de ejecucion
+2024/11/27 17:34:09 ## Hilo recibido TID: 0 - PID: 0
+2024/11/27 17:34:09 ## TID: 0 - Solicito Contexto Ejecución
+2024/11/27 17:34:09 ## TID: 0 PID: 0- FETCH - Program counter: 4
+2024/11/27 17:34:10 Instrucción obtenida:  THREAD_CREATE PLANI_THREAD 5
+2024/11/27 17:34:10 TID: 0 - Ejecutado THREAD_CREATE - El archivo es PLANI_THREAD y la prioridad es 5
+2024/11/27 17:34:10 ## TID: 0 PID: 0- FETCH - Program counter: 5
+2024/11/27 17:34:10 Instrucción obtenida:  SUM DX AX
+2024/11/27 17:34:10 TID: 0 - Ejecutando: SUM - DX AX
+2024/11/27 17:34:10 TID: 0 - Ejecutado SUM - DX = 2
+2024/11/27 17:34:10 ## TID: 0 - Actualizo contexto de ejecucion
+2024/11/27 17:34:10 ## Hilo recibido TID: 0 - PID: 0
+2024/11/27 17:34:10 ## TID: 0 - Solicito Contexto Ejecución
+2024/11/27 17:34:10 ## TID: 0 PID: 0- FETCH - Program counter: 6
+2024/11/27 17:34:10 Instrucción obtenida:  THREAD_CREATE PLANI_THREAD 5
+2024/11/27 17:34:10 TID: 0 - Ejecutado THREAD_CREATE - El archivo es PLANI_THREAD y la prioridad es 5
+2024/11/27 17:34:10 ## TID: 0 PID: 0- FETCH - Program counter: 7
+2024/11/27 17:34:11 Instrucción obtenida:  SUM DX AX
+2024/11/27 17:34:11 TID: 0 - Ejecutando: SUM - DX AX
+2024/11/27 17:34:11 TID: 0 - Ejecutado SUM - DX = 3
+2024/11/27 17:34:11 ## TID: 0 - Actualizo contexto de ejecucion
+2024/11/27 17:34:11 ## Hilo recibido TID: 0 - PID: 0
+2024/11/27 17:34:11 ## TID: 0 - Solicito Contexto Ejecución
+2024/11/27 17:34:11 ## TID: 0 PID: 0- FETCH - Program counter: 8
+2024/11/27 17:34:11 Instrucción obtenida:  THREAD_CREATE PLANI_THREAD 6
+2024/11/27 17:34:11 TID: 0 - Ejecutado THREAD_CREATE - El archivo es PLANI_THREAD y la prioridad es 6
+2024/11/27 17:34:11 ## TID: 0 PID: 0- FETCH - Program counter: 9
+2024/11/27 17:34:11 Instrucción obtenida:  SUM DX AX
+2024/11/27 17:34:11 TID: 0 - Ejecutando: SUM - DX AX
+2024/11/27 17:34:11 TID: 0 - Ejecutado SUM - DX = 4
+2024/11/27 17:34:11 ## TID: 0 - Actualizo contexto de ejecucion
+2024/11/27 17:34:12 ## Hilo recibido TID: 0 - PID: 0
+2024/11/27 17:34:12 ## TID: 0 - Solicito Contexto Ejecución
+2024/11/27 17:34:12 ## TID: 0 PID: 0- FETCH - Program counter: 10
+2024/11/27 17:34:12 Instrucción obtenida:  THREAD_JOIN 4
+2024/11/27 17:34:12 TID: 0 - Ejecutado THREAD_JOIN - El TID es 4
+2024/11/27 17:34:12 ## TID: 0 - Actualizo contexto de ejecucion
+2024/11/27 17:34:12 ## Hilo recibido TID: 2 - PID: 0
+2024/11/27 17:34:12 ## TID: 2 - Solicito Contexto Ejecución
+2024/11/27 17:34:12 ## TID: 2 PID: 0- FETCH - Program counter: 0
+2024/11/27 17:34:13 Instrucción obtenida:  SET CX 5
+2024/11/27 17:34:13 TID: 2 - Ejecutando: SET - CX 5
+2024/11/27 17:34:13 TID: 2 - Ejecutado SET - CX = 5
+2024/11/27 17:34:13 ## TID: 2 PID: 0- FETCH - Program counter: 1
+2024/11/27 17:34:13 Instrucción obtenida:  SET BX 1
+2024/11/27 17:34:13 TID: 2 - Ejecutando: SET - BX 1
+2024/11/27 17:34:13 TID: 2 - Ejecutado SET - BX = 1
+2024/11/27 17:34:13 ## TID: 2 - Actualizo contexto de ejecucion
+2024/11/27 17:34:13 ## Hilo recibido TID: 3 - PID: 0
+2024/11/27 17:34:13 ## TID: 3 - Solicito Contexto Ejecución
+2024/11/27 17:34:13 ## TID: 3 PID: 0- FETCH - Program counter: 0
+2024/11/27 17:34:13 Instrucción obtenida:  SET CX 5
+2024/11/27 17:34:13 TID: 3 - Ejecutando: SET - CX 5
+2024/11/27 17:34:13 TID: 3 - Ejecutado SET - CX = 5
+2024/11/27 17:34:13 ## TID: 3 PID: 0- FETCH - Program counter: 1
+2024/11/27 17:34:14 Instrucción obtenida:  SET BX 1
+2024/11/27 17:34:14 TID: 3 - Ejecutando: SET - BX 1
+2024/11/27 17:34:14 TID: 3 - Ejecutado SET - BX = 1
+2024/11/27 17:34:14 ## TID: 3 - Actualizo contexto de ejecucion
+2024/11/27 17:34:14 ## Hilo recibido TID: 2 - PID: 0
+2024/11/27 17:34:14 ## TID: 2 - Solicito Contexto Ejecución
+2024/11/27 17:34:14 ## TID: 2 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:14 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:14 TID: 2 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:14 TID: 2 - Ejecutado SUB - CX = 4
+2024/11/27 17:34:14 ## TID: 2 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:14 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:14 TID: 2 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:14 TID: 2 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:14 ## TID: 2 - Actualizo contexto de ejecucion
+2024/11/27 17:34:15 ## Hilo recibido TID: 3 - PID: 0
+2024/11/27 17:34:15 ## TID: 3 - Solicito Contexto Ejecución
+2024/11/27 17:34:15 ## TID: 3 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:15 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:15 TID: 3 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:15 TID: 3 - Ejecutado SUB - CX = 4
+2024/11/27 17:34:15 ## TID: 3 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:15 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:15 TID: 3 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:15 TID: 3 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:15 ## TID: 3 - Actualizo contexto de ejecucion
+2024/11/27 17:34:15 ## Hilo recibido TID: 2 - PID: 0
+2024/11/27 17:34:16 ## TID: 2 - Solicito Contexto Ejecución
+2024/11/27 17:34:16 ## TID: 2 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:16 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:16 TID: 2 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:16 TID: 2 - Ejecutado SUB - CX = 3
+2024/11/27 17:34:16 ## TID: 2 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:16 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:16 TID: 2 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:16 TID: 2 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:16 ## TID: 2 - Actualizo contexto de ejecucion
+2024/11/27 17:34:16 ## Hilo recibido TID: 3 - PID: 0
+2024/11/27 17:34:16 ## TID: 3 - Solicito Contexto Ejecución
+2024/11/27 17:34:16 ## TID: 3 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:17 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:17 TID: 3 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:17 TID: 3 - Ejecutado SUB - CX = 3
+2024/11/27 17:34:17 ## TID: 3 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:17 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:17 TID: 3 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:17 TID: 3 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:17 ## TID: 3 - Actualizo contexto de ejecucion
+2024/11/27 17:34:17 ## Hilo recibido TID: 2 - PID: 0
+2024/11/27 17:34:17 ## TID: 2 - Solicito Contexto Ejecución
+2024/11/27 17:34:17 ## TID: 2 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:17 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:17 TID: 2 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:17 TID: 2 - Ejecutado SUB - CX = 2
+2024/11/27 17:34:17 ## TID: 2 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:18 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:18 TID: 2 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:18 TID: 2 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:18 ## TID: 2 - Actualizo contexto de ejecucion
+2024/11/27 17:34:18 ## Hilo recibido TID: 3 - PID: 0
+2024/11/27 17:34:18 ## TID: 3 - Solicito Contexto Ejecución
+2024/11/27 17:34:18 ## TID: 3 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:18 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:18 TID: 3 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:18 TID: 3 - Ejecutado SUB - CX = 2
+2024/11/27 17:34:18 ## TID: 3 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:18 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:18 TID: 3 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:18 TID: 3 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:18 ## TID: 3 - Actualizo contexto de ejecucion
+2024/11/27 17:34:19 ## Hilo recibido TID: 2 - PID: 0
+2024/11/27 17:34:19 ## TID: 2 - Solicito Contexto Ejecución
+2024/11/27 17:34:19 ## TID: 2 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:19 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:19 TID: 2 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:19 TID: 2 - Ejecutado SUB - CX = 1
+2024/11/27 17:34:19 ## TID: 2 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:19 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:19 TID: 2 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:19 TID: 2 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:19 ## TID: 2 - Actualizo contexto de ejecucion
+2024/11/27 17:34:19 ## Hilo recibido TID: 3 - PID: 0
+2024/11/27 17:34:20 ## TID: 3 - Solicito Contexto Ejecución
+2024/11/27 17:34:20 ## TID: 3 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:20 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:20 TID: 3 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:20 TID: 3 - Ejecutado SUB - CX = 1
+2024/11/27 17:34:20 ## TID: 3 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:20 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:20 TID: 3 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:20 TID: 3 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:20 ## TID: 3 - Actualizo contexto de ejecucion
+2024/11/27 17:34:20 ## Hilo recibido TID: 2 - PID: 0
+2024/11/27 17:34:20 ## TID: 2 - Solicito Contexto Ejecución
+2024/11/27 17:34:20 ## TID: 2 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:21 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:21 TID: 2 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:21 TID: 2 - Ejecutado SUB - CX = 0
+2024/11/27 17:34:21 ## TID: 2 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:21 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:21 TID: 2 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:21 TID: 2 - Ejecutado JNZ, el valor del registro es 0, no se ha actualizado el PC
+2024/11/27 17:34:21 ## TID: 2 - Actualizo contexto de ejecucion
+2024/11/27 17:34:21 ## Hilo recibido TID: 3 - PID: 0
+2024/11/27 17:34:21 ## TID: 3 - Solicito Contexto Ejecución
+2024/11/27 17:34:21 ## TID: 3 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:21 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:21 TID: 3 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:21 TID: 3 - Ejecutado SUB - CX = 0
+2024/11/27 17:34:21 ## TID: 3 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:22 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:22 TID: 3 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:22 TID: 3 - Ejecutado JNZ, el valor del registro es 0, no se ha actualizado el PC
+2024/11/27 17:34:22 ## TID: 3 - Actualizo contexto de ejecucion
+2024/11/27 17:34:22 ## Hilo recibido TID: 2 - PID: 0
+2024/11/27 17:34:22 ## TID: 2 - Solicito Contexto Ejecución
+2024/11/27 17:34:22 ## TID: 2 PID: 0- FETCH - Program counter: 4
+2024/11/27 17:34:22 Instrucción obtenida:  THREAD_EXIT
+2024/11/27 17:34:22 TID: 2 - Ejecutado THREAD_EXIT
+2024/11/27 17:34:22 ## Hilo recibido TID: 3 - PID: 0
+2024/11/27 17:34:22 ## TID: 3 - Solicito Contexto Ejecución
+2024/11/27 17:34:22 ## TID: 3 PID: 0- FETCH - Program counter: 4
+2024/11/27 17:34:23 Instrucción obtenida:  THREAD_EXIT
+2024/11/27 17:34:23 TID: 3 - Ejecutado THREAD_EXIT
+2024/11/27 17:34:23 ## Hilo recibido TID: 1 - PID: 0
+2024/11/27 17:34:23 ## TID: 1 - Solicito Contexto Ejecución
+2024/11/27 17:34:23 ## TID: 1 PID: 0- FETCH - Program counter: 0
+2024/11/27 17:34:23 Instrucción obtenida:  SET CX 5
+2024/11/27 17:34:23 TID: 1 - Ejecutando: SET - CX 5
+2024/11/27 17:34:23 TID: 1 - Ejecutado SET - CX = 5
+2024/11/27 17:34:23 ## TID: 1 PID: 0- FETCH - Program counter: 1
+2024/11/27 17:34:23 Instrucción obtenida:  SET BX 1
+2024/11/27 17:34:23 TID: 1 - Ejecutando: SET - BX 1
+2024/11/27 17:34:23 TID: 1 - Ejecutado SET - BX = 1
+2024/11/27 17:34:23 ## TID: 1 - Actualizo contexto de ejecucion
+2024/11/27 17:34:23 ## Hilo recibido TID: 4 - PID: 0
+2024/11/27 17:34:24 ## TID: 4 - Solicito Contexto Ejecución
+2024/11/27 17:34:24 ## TID: 4 PID: 0- FETCH - Program counter: 0
+2024/11/27 17:34:24 Instrucción obtenida:  SET CX 5
+2024/11/27 17:34:24 TID: 4 - Ejecutando: SET - CX 5
+2024/11/27 17:34:24 TID: 4 - Ejecutado SET - CX = 5
+2024/11/27 17:34:24 ## TID: 4 PID: 0- FETCH - Program counter: 1
+2024/11/27 17:34:24 Instrucción obtenida:  SET BX 1
+2024/11/27 17:34:24 TID: 4 - Ejecutando: SET - BX 1
+2024/11/27 17:34:24 TID: 4 - Ejecutado SET - BX = 1
+2024/11/27 17:34:24 ## TID: 4 - Actualizo contexto de ejecucion
+2024/11/27 17:34:24 ## Hilo recibido TID: 1 - PID: 0
+2024/11/27 17:34:24 ## TID: 1 - Solicito Contexto Ejecución
+2024/11/27 17:34:24 ## TID: 1 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:25 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:25 TID: 1 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:25 TID: 1 - Ejecutado SUB - CX = 4
+2024/11/27 17:34:25 ## TID: 1 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:25 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:25 TID: 1 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:25 TID: 1 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:25 ## TID: 1 - Actualizo contexto de ejecucion
+2024/11/27 17:34:25 ## Hilo recibido TID: 4 - PID: 0
+2024/11/27 17:34:25 ## TID: 4 - Solicito Contexto Ejecución
+2024/11/27 17:34:25 ## TID: 4 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:25 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:25 TID: 4 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:25 TID: 4 - Ejecutado SUB - CX = 4
+2024/11/27 17:34:25 ## TID: 4 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:26 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:26 TID: 4 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:26 TID: 4 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:26 ## TID: 4 - Actualizo contexto de ejecucion
+2024/11/27 17:34:26 ## Hilo recibido TID: 1 - PID: 0
+2024/11/27 17:34:26 ## TID: 1 - Solicito Contexto Ejecución
+2024/11/27 17:34:26 ## TID: 1 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:26 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:26 TID: 1 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:26 TID: 1 - Ejecutado SUB - CX = 3
+2024/11/27 17:34:26 ## TID: 1 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:26 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:26 TID: 1 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:26 TID: 1 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:26 ## TID: 1 - Actualizo contexto de ejecucion
+2024/11/27 17:34:27 ## Hilo recibido TID: 4 - PID: 0
+2024/11/27 17:34:27 ## TID: 4 - Solicito Contexto Ejecución
+2024/11/27 17:34:27 ## TID: 4 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:27 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:27 TID: 4 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:27 TID: 4 - Ejecutado SUB - CX = 3
+2024/11/27 17:34:27 ## TID: 4 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:27 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:27 TID: 4 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:27 TID: 4 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:27 ## TID: 4 - Actualizo contexto de ejecucion
+2024/11/27 17:34:27 ## Hilo recibido TID: 1 - PID: 0
+2024/11/27 17:34:28 ## TID: 1 - Solicito Contexto Ejecución
+2024/11/27 17:34:28 ## TID: 1 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:28 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:28 TID: 1 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:28 TID: 1 - Ejecutado SUB - CX = 2
+2024/11/27 17:34:28 ## TID: 1 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:28 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:28 TID: 1 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:28 TID: 1 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:28 ## TID: 1 - Actualizo contexto de ejecucion
+2024/11/27 17:34:28 ## Hilo recibido TID: 4 - PID: 0
+2024/11/27 17:34:28 ## TID: 4 - Solicito Contexto Ejecución
+2024/11/27 17:34:28 ## TID: 4 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:29 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:29 TID: 4 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:29 TID: 4 - Ejecutado SUB - CX = 2
+2024/11/27 17:34:29 ## TID: 4 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:29 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:29 TID: 4 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:29 TID: 4 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:29 ## TID: 4 - Actualizo contexto de ejecucion
+2024/11/27 17:34:29 ## Hilo recibido TID: 1 - PID: 0
+2024/11/27 17:34:29 ## TID: 1 - Solicito Contexto Ejecución
+2024/11/27 17:34:29 ## TID: 1 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:29 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:29 TID: 1 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:29 TID: 1 - Ejecutado SUB - CX = 1
+2024/11/27 17:34:29 ## TID: 1 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:30 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:30 TID: 1 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:30 TID: 1 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:30 ## TID: 1 - Actualizo contexto de ejecucion
+2024/11/27 17:34:30 ## Hilo recibido TID: 4 - PID: 0
+2024/11/27 17:34:30 ## TID: 4 - Solicito Contexto Ejecución
+2024/11/27 17:34:30 ## TID: 4 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:30 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:30 TID: 4 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:30 TID: 4 - Ejecutado SUB - CX = 1
+2024/11/27 17:34:30 ## TID: 4 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:30 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:30 TID: 4 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:30 TID: 4 - Ejecutado JNZ, se ha actualizado el PC a 2
+2024/11/27 17:34:30 ## TID: 4 - Actualizo contexto de ejecucion
+2024/11/27 17:34:31 ## Hilo recibido TID: 1 - PID: 0
+2024/11/27 17:34:31 ## TID: 1 - Solicito Contexto Ejecución
+2024/11/27 17:34:31 ## TID: 1 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:31 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:31 TID: 1 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:31 TID: 1 - Ejecutado SUB - CX = 0
+2024/11/27 17:34:31 ## TID: 1 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:31 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:31 TID: 1 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:31 TID: 1 - Ejecutado JNZ, el valor del registro es 0, no se ha actualizado el PC
+2024/11/27 17:34:31 ## TID: 1 - Actualizo contexto de ejecucion
+2024/11/27 17:34:31 ## Hilo recibido TID: 4 - PID: 0
+2024/11/27 17:34:32 ## TID: 4 - Solicito Contexto Ejecución
+2024/11/27 17:34:32 ## TID: 4 PID: 0- FETCH - Program counter: 2
+2024/11/27 17:34:32 Instrucción obtenida:  SUB CX BX
+2024/11/27 17:34:32 TID: 4 - Ejecutando: SUB - CX BX
+2024/11/27 17:34:32 TID: 4 - Ejecutado SUB - CX = 0
+2024/11/27 17:34:32 ## TID: 4 PID: 0- FETCH - Program counter: 3
+2024/11/27 17:34:32 Instrucción obtenida:  JNZ CX 2
+2024/11/27 17:34:32 TID: 4 - Ejecutando: JNZ - CX 2
+2024/11/27 17:34:32 TID: 4 - Ejecutado JNZ, el valor del registro es 0, no se ha actualizado el PC
+2024/11/27 17:34:32 ## TID: 4 - Actualizo contexto de ejecucion
+2024/11/27 17:34:32 ## Hilo recibido TID: 1 - PID: 0
+2024/11/27 17:34:32 ## TID: 1 - Solicito Contexto Ejecución
+2024/11/27 17:34:32 ## TID: 1 PID: 0- FETCH - Program counter: 4
+2024/11/27 17:34:33 Instrucción obtenida:  THREAD_EXIT
+2024/11/27 17:34:33 TID: 1 - Ejecutado THREAD_EXIT
+2024/11/27 17:34:33 ## Hilo recibido TID: 4 - PID: 0
+2024/11/27 17:34:33 ## TID: 4 - Solicito Contexto Ejecución
+2024/11/27 17:34:33 ## TID: 4 PID: 0- FETCH - Program counter: 4
+2024/11/27 17:34:33 Instrucción obtenida:  THREAD_EXIT
+2024/11/27 17:34:33 TID: 4 - Ejecutado THREAD_EXIT
+2024/11/27 17:34:33 ## Hilo recibido TID: 0 - PID: 0
+2024/11/27 17:34:33 ## TID: 0 - Solicito Contexto Ejecución
+2024/11/27 17:34:33 ## TID: 0 PID: 0- FETCH - Program counter: 11
+2024/11/27 17:34:33 Instrucción obtenida:  PROCESS_EXIT
+2024/11/27 17:34:33 TID: 0 - Ejecutado PROCESS_EXIT

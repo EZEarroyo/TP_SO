@@ -85,3 +85,148 @@
 2024/09/20 16:46:08 Mensaje recibido {Mensaje:msj desde cpu}
 2024/11/26 19:04:44 El módulo kernel está a la escucha en el puerto :8003
 2024/11/26 19:04:44 Conectando con FS
+2024/11/27 17:17:21 El módulo kernel está a la escucha en el puerto :8003
+2024/11/27 17:17:21 Conectando con FS
+2024/11/27 17:17:37 Conectando con CPU
+2024/11/27 17:17:37 Conectando con MEMORIA
+2024/11/27 17:17:39 ## (0:0) Se crea el proceso - Estado: NEW
+2024/11/27 17:17:39 No se pudo inicializar el hilo
+2024/11/27 17:18:23 El módulo kernel está a la escucha en el puerto :8003
+2024/11/27 17:18:23 Conectando con FS
+2024/11/27 17:18:23 Conectando con CPU
+2024/11/27 17:18:23 Conectando con MEMORIA
+2024/11/27 17:18:25 ## (0:0) Se crea el proceso - Estado: NEW
+2024/11/27 17:18:25 No se pudo inicializar el hilo
+2024/11/27 17:18:35 El módulo kernel está a la escucha en el puerto :8003
+2024/11/27 17:18:35 Conectando con FS
+2024/11/27 17:18:35 Conectando con CPU
+2024/11/27 17:18:35 Conectando con MEMORIA
+2024/11/27 17:18:37 ## (0:0) Se crea el proceso - Estado: NEW
+2024/11/27 17:18:37 No se pudo inicializar el hilo
+2024/11/27 17:20:08 El módulo kernel está a la escucha en el puerto :8003
+2024/11/27 17:20:08 Conectando con FS
+2024/11/27 17:20:20 Conectando con CPU
+2024/11/27 17:20:20 Conectando con MEMORIA
+2024/11/27 17:20:22 ## (0:0) Se crea el proceso - Estado: NEW
+2024/11/27 17:20:22 No se pudo inicializar el hilo
+2024/11/27 17:21:41 El módulo kernel está a la escucha en el puerto :8003
+2024/11/27 17:21:41 Conectando con FS
+2024/11/27 17:21:55 Conectando con CPU
+2024/11/27 17:21:55 Conectando con MEMORIA
+2024/11/27 17:21:57 ## (0:0) Se crea el proceso - Estado: NEW
+2024/11/27 17:23:00 No se pudo inicializar el hilo
+2024/11/27 17:23:48 El módulo kernel está a la escucha en el puerto :8003
+2024/11/27 17:23:48 Conectando con FS
+2024/11/27 17:24:01 Conectando con CPU
+2024/11/27 17:24:01 Conectando con MEMORIA
+2024/11/27 17:24:03 ## (0:0) Se crea el proceso - Estado: NEW
+2024/11/27 17:26:17 No se pudo inicializar el hilo
+2024/11/27 17:26:27 El módulo kernel está a la escucha en el puerto :8003
+2024/11/27 17:26:27 Conectando con FS
+2024/11/27 17:26:27 Conectando con CPU
+2024/11/27 17:26:27 Conectando con MEMORIA
+2024/11/27 17:26:29 ## (0:0) Se crea el proceso - Estado: NEW
+2024/11/27 17:33:45 No se pudo inicializar el hilo
+2024/11/27 17:33:54 El módulo kernel está a la escucha en el puerto :8003
+2024/11/27 17:33:54 Conectando con FS
+2024/11/27 17:34:01 Conectando con CPU
+2024/11/27 17:34:01 Conectando con MEMORIA
+2024/11/27 17:34:03 ## (0:0) Se crea el proceso - Estado: NEW
+2024/11/27 17:34:08 ## (0:0) Se crea el Hilo - Estado: Ready
+2024/11/27 17:34:08 ## (0:0) Siendo enviado a CPU
+2024/11/27 17:34:08 ## (0:0) - Desalojado por Quantum
+2024/11/27 17:34:08 ## (0:0) Siendo enviado a CPU
+2024/11/27 17:34:09 ## (0:0) - Solicitó syscall: THREAD_CREATE
+2024/11/27 17:34:09 ## (0:1) Se crea el Hilo - Estado: Ready
+2024/11/27 17:34:09 ## (0:0) - Desalojado por Quantum
+2024/11/27 17:34:09 ## (0:0) Siendo enviado a CPU
+2024/11/27 17:34:10 ## (0:0) - Solicitó syscall: THREAD_CREATE
+2024/11/27 17:34:10 ## (0:2) Se crea el Hilo - Estado: Ready
+2024/11/27 17:34:10 ## (0:0) - Desalojado por Quantum
+2024/11/27 17:34:10 ## (0:0) Siendo enviado a CPU
+2024/11/27 17:34:10 ## (0:0) - Solicitó syscall: THREAD_CREATE
+2024/11/27 17:34:10 ## (0:3) Se crea el Hilo - Estado: Ready
+2024/11/27 17:34:10 ## (0:0) - Desalojado por Quantum
+2024/11/27 17:34:11 ## (0:0) Siendo enviado a CPU
+2024/11/27 17:34:11 ## (0:0) - Solicitó syscall: THREAD_CREATE
+2024/11/27 17:34:11 ## (0:4) Se crea el Hilo - Estado: Ready
+2024/11/27 17:34:11 ## (0:0) - Desalojado por Quantum
+2024/11/27 17:34:12 ## (0:0) Siendo enviado a CPU
+2024/11/27 17:34:12 ## (0:0) - Solicitó syscall: THREAD_JOIN
+2024/11/27 17:34:12 ## (0:0) - Desalojado por THREAD_JOIN
+2024/11/27 17:34:12 ## (0:0) - Bloqueado por: THREAD_JOIN
+2024/11/27 17:34:12 ## (0:2) Siendo enviado a CPU
+2024/11/27 17:34:13 ## (0:2) - Desalojado por Quantum
+2024/11/27 17:34:13 ## (0:3) Siendo enviado a CPU
+2024/11/27 17:34:13 ## (0:3) - Desalojado por Quantum
+2024/11/27 17:34:14 ## (0:2) Siendo enviado a CPU
+2024/11/27 17:34:14 ## (0:2) - Desalojado por Quantum
+2024/11/27 17:34:15 ## (0:3) Siendo enviado a CPU
+2024/11/27 17:34:15 ## (0:3) - Desalojado por Quantum
+2024/11/27 17:34:15 ## (0:2) Siendo enviado a CPU
+2024/11/27 17:34:16 ## (0:2) - Desalojado por Quantum
+2024/11/27 17:34:16 ## (0:3) Siendo enviado a CPU
+2024/11/27 17:34:17 ## (0:3) - Desalojado por Quantum
+2024/11/27 17:34:17 ## (0:2) Siendo enviado a CPU
+2024/11/27 17:34:17 ## (0:2) - Desalojado por Quantum
+2024/11/27 17:34:18 ## (0:3) Siendo enviado a CPU
+2024/11/27 17:34:18 ## (0:3) - Desalojado por Quantum
+2024/11/27 17:34:19 ## (0:2) Siendo enviado a CPU
+2024/11/27 17:34:19 ## (0:2) - Desalojado por Quantum
+2024/11/27 17:34:19 ## (0:3) Siendo enviado a CPU
+2024/11/27 17:34:20 ## (0:3) - Desalojado por Quantum
+2024/11/27 17:34:20 ## (0:2) Siendo enviado a CPU
+2024/11/27 17:34:21 ## (0:2) - Desalojado por Quantum
+2024/11/27 17:34:21 ## (0:3) Siendo enviado a CPU
+2024/11/27 17:34:22 ## (0:3) - Desalojado por Quantum
+2024/11/27 17:34:22 ## (0:2) Siendo enviado a CPU
+2024/11/27 17:34:22 ## (0:2) - Solicitó syscall: THREAD_EXIT
+2024/11/27 17:34:22 ## (0:2) - Desalojado por FinHilo
+2024/11/27 17:34:22 ## (0:2) Finaliza el hilo
+2024/11/27 17:34:22 ## (0:3) Siendo enviado a CPU
+2024/11/27 17:34:23 ## (0:3) - Solicitó syscall: THREAD_EXIT
+2024/11/27 17:34:23 ## (0:3) - Desalojado por FinHilo
+2024/11/27 17:34:23 ## (0:3) Finaliza el hilo
+2024/11/27 17:34:23 ## (0:1) Siendo enviado a CPU
+2024/11/27 17:34:23 ## (0:1) - Desalojado por Quantum
+2024/11/27 17:34:23 ## (0:4) Siendo enviado a CPU
+2024/11/27 17:34:24 ## (0:4) - Desalojado por Quantum
+2024/11/27 17:34:24 ## (0:1) Siendo enviado a CPU
+2024/11/27 17:34:25 ## (0:1) - Desalojado por Quantum
+2024/11/27 17:34:25 ## (0:4) Siendo enviado a CPU
+2024/11/27 17:34:26 ## (0:4) - Desalojado por Quantum
+2024/11/27 17:34:26 ## (0:1) Siendo enviado a CPU
+2024/11/27 17:34:26 ## (0:1) - Desalojado por Quantum
+2024/11/27 17:34:27 ## (0:4) Siendo enviado a CPU
+2024/11/27 17:34:27 ## (0:4) - Desalojado por Quantum
+2024/11/27 17:34:27 ## (0:1) Siendo enviado a CPU
+2024/11/27 17:34:28 ## (0:1) - Desalojado por Quantum
+2024/11/27 17:34:28 ## (0:4) Siendo enviado a CPU
+2024/11/27 17:34:29 ## (0:4) - Desalojado por Quantum
+2024/11/27 17:34:29 ## (0:1) Siendo enviado a CPU
+2024/11/27 17:34:30 ## (0:1) - Desalojado por Quantum
+2024/11/27 17:34:30 ## (0:4) Siendo enviado a CPU
+2024/11/27 17:34:30 ## (0:4) - Desalojado por Quantum
+2024/11/27 17:34:31 ## (0:1) Siendo enviado a CPU
+2024/11/27 17:34:31 ## (0:1) - Desalojado por Quantum
+2024/11/27 17:34:31 ## (0:4) Siendo enviado a CPU
+2024/11/27 17:34:32 ## (0:4) - Desalojado por Quantum
+2024/11/27 17:34:32 ## (0:1) Siendo enviado a CPU
+2024/11/27 17:34:33 ## (0:1) - Solicitó syscall: THREAD_EXIT
+2024/11/27 17:34:33 ## (0:1) - Desalojado por FinHilo
+2024/11/27 17:34:33 ## (0:1) Finaliza el hilo
+2024/11/27 17:34:33 ## (0:4) Siendo enviado a CPU
+2024/11/27 17:34:33 ## (0:4) - Solicitó syscall: THREAD_EXIT
+2024/11/27 17:34:33 ## (0:4) - Desalojado por FinHilo
+2024/11/27 17:34:33 ## (0:0) Desbloqueado
+2024/11/27 17:34:33 ## (0:4) Finaliza el hilo
+2024/11/27 17:34:33 ## (0:0) Siendo enviado a CPU
+2024/11/27 17:34:33 ## (0:0) - Solicitó syscall: PROCESS_EXIT
+2024/11/27 17:34:33 ## (0:0) - Desalojado por FinProceso
+2024/11/27 17:34:33 ## (0:0) Finaliza el hilo
+2024/11/27 17:34:33 ## (0:1) Hilo finalizado previamente 
+2024/11/27 17:34:33 ## (0:2) Hilo finalizado previamente 
+2024/11/27 17:34:33 ## (0:3) Hilo finalizado previamente 
+2024/11/27 17:34:33 ## (0:4) Hilo finalizado previamente 
+2024/11/27 17:34:33 ## Finaliza el proceso 0
+2024/11/27 17:34:33 No se encuentra ningun hilo disponible para seguir ejecutando

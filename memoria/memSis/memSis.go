@@ -57,7 +57,7 @@ func CrearEstructuraHilo(pid int, tid int, prio int, filename string) string {
 
 	tcb.Pseudocodigo = funcs.LeerArchivoPseudocodigo(filename)
 	if len(tcb.Pseudocodigo) == 0 {
-		return "Error: No se a podido leer el archivo de pseudocodigo " + filename
+		return "Error: No se ha podido leer el archivo de pseudocodigo " + filename
 	}
 
 	globals.MemSis[i].Hilos = append(globals.MemSis[i].Hilos, tcb)

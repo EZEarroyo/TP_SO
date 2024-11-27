@@ -73,3 +73,169 @@
 2024/09/11 17:15:12 respuesta del servidor: 200 OK
 2024/11/26 19:05:35 El módulo memoria está a la escucha en el puerto :8004
 2024/11/26 19:05:35 Conectando con FS
+2024/11/27 17:17:32 El módulo memoria está a la escucha en el puerto :8004
+2024/11/27 17:17:32 Conectando con FS
+2024/11/27 17:17:39 ## Proceso Creado -  PID: 0 - Tamaño: 32
+2024/11/27 17:17:39 Error: No se a podido leer el archivo de pseudocodigo /home/lautaro/Repositories/TP-2024-2C/tp-2024-2c-Sabados-cosmicos/the-last-of-c-pruebas/PLANI_PROC
+2024/11/27 17:18:25 ## Proceso Creado -  PID: 0 - Tamaño: 32
+2024/11/27 17:18:25 Error: No se a podido leer el archivo de pseudocodigo /home/lautaro/Repositories/TP-2024-2C/tp-2024-2c-Sabados-cosmicos/the-last-of-c-pruebas/PLANI_PROC
+2024/11/27 17:18:37 ## Proceso Creado -  PID: 0 - Tamaño: 32
+2024/11/27 17:18:37 Error: No se a podido leer el archivo de pseudocodigo /home/lautaro/Repositories/TP-2024-2C/tp-2024-2c-Sabados-cosmicos/the-last-of-c-pruebas/PLANI_PROC
+2024/11/27 17:18:48 El módulo memoria está a la escucha en el puerto :8004
+2024/11/27 17:18:48 Conectando con FS
+2024/11/27 17:20:16 El módulo memoria está a la escucha en el puerto :8004
+2024/11/27 17:20:16 Conectando con FS
+2024/11/27 17:20:22 ## Proceso Creado -  PID: 0 - Tamaño: 32
+2024/11/27 17:20:22 Error: No se a podido leer el archivo de pseudocodigo /home/lautaro/Repositories/TP-2024-2C/tp-2024-2c-Sabados-cosmicos/the-last-of-c-pruebas/PLANI_PROC
+2024/11/27 17:21:53 El módulo memoria está a la escucha en el puerto :8004
+2024/11/27 17:21:53 Conectando con FS
+2024/11/27 17:21:57 ## Proceso Creado -  PID: 0 - Tamaño: 32
+2024/11/27 17:22:40 Error: No se a podido leer el archivo de pseudocodigo /home/lautaro/Repositories/TP-2024-2C/tp-2024-2c-Sabados-cosmicos/the-last-of-c-pruebas/PLANI_PROC
+2024/11/27 17:23:52 El módulo memoria está a la escucha en el puerto :8004
+2024/11/27 17:23:52 Conectando con FS
+2024/11/27 17:24:03 ## Proceso Creado -  PID: 0 - Tamaño: 32
+2024/11/27 17:26:17 Error: No se a podido leer el archivo de pseudocodigo /home/lautaro/Repositories/TP-2024-2C/tp-2024-2c-Sabados-cosmicos/the-last-of-c-pruebas/PLANI_PROC
+2024/11/27 17:26:29 ## Proceso Creado -  PID: 0 - Tamaño: 32
+2024/11/27 17:33:45 Error: No se a podido leer el archivo de pseudocodigo /home/lautaro/Repositories/TP-2024-2C/tp-2024-2c-Sabados-cosmicos/the-last-of-c-pruebas/PLANI_PROC
+2024/11/27 17:33:57 El módulo memoria está a la escucha en el puerto :8004
+2024/11/27 17:33:57 Conectando con FS
+2024/11/27 17:34:03 ## Proceso Creado -  PID: 0 - Tamaño: 32
+2024/11/27 17:34:08 ## Hilo Creado - (PID:TID) - (0:0)
+2024/11/27 17:34:08 ## Contexto Solicitado - (PID:TID) - (0:0)
+2024/11/27 17:34:08 ## Obtener instrucción - (PID:TID) - (0:0) - Instrucción: SET DX 0
+2024/11/27 17:34:08 ## Obtener instrucción - (PID:TID) - (0:0) - Instrucción: SET AX 1
+2024/11/27 17:34:08 ## Contexto Actualizado - (PID:TID) - (0:0)
+2024/11/27 17:34:09 ## Contexto Solicitado - (PID:TID) - (0:0)
+2024/11/27 17:34:09 ## Obtener instrucción - (PID:TID) - (0:0) - Instrucción: THREAD_CREATE PLANI_THREAD 6
+2024/11/27 17:34:09 ## Hilo Creado - (PID:TID) - (0:1)
+2024/11/27 17:34:09 ## Obtener instrucción - (PID:TID) - (0:0) - Instrucción: SUM DX AX
+2024/11/27 17:34:09 ## Contexto Actualizado - (PID:TID) - (0:0)
+2024/11/27 17:34:09 ## Contexto Solicitado - (PID:TID) - (0:0)
+2024/11/27 17:34:10 ## Obtener instrucción - (PID:TID) - (0:0) - Instrucción: THREAD_CREATE PLANI_THREAD 5
+2024/11/27 17:34:10 ## Hilo Creado - (PID:TID) - (0:2)
+2024/11/27 17:34:10 ## Obtener instrucción - (PID:TID) - (0:0) - Instrucción: SUM DX AX
+2024/11/27 17:34:10 ## Contexto Actualizado - (PID:TID) - (0:0)
+2024/11/27 17:34:10 ## Contexto Solicitado - (PID:TID) - (0:0)
+2024/11/27 17:34:10 ## Obtener instrucción - (PID:TID) - (0:0) - Instrucción: THREAD_CREATE PLANI_THREAD 5
+2024/11/27 17:34:10 ## Hilo Creado - (PID:TID) - (0:3)
+2024/11/27 17:34:11 ## Obtener instrucción - (PID:TID) - (0:0) - Instrucción: SUM DX AX
+2024/11/27 17:34:11 ## Contexto Actualizado - (PID:TID) - (0:0)
+2024/11/27 17:34:11 ## Contexto Solicitado - (PID:TID) - (0:0)
+2024/11/27 17:34:11 ## Obtener instrucción - (PID:TID) - (0:0) - Instrucción: THREAD_CREATE PLANI_THREAD 6
+2024/11/27 17:34:11 ## Hilo Creado - (PID:TID) - (0:4)
+2024/11/27 17:34:11 ## Obtener instrucción - (PID:TID) - (0:0) - Instrucción: SUM DX AX
+2024/11/27 17:34:12 ## Contexto Actualizado - (PID:TID) - (0:0)
+2024/11/27 17:34:12 ## Contexto Solicitado - (PID:TID) - (0:0)
+2024/11/27 17:34:12 ## Obtener instrucción - (PID:TID) - (0:0) - Instrucción: THREAD_JOIN 4
+2024/11/27 17:34:12 ## Contexto Actualizado - (PID:TID) - (0:0)
+2024/11/27 17:34:12 ## Contexto Solicitado - (PID:TID) - (0:2)
+2024/11/27 17:34:13 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: SET CX 5
+2024/11/27 17:34:13 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: SET BX 1
+2024/11/27 17:34:13 ## Contexto Actualizado - (PID:TID) - (0:2)
+2024/11/27 17:34:13 ## Contexto Solicitado - (PID:TID) - (0:3)
+2024/11/27 17:34:13 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: SET CX 5
+2024/11/27 17:34:14 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: SET BX 1
+2024/11/27 17:34:14 ## Contexto Actualizado - (PID:TID) - (0:3)
+2024/11/27 17:34:14 ## Contexto Solicitado - (PID:TID) - (0:2)
+2024/11/27 17:34:14 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: SUB CX BX
+2024/11/27 17:34:14 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: JNZ CX 2
+2024/11/27 17:34:15 ## Contexto Actualizado - (PID:TID) - (0:2)
+2024/11/27 17:34:15 ## Contexto Solicitado - (PID:TID) - (0:3)
+2024/11/27 17:34:15 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: SUB CX BX
+2024/11/27 17:34:15 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: JNZ CX 2
+2024/11/27 17:34:15 ## Contexto Actualizado - (PID:TID) - (0:3)
+2024/11/27 17:34:16 ## Contexto Solicitado - (PID:TID) - (0:2)
+2024/11/27 17:34:16 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: SUB CX BX
+2024/11/27 17:34:16 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: JNZ CX 2
+2024/11/27 17:34:16 ## Contexto Actualizado - (PID:TID) - (0:2)
+2024/11/27 17:34:16 ## Contexto Solicitado - (PID:TID) - (0:3)
+2024/11/27 17:34:17 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: SUB CX BX
+2024/11/27 17:34:17 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: JNZ CX 2
+2024/11/27 17:34:17 ## Contexto Actualizado - (PID:TID) - (0:3)
+2024/11/27 17:34:17 ## Contexto Solicitado - (PID:TID) - (0:2)
+2024/11/27 17:34:17 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: SUB CX BX
+2024/11/27 17:34:18 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: JNZ CX 2
+2024/11/27 17:34:18 ## Contexto Actualizado - (PID:TID) - (0:2)
+2024/11/27 17:34:18 ## Contexto Solicitado - (PID:TID) - (0:3)
+2024/11/27 17:34:18 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: SUB CX BX
+2024/11/27 17:34:18 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: JNZ CX 2
+2024/11/27 17:34:19 ## Contexto Actualizado - (PID:TID) - (0:3)
+2024/11/27 17:34:19 ## Contexto Solicitado - (PID:TID) - (0:2)
+2024/11/27 17:34:19 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: SUB CX BX
+2024/11/27 17:34:19 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: JNZ CX 2
+2024/11/27 17:34:19 ## Contexto Actualizado - (PID:TID) - (0:2)
+2024/11/27 17:34:20 ## Contexto Solicitado - (PID:TID) - (0:3)
+2024/11/27 17:34:20 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: SUB CX BX
+2024/11/27 17:34:20 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: JNZ CX 2
+2024/11/27 17:34:20 ## Contexto Actualizado - (PID:TID) - (0:3)
+2024/11/27 17:34:20 ## Contexto Solicitado - (PID:TID) - (0:2)
+2024/11/27 17:34:21 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: SUB CX BX
+2024/11/27 17:34:21 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: JNZ CX 2
+2024/11/27 17:34:21 ## Contexto Actualizado - (PID:TID) - (0:2)
+2024/11/27 17:34:21 ## Contexto Solicitado - (PID:TID) - (0:3)
+2024/11/27 17:34:21 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: SUB CX BX
+2024/11/27 17:34:22 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: JNZ CX 2
+2024/11/27 17:34:22 ## Contexto Actualizado - (PID:TID) - (0:3)
+2024/11/27 17:34:22 ## Contexto Solicitado - (PID:TID) - (0:2)
+2024/11/27 17:34:22 ## Obtener instrucción - (PID:TID) - (0:2) - Instrucción: THREAD_EXIT
+2024/11/27 17:34:22 ## Hilo Destruido - (PID:TID) - (0:2)
+2024/11/27 17:34:22 ## Contexto Solicitado - (PID:TID) - (0:3)
+2024/11/27 17:34:23 ## Obtener instrucción - (PID:TID) - (0:3) - Instrucción: THREAD_EXIT
+2024/11/27 17:34:23 ## Hilo Destruido - (PID:TID) - (0:3)
+2024/11/27 17:34:23 ## Contexto Solicitado - (PID:TID) - (0:1)
+2024/11/27 17:34:23 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: SET CX 5
+2024/11/27 17:34:23 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: SET BX 1
+2024/11/27 17:34:23 ## Contexto Actualizado - (PID:TID) - (0:1)
+2024/11/27 17:34:24 ## Contexto Solicitado - (PID:TID) - (0:4)
+2024/11/27 17:34:24 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: SET CX 5
+2024/11/27 17:34:24 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: SET BX 1
+2024/11/27 17:34:24 ## Contexto Actualizado - (PID:TID) - (0:4)
+2024/11/27 17:34:24 ## Contexto Solicitado - (PID:TID) - (0:1)
+2024/11/27 17:34:25 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: SUB CX BX
+2024/11/27 17:34:25 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: JNZ CX 2
+2024/11/27 17:34:25 ## Contexto Actualizado - (PID:TID) - (0:1)
+2024/11/27 17:34:25 ## Contexto Solicitado - (PID:TID) - (0:4)
+2024/11/27 17:34:25 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: SUB CX BX
+2024/11/27 17:34:26 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: JNZ CX 2
+2024/11/27 17:34:26 ## Contexto Actualizado - (PID:TID) - (0:4)
+2024/11/27 17:34:26 ## Contexto Solicitado - (PID:TID) - (0:1)
+2024/11/27 17:34:26 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: SUB CX BX
+2024/11/27 17:34:26 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: JNZ CX 2
+2024/11/27 17:34:27 ## Contexto Actualizado - (PID:TID) - (0:1)
+2024/11/27 17:34:27 ## Contexto Solicitado - (PID:TID) - (0:4)
+2024/11/27 17:34:27 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: SUB CX BX
+2024/11/27 17:34:27 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: JNZ CX 2
+2024/11/27 17:34:27 ## Contexto Actualizado - (PID:TID) - (0:4)
+2024/11/27 17:34:28 ## Contexto Solicitado - (PID:TID) - (0:1)
+2024/11/27 17:34:28 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: SUB CX BX
+2024/11/27 17:34:28 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: JNZ CX 2
+2024/11/27 17:34:28 ## Contexto Actualizado - (PID:TID) - (0:1)
+2024/11/27 17:34:28 ## Contexto Solicitado - (PID:TID) - (0:4)
+2024/11/27 17:34:29 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: SUB CX BX
+2024/11/27 17:34:29 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: JNZ CX 2
+2024/11/27 17:34:29 ## Contexto Actualizado - (PID:TID) - (0:4)
+2024/11/27 17:34:29 ## Contexto Solicitado - (PID:TID) - (0:1)
+2024/11/27 17:34:29 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: SUB CX BX
+2024/11/27 17:34:30 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: JNZ CX 2
+2024/11/27 17:34:30 ## Contexto Actualizado - (PID:TID) - (0:1)
+2024/11/27 17:34:30 ## Contexto Solicitado - (PID:TID) - (0:4)
+2024/11/27 17:34:30 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: SUB CX BX
+2024/11/27 17:34:30 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: JNZ CX 2
+2024/11/27 17:34:31 ## Contexto Actualizado - (PID:TID) - (0:4)
+2024/11/27 17:34:31 ## Contexto Solicitado - (PID:TID) - (0:1)
+2024/11/27 17:34:31 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: SUB CX BX
+2024/11/27 17:34:31 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: JNZ CX 2
+2024/11/27 17:34:31 ## Contexto Actualizado - (PID:TID) - (0:1)
+2024/11/27 17:34:32 ## Contexto Solicitado - (PID:TID) - (0:4)
+2024/11/27 17:34:32 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: SUB CX BX
+2024/11/27 17:34:32 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: JNZ CX 2
+2024/11/27 17:34:32 ## Contexto Actualizado - (PID:TID) - (0:4)
+2024/11/27 17:34:32 ## Contexto Solicitado - (PID:TID) - (0:1)
+2024/11/27 17:34:33 ## Obtener instrucción - (PID:TID) - (0:1) - Instrucción: THREAD_EXIT
+2024/11/27 17:34:33 ## Hilo Destruido - (PID:TID) - (0:1)
+2024/11/27 17:34:33 ## Contexto Solicitado - (PID:TID) - (0:4)
+2024/11/27 17:34:33 ## Obtener instrucción - (PID:TID) - (0:4) - Instrucción: THREAD_EXIT
+2024/11/27 17:34:33 ## Hilo Destruido - (PID:TID) - (0:4)
+2024/11/27 17:34:33 ## Contexto Solicitado - (PID:TID) - (0:0)
+2024/11/27 17:34:33 ## Obtener instrucción - (PID:TID) - (0:0) - Instrucción: PROCESS_EXIT
+2024/11/27 17:34:33 ## Proceso Destruido -  PID: 0 - Tamaño: 32
