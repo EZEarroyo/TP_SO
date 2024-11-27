@@ -57,8 +57,8 @@ func MandarHiloCPU(pid int, tid int) {
 		Pid: pid,
 	}
 	globals.Ejecutando = true
-	commons.EnviarPaquete[globalvar.Paquete_PidTid](paquete, "CPU", "RecibirHilo")
 	log.Printf("## (%d:%d) Siendo enviado a CPU", pid, tid)
+	commons.EnviarPaquete[globalvar.Paquete_PidTid](paquete, "CPU", "RecibirHilo")
 }
 
 func DesalojarHilo(motivo string) {
@@ -66,8 +66,8 @@ func DesalojarHilo(motivo string) {
 		Motivo: motivo,
 	}
 	globals.Ejecutando = false
-	commons.EnviarPaquete[globalvar.Paquete_Motivo](paquete, "CPU", "Interrupcion")
 	log.Printf("## (%d:%d) - Desalojado por %s", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, motivo)
+	commons.EnviarPaquete[globalvar.Paquete_Motivo](paquete, "CPU", "Interrupcion")
 }
 
 // TESTING

@@ -7,5 +7,5 @@
   "port_cpu": 8001,
   "log_level": "DEBUG",
   "scheduler_algorithm": "CMN",
-  "quantum": 2500
+  "quantum": 500
 }

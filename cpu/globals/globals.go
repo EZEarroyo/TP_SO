@@ -291,14 +291,14 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion, palabras []string) 
 		log.Printf("TID: %d - Ejecutando: READ_MEM - %s %s", unProceso.Tid, registroDatos, registroDireccion)
 
 		// Obtener la dirección lógica del registroDireccion
-		direccionLogica := ObtenerDireccionLogica(registroDireccion)
-		if direccionLogica == -1 {
+		direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
+		if err != nil {
 			log.Println("Error: No se logro obtener el offset del registro")
 			return false
 		}
 
 		// convierte la dir logica en una dir fisica de la RAM
-		direccionFisica := MMU(uint32(direccionLogica), unProceso.Registros.Base, unProceso.Registros.Limite)
+		direccionFisica := MMU(direccionLogica, unProceso.Registros.Base, unProceso.Registros.Limite)
 		if direccionFisica == -1 {
 			SegmentationFault(unProceso)
 			return false
@@ -331,13 +331,13 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion, palabras []string) 
 
 		log.Printf("TID: %d - Ejecutando: WRITE_MEM - %s %s", unProceso.Tid, registroDatos, registroDireccion)
 
-		direccionLogica := ObtenerDireccionLogica(registroDireccion)
-		if direccionLogica == -1 {
+		direccionLogica, err := ObtenerValorDeRegistro(registroDireccion, unProceso)
+		if err != nil {
 			log.Println("Error: No se logro obtener el offset del registro")
 			return false
 		}
 
-		direccionFisica := MMU(uint32(direccionLogica), unProceso.Registros.Base, unProceso.Registros.Limite)
+		direccionFisica := MMU(direccionLogica, unProceso.Registros.Base, unProceso.Registros.Limite)
 		if direccionFisica == -1 {
 			SegmentationFault(unProceso)
 			return false
