@@ -222,6 +222,8 @@ func FSInit() error {
 
 	pathRemove := filepath.Join(globals.Config.MountDir, "bloques.dat")
 	os.Remove(pathRemove)
+	pathRemove = filepath.Join(globals.Config.MountDir, "bitmap.dat")
+	os.Remove(pathRemove)
 
 	// Verificar/crear directorio de montaje
 	if err := createMountDir(); err != nil {
