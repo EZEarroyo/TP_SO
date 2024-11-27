@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"os"
 	"sync"
 	"time"
 
@@ -17,11 +16,12 @@ import (
 
 func main() {
 	var wg sync.WaitGroup
-	arg1 := os.Args[1]
-	arg2 := os.Args[2]
-	arg3 := os.Args[3]
-	arg2int := commons.StrToInt(arg2)
-	arg3int := commons.StrToInt(arg3)
+
+	// Validar argumentos de línea de comandos
+	archivo, tamanio, prioridad, err := commons.ValidateKernelArgs()
+	if err != nil {
+		log.Fatalf("Error en los argumentos: %v", err)
+	}
 
 	// Inicializa el log y el config
 	globals.Config = commons.InstanciarPaths[globals.ModuleConfig]()
@@ -65,7 +65,7 @@ func main() {
 
 	time.Sleep(2 * time.Second)
 
-	go planLargo.CrearProceso(arg1, arg2int, arg3int)
+	go planLargo.CrearProceso(archivo, tamanio, prioridad)
 
 	wg.Wait()
 }

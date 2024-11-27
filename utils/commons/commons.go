@@ -146,6 +146,34 @@ func InstanciarPaths[ConfigStruct any]() *ConfigStruct {
 	return globals
 }
 
+// ValidateKernelArgs valida los argumentos para el módulo Kernel
+func ValidateKernelArgs() (string, int, int, error) {
+	if len(os.Args) < 4 {
+		return "", 0, 0, fmt.Errorf("uso: %s <archivo_pseudocodigo> <tamanio_proceso> <prioridad>", os.Args[0])
+	}
+
+	archivo := os.Args[1]
+
+	var tamanio int
+	var prioridad int
+
+	defer func() {
+		if r := recover(); r != nil {
+			tamanio = 0
+			prioridad = 0
+		}
+	}()
+
+	tamanio = StrToInt(os.Args[2])
+	prioridad = StrToInt(os.Args[3])
+
+	if tamanio == 0 {
+		return "", 0, 0, fmt.Errorf("el tamaño del proceso debe ser un número entero mayor a 0")
+	}
+
+	return archivo, tamanio, prioridad, nil
+}
+
 func StrToInt(str string) int {
 	x, err := strconv.Atoi(str)
 	if err != nil {

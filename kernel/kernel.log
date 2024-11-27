@@ -83,3 +83,5 @@
 2024/09/20 16:46:08 Handshake exitoso con el servidor
 2024/09/20 16:46:08 respuesta del servidor: 200 OK
 2024/09/20 16:46:08 Mensaje recibido {Mensaje:msj desde cpu}
+2024/11/26 19:04:44 El módulo kernel está a la escucha en el puerto :8003
+2024/11/26 19:04:44 Conectando con FS
