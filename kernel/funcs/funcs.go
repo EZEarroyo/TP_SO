@@ -10,32 +10,6 @@ import (
 	"github.com/sisoputnfrba/tp-golang/utils/globalvar"
 )
 
-//---------------------- HILOS ------------------------\\
-
-func ExisteHilo(tid int) bool {
-	/*	for i := 0; i < len(globals.colaReady); i++ {
-			if globals.colaReady[i].Tid == tid {
-				return true
-			}
-		}
-	*/
-	return false
-}
-
-//---------------------- MUTEX ------------------------\\
-
-func CrearMutex(pcb *globals.Pcb) {
-
-}
-func ExisteMutex(pcb *globals.Pcb, mutexBuscado int) bool {
-	// mutexBuscado debe ser comparado con mutex.sema
-	return true
-}
-func EstadoMutex(pcb *globals.Tcb, mutexBuscado int) int { // devuelve el hilo que tiene el mutex tomado. en caso de estar libre devolver -1
-	// mutexBuscado debe ser comparado con mutex.sema
-	return 0
-}
-
 // ------------------ BUSQUEDA --------------------\\
 
 func BuscarProcesoPorPid(pid int) *globals.Pcb {
@@ -114,7 +88,6 @@ func ChequearSeguirFuncionando() bool {
 	if len(globals.ColaNew) > 0 {
 		return true
 	}
-	//apisSend.MostrarColasLocal()
 	return false
 }
 
@@ -124,7 +97,7 @@ func ColaReadyVacia() {
 	var filename string
 	var tamanio string
 	var prio string
-	fmt.Println("Ingrese parametros para iniciar un nuevo Proceso (<NombreArchivo> _ <Tamaño> _ <PrioridadHilo0>): ")
+	log.Println("Ingrese parametros para iniciar un nuevo Proceso (<NombreArchivo> _ <Tamaño> _ <PrioridadHilo0>): ")
 	for {
 		_, err1 := fmt.Scan(&filename)
 		_, err2 := fmt.Scan(&tamanio)
@@ -138,16 +111,16 @@ func ColaReadyVacia() {
 			}
 		}
 		if err1 != nil {
-			fmt.Println("Error:", err1)
+			log.Println("Error:", err1)
 		}
 		if err2 != nil {
-			fmt.Println("Error:", err2)
+			log.Println("Error:", err2)
 		}
 		if err3 != nil {
-			fmt.Println("Error:", err3)
+			log.Println("Error:", err3)
 		}
-		fmt.Println("Parametros ingresados de manera incorrecta. Por favor intente nuevamente.")
-		fmt.Println("Ingrese parametros para iniciar un nuevo Proceso (<NombreArchivo> _ <Tamaño> _ <PrioridadHilo0>): ")
+		log.Println("Parametros ingresados de manera incorrecta. Por favor intente nuevamente.")
+		log.Println("Ingrese parametros para iniciar un nuevo Proceso (<NombreArchivo> _ <Tamaño> _ <PrioridadHilo0>): ")
 	}
 	paquete := globalvar.Request_PROCESS_CREATE{
 		NombreArchivo:  filename,
