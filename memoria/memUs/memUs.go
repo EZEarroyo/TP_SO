@@ -64,7 +64,7 @@ func AsignarParticion(limite uint32, pid int) int {
 			Ocupado: true,
 			Limite:  huecoSeleccionado.Base + limite,
 		}
-		if nuevaParticion.Base == 0 {
+		if nuevaParticion.Base == 0 && nuevaParticion.Limite > nuevaParticion.Base {
 			nuevaParticion.Limite = nuevaParticion.Limite - 1
 		}
 		if huecoSeleccionado.Espacio > nuevaParticion.Limite-nuevaParticion.Base {
