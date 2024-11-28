@@ -4,19 +4,25 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"sync"
 
-	"github.com/sisoputnfrba/tp-golang/filesystem/utils"
-
 	"github.com/sisoputnfrba/tp-golang/filesystem/globals"
+	"github.com/sisoputnfrba/tp-golang/filesystem/utils"
 	"github.com/sisoputnfrba/tp-golang/utils/commons"
 )
 
 func main() {
 	var wg sync.WaitGroup
 
+	// Obtener el nombre de la prueba de los argumentos
+	testName := ""
+	if len(os.Args) > 1 {
+		testName = os.Args[1]
+	}
+
 	// Inicializa el log y el config
-	globals.Config = commons.InstanciarPaths[globals.ModuleConfig]()
+	globals.Config = commons.InstanciarPathsWithTest[globals.ModuleConfig](testName, "")
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/NewHandshake", commons.Handler_HandshakeProlijo)
