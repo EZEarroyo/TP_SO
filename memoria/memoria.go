@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/apis"
@@ -13,11 +14,20 @@ import (
 )
 
 func main() {
-
 	var wg sync.WaitGroup
 
+	// Obtener el nombre de la prueba y variante de los argumentos
+	testName := ""
+	variant := ""
+	if len(os.Args) > 1 {
+		testName = os.Args[1]
+		if len(os.Args) > 2 {
+			variant = os.Args[2]
+		}
+	}
+
 	// Inicializa el log y el config
-	globals.Config = commons.InstanciarPaths[globals.ModuleConfig]()
+	globals.Config = commons.InstanciarPathsWithTest[globals.ModuleConfig](testName, variant)
 
 	// Interfaz //
 	mux := http.NewServeMux()
@@ -40,16 +50,13 @@ func main() {
 	mux.HandleFunc("POST /FinalizarHilo", apis.Handler_FinalizarHilo)
 	mux.HandleFunc("POST /DUMP_MEMORY", apis.Handler_DumpMemory)
 
-	// Inicio //
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
 	go commons.LevantarServidor(port, mux, &wg)
-
 	log.Printf("El módulo memoria está a la escucha en el puerto %s", port)
 
 	commons.EsperarConexion("FS")
 	memUs.InitRAM()
 
 	wg.Wait()
-
 }

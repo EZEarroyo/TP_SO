@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/cpu/globals"
@@ -13,17 +14,23 @@ import (
 func main() {
 	var wg sync.WaitGroup
 
-	// Inicializa el log y el config
-	globals.Config = commons.InstanciarPaths[globals.ModuleConfig]()
+	// Obtener el nombre de la prueba de los argumentos
+	testName := ""
+	if len(os.Args) > 1 {
+		testName = os.Args[1]
+	}
+
+	// Inicializa el log y el config con el nombre de la prueba
+	globals.Config = commons.InstanciarPathsWithTest[globals.ModuleConfig](testName, "")
 
 	// Interfaz //
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/mensaje", commons.RecibirMensaje)
-	mux.HandleFunc("/handshake", commons.HandshakeHandler) // PARA MANEJAR EL HANDSHAKE
+	mux.HandleFunc("/handshake", commons.HandshakeHandler)
 	mux.HandleFunc("/NewHandshake", commons.Handler_HandshakeProlijo)
-	mux.HandleFunc("/RecibirHilo", globals.RecibirHilo)           // Recibe TID y PID de KERNEL
-	mux.HandleFunc("POST /Interrupcion", globals.UpdateInterrupt) // Recibe la interrupcion de kernel
+	mux.HandleFunc("/RecibirHilo", globals.RecibirHilo)
+	mux.HandleFunc("POST /Interrupcion", globals.UpdateInterrupt)
 
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"sync"
 	"time"
 
@@ -18,22 +19,34 @@ func main() {
 	var wg sync.WaitGroup
 
 	// Validar argumentos de línea de comandos
-	archivo, tamanio, prioridad, err := commons.ValidateKernelArgs()
-	if err != nil {
-		log.Fatalf("Error en los argumentos: %v", err)
+	if len(os.Args) < 4 {
+		log.Fatalf("Uso: %s <archivo_pseudocodigo> <tamanio_proceso> <prioridad> [test_name]", os.Args[0])
+	}
+
+	archivo := os.Args[1]
+	tamanio := commons.StrToInt(os.Args[2])
+	prioridad := commons.StrToInt(os.Args[3])
+
+	// Obtener el nombre de la prueba si se proporciona
+	testName := ""
+	variant := ""
+	if len(os.Args) > 4 {
+		testName = os.Args[4]
+		if len(os.Args) > 5 {
+			variant = os.Args[5]
+		}
 	}
 
 	// Inicializa el log y el config
-	globals.Config = commons.InstanciarPaths[globals.ModuleConfig]()
+	globals.Config = commons.InstanciarPathsWithTest[globals.ModuleConfig](testName, variant)
 
 	// Interfaz //
-
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /mensaje", commons.RecibirMensaje)
 	mux.HandleFunc("/handshake", commons.HandshakeHandler)
 	mux.HandleFunc("/NewHandshake", commons.Handler_HandshakeProlijo)
 
-	// Externas
+	// Handlers para recibir respuestas
 	mux.HandleFunc("POST /DevolverHilo", apis.RecibirHiloDevuelto)
 
 	// Syscalls
@@ -52,11 +65,9 @@ func main() {
 	// Testing
 	mux.HandleFunc("GET /mostrarColas", apisSend.MostrarColas)
 
-	// Inicio //
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
 	go commons.LevantarServidor(port, mux, &wg)
-
 	log.Printf("El módulo kernel está a la escucha en el puerto %s", port)
 
 	commons.EsperarConexion("FS")

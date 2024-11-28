@@ -3,7 +3,9 @@ package funcs
 import (
 	"encoding/binary"
 	"errors"
+	"log"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -100,10 +102,24 @@ func BuscarEstructuraHilo(i int, tid int) int {
 }
 
 func LeerArchivoPseudocodigo(filename string) []string {
-	bytes, err := os.ReadFile(globals.Config.InstructionPath + "/" + filename)
+	currentDir, err := os.Getwd()
 	if err != nil {
+		log.Printf("Error obteniendo directorio actual: %v", err)
 		return make([]string, 0)
 	}
+
+	// Subir un nivel para llegar a la raíz del proyecto
+	projectRoot := filepath.Dir(currentDir)
+	testPath := filepath.Join(projectRoot, "the-last-of-c-pruebas", filename)
+
+	log.Printf("Buscando archivo en: %s", testPath)
+
+	bytes, err := os.ReadFile(testPath)
+	if err != nil {
+		log.Printf("Error: No se a podido leer el archivo de pseudocodigo %s", testPath)
+		return make([]string, 0)
+	}
+
 	content := string(bytes)
 	return strings.Split(content, "\n")
 }
