@@ -2,7 +2,6 @@ package apisSend
 
 import (
 	"encoding/json"
-	"fmt"
 	"log"
 	"net/http"
 
@@ -66,7 +65,9 @@ func DesalojarHilo(motivo string) {
 		Motivo: motivo,
 	}
 	globals.Ejecutando = false
-	log.Printf("## (%d:%d) - Desalojado por %s", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, motivo)
+	if globals.Config.Quantum > 500 || motivo != "Quantum" {
+		log.Printf("## (%d:%d) - Desalojado por %s", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, motivo)
+	}
 	commons.EnviarPaquete[globalvar.Paquete_Motivo](paquete, "CPU", "Interrupcion")
 }
 
@@ -133,57 +134,12 @@ func MostrarColasLocal() {
 	for i, cola := range multi {
 		log.Printf("## Prioridad [%d]: (", i)
 		for _, hilo := range cola {
-			fmt.Printf("%v", *hilo)
+			log.Printf("%v", *hilo)
 		}
-		fmt.Printf(")")
+		log.Printf(")")
 	}
 	log.Printf("ColaBlock[%d]: %v", len(globals.ColaBlock), block)
 	log.Printf("ColaExit[%d]: %v", len(globals.ColaExit), exit)
 	log.Printf("ColaExec: %v", globals.ColaExec)
 	log.Println("############")
 }
-
-/*
-type Respuesta struct {
-	IP        string
-	Port      int
-	Lista     []int
-	Encolados []string
-}
-
-func Respondiendo(w http.ResponseWriter, r *http.Request) {
-	var req globalvar.Request_PROCESS_CREATE
-	if commons.DecodificarJSON(w, r, &req) != nil {
-		return
-	}
-
-	fmt.Println(req)
-	fmt.Println("Llego aca")
-
-	respuesta := Respuesta{
-		IP:        "127.0.0.1",
-		Port:      64,
-		Lista:     []int{1, 3, 5, 7, 9},
-		Encolados: []string{"Hilo 1", "Hilo 2", "Hilo 3"},
-	}
-	commons.ResponderPost(w, respuesta)
-	w.WriteHeader(http.StatusOK)
-}
-
-func TestingRespuestas() {
-	paquete := globalvar.Request_PROCESS_CREATE{
-		NombreArchivo:  "Archivo",
-		Tamanio:        256,
-		PrioridadHilo0: 5,
-	}
-
-	respuesta, err := commons.EnviarPaqueteYEsperar[globalvar.Request_PROCESS_CREATE, Respuesta](paquete, "KERNEL", "Respondiendo")
-	if err != nil {
-		log.Println("ERROR")
-	}
-
-	log.Println("Respuesta: ")
-	log.Println(respuesta)
-
-}
-*/
