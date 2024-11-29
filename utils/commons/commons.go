@@ -215,7 +215,6 @@ func EnviarPaquete[tipoPaquete any](paquete tipoPaquete, modulo string, url stri
 			http.Post(url, "application/json", bytes.NewBuffer(body))
 			return
 		}
-		time.Sleep(time.Duration(1000) * time.Millisecond)
 	}
 }
 
@@ -243,7 +242,6 @@ func EnviarPaqueteYEsperar[tipoPaquete any, tipoRespuesta any](paquete tipoPaque
 			}
 			return respuesta, err
 		}
-		time.Sleep(time.Duration(1000) * time.Millisecond)
 	}
 }
 
@@ -266,7 +264,6 @@ func EnviarPaqueteYEsperarOK[tipoPaquete any](paquete tipoPaquete, modulo string
 
 			return resp.StatusCode == http.StatusOK
 		}
-		time.Sleep(time.Duration(1000) * time.Millisecond)
 	}
 }
 

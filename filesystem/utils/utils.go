@@ -282,7 +282,6 @@ func countFreeBlocks() (int, error) {
 
 	return freeBlocks, nil
 }
-
 func FSInit() error {
 	log.Printf("Iniciando sistema de archivos en: %s", globals.Config.MountDir)
 
