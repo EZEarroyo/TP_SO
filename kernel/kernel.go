@@ -26,20 +26,23 @@ func main() {
 	archivo := os.Args[1]
 	tamanio := commons.StrToInt(os.Args[2])
 	prioridad := commons.StrToInt(os.Args[3])
+	/*
+			// Obtener el nombre de la prueba si se proporciona
+			testName := ""
+			variant := ""
+			if len(os.Args) > 4 {
+				testName = os.Args[4]
+				if len(os.Args) > 5 {
+					variant = os.Args[5]
+				}
+			}
 
-	// Obtener el nombre de la prueba si se proporciona
-	testName := ""
-	variant := ""
-	if len(os.Args) > 4 {
-		testName = os.Args[4]
-		if len(os.Args) > 5 {
-			variant = os.Args[5]
-		}
-	}
+		// Inicializa el log y el config
+		globals.Config = commons.InstanciarPathsWithTest[globals.ModuleConfig](testName, variant)
 
-	// Inicializa el log y el config
-	globals.Config = commons.InstanciarPathsWithTest[globals.ModuleConfig](testName, variant)
-	//commons.InstanciarIPs(globals.Config.IpCpu, "", globals.Config.Ip, globals.Config.IpMemory)
+	*/
+	globals.Config = commons.InstanciarPaths[globals.ModuleConfig]()
+	commons.InstanciarIPs(globals.Config.IpCpu, "", globals.Config.Ip, globals.Config.IpMemory)
 
 	// Interfaz //
 	mux := http.NewServeMux()
@@ -62,6 +65,7 @@ func main() {
 	mux.HandleFunc("POST /MUTEX_UNLOCK", apis.HandlerMutexUnlock)
 	mux.HandleFunc("POST /DUMP_MEMORY", apis.HandlerDumpMemory)
 	mux.HandleFunc("POST /IO", apis.HandlerIO)
+	mux.HandleFunc("POST /SegmentationFault", apis.HandlerSegmentationFault)
 
 	// Testing
 	mux.HandleFunc("GET /mostrarColas", apisSend.MostrarColas)

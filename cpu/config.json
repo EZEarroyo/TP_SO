@@ -1,8 +1,9 @@
 {
-"ip_memory": "127.0.0.1",
-"port_memory": 8004,
-"ip_kernel": "127.0.0.1",
-"port_kernel": 8003,
-"port": 8001,
-"log_level": "DEBUG"
-}
+    "ip": "192.168.100.4",
+    "ip_memory": "192.168.100.6",
+    "port_memory": 8004,
+    "ip_kernel": "192.168.100.4",
+    "port_kernel": 8003,
+    "port": 8001,
+    "log_level": "DEBUG"
+    }

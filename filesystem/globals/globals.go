@@ -1,6 +1,7 @@
 package globals
 
 type ModuleConfig struct {
+	Ip               string `json:"ip"`
 	IpMemory         string `json:"ip_memory"`
 	PortMemory       int    `json:"port_memory"`
 	MountDir         string `json:"mount_dir"`

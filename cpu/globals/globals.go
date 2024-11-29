@@ -14,6 +14,7 @@ import (
 )
 
 type ModuleConfig struct {
+	Ip         string `json:"ip"`
 	IpMemory   string `json:"ip_memory"`
 	PortMemory int    `json:"port_memory"`
 	IpKernel   string `json:"ip_kernel"`
@@ -532,10 +533,7 @@ func CheckInterrupt(contexto globalvar.ContextoEjecucion) bool {
 	}
 	go DevolverTID()
 	return true
-	/*
-		log.Printf("PID: %d, TID: %d - Se ha detectado una interrupción", unProceso.Pid, unProceso.Tid)
-		log.Printf("PID: %d, TID: %d - Contexto guardado y devuelto al Kernel", unProceso.Pid, unProceso.Tid)
-	*/
+
 }
 func DevolverTID() {
 	paquete := globalvar.Paquete_Motivo{
@@ -697,9 +695,13 @@ func MMU(desplazamiento uint32, base uint32, limite uint32) int {
 }
 
 func SegmentationFault(unProceso *globalvar.ContextoEjecucion) {
-	DevolverTID()
-	commons.EnviarPaquete[globalvar.ContextoEjecucion](*unProceso, "MEMORIA", "SegmentationFault")
-	commons.EnviarMensaje(Config.IpKernel, Config.PortKernel, "segmentation fault")
+	GuardarContexto(*unProceso)
+	paquete := globalvar.Paquete_Motivo{Motivo: "SegmentationFault"}
+	res := commons.EnviarPaqueteYEsperarOK[globalvar.Paquete_Motivo](paquete, "KERNEL", "SegmentationFault")
+	if res {
+		return
+	}
+	return
 }
 
 /*

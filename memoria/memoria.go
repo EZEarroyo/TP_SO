@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"os"
 	"sync"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/apis"
@@ -17,17 +16,22 @@ func main() {
 	var wg sync.WaitGroup
 
 	// Obtener el nombre de la prueba y variante de los argumentos
-	testName := ""
-	variant := ""
-	if len(os.Args) > 1 {
-		testName = os.Args[1]
-		if len(os.Args) > 2 {
-			variant = os.Args[2]
+	/*
+		testName := ""
+		variant := ""
+		if len(os.Args) > 1 {
+			testName = os.Args[1]
+			if len(os.Args) > 2 {
+				variant = os.Args[2]
+			}
 		}
-	}
 
-	// Inicializa el log y el config
-	globals.Config = commons.InstanciarPathsWithTest[globals.ModuleConfig](testName, variant)
+		// Inicializa el log y el config
+		globals.Config = commons.InstanciarPathsWithTest[globals.ModuleConfig](testName, variant)
+	*/
+
+	globals.Config = commons.InstanciarPaths[globals.ModuleConfig]()
+	commons.InstanciarIPs(globals.Config.IpCpu, globals.Config.IpFilesystem, globals.Config.IpKernel, globals.Config.Ip)
 
 	// Interfaz //
 	mux := http.NewServeMux()

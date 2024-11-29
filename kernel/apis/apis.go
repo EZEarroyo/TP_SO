@@ -53,15 +53,19 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 		planCorto.MoverHilo(hilo, "READY")
 	case "Prioridad":
 		planCorto.MoverHilo(hilo, "READY")
-	case "SegmentationFault":
-		planCorto.MoverHilo(hilo, "READY")
 	}
 
 	planCorto.ReadyToExec()
 }
 
 // ---------------------- SYSCALLS ---------------------\\
-
+func HandlerSegmentationFault(w http.ResponseWriter, r *http.Request) {
+	globals.Mutex_ColaExec.Lock()
+	tcbActual := globals.ColaExec
+	globals.Mutex_ColaExec.Unlock()
+	planLargo.FinalizarProceso(tcbActual.Pcb.Pid)
+	w.WriteHeader(http.StatusOK)
+}
 func HandleProcessCreate(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec

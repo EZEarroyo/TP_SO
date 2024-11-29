@@ -50,8 +50,12 @@ func findFreeBlocks(numBlocks int) ([]int, error) {
 		}
 	}
 
+	// Log the number of free blocks found and the blocks themselves
+	log.Printf("## Bloques Libres encontrados: %d", len(freeBlocks))
+	log.Printf("## Bloques Libres: %v", freeBlocks)
+
 	if len(freeBlocks) < numBlocks {
-		return nil, fmt.Errorf("no hay suficientes bloques libres")
+		return nil, fmt.Errorf("no hay suficientes bloques libres: necesarios %d, encontrados %d", numBlocks, len(freeBlocks))
 	}
 
 	return freeBlocks, nil
@@ -62,8 +66,11 @@ func markBlocksAsUsed(blocks []int) error {
 
 	bitmap, err := os.ReadFile(bitmapPath)
 	if err != nil {
-		return fmt.Errorf("error al leer bitmap: %v", err)
+		return fmt.Errorf("error al leer el bitmap: %v", err)
 	}
+
+	// Log the bitmap before marking blocks as used
+	log.Printf("## Bitmap antes de marcar bloques: %08b", bitmap)
 
 	for _, block := range blocks {
 		byteIndex := block / 8
@@ -71,7 +78,14 @@ func markBlocksAsUsed(blocks []int) error {
 		bitmap[byteIndex] |= 1 << bitIndex
 	}
 
-	return os.WriteFile(bitmapPath, bitmap, 0644)
+	// Log the bitmap after marking blocks as used
+	log.Printf("## Bitmap después de marcar bloques: %08b", bitmap)
+
+	if err := os.WriteFile(bitmapPath, bitmap, 0644); err != nil {
+		return fmt.Errorf("error al escribir el bitmap: %v", err)
+	}
+
+	return nil
 }
 
 func writeBlocks(content []byte, blocks []int) error {
@@ -159,62 +173,114 @@ func HandleCreateDump(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Calcular número de bloques necesarios
-	numDataBlocks := int(math.Ceil(float64(req.Size) / float64(globals.Config.BlockSize)))
-	totalBlocks := numDataBlocks + 1 // +1 para el bloque índice
+	// Log total blocks in the filesystem
+	log.Printf("## Bloques totales de filesystem: %d", globals.Config.BlockCount)
 
-	// Buscar bloques libres
+	// Calculate the number of blocks needed
+	numDataBlocks := int(math.Ceil(float64(req.Size) / float64(globals.Config.BlockSize)))
+	totalBlocks := numDataBlocks + 1 // +1 for the index block
+
+	// Log the file size and required blocks
+	log.Printf("## Tamaño Archivo: %d - Bloques Necesarios: %d", req.Size, totalBlocks)
+
+	// Find free blocks
 	blocks, err := findFreeBlocks(totalBlocks)
+
+	// Log the number of free blocks found
+	log.Printf("## Bloques Necesarios: %d - Bloques Libres encontrados: %d", totalBlocks, len(blocks))
+	log.Printf("## Bloques Libres: %v", blocks)
+
 	if err != nil {
 		log.Printf("No hay suficiente espacio disponible: %v", err)
-		http.Error(w, "No space available", http.StatusInsufficientStorage)
+		http.Error(w, "No hay espacio disponible", http.StatusInsufficientStorage)
 		return
 	}
 
-	// Crear nombre del archivo con timestamp
+	// Check if there are enough free blocks
+	if len(blocks) < totalBlocks {
+		log.Printf("No hay suficientes bloques libres: Necesarios: %d, Libres: %d", totalBlocks, len(blocks))
+		http.Error(w, "No hay espacio disponible", http.StatusInsufficientStorage)
+		return
+	}
+
+	// Create filename with timestamp
 	timestamp := time.Now().Format("15:04:05:000")
 	filename := fmt.Sprintf("%d-%d-%s.dmp", req.Pid, req.Tid, timestamp)
 
-	// Crear metadata
+	// Create metadata
 	metadata := FileMetadata{
 		IndexBlock: blocks[0],
 		Size:       req.Size,
 	}
 
-	// Crear archivo de metadata
+	// Create metadata file
 	if err := createMetadataFile(filename, metadata); err != nil {
-		http.Error(w, "Error creating metadata", http.StatusInternalServerError)
+		log.Printf("Error al crear archivo de metadata: %v", err)
+		http.Error(w, "Error al crear archivo de metadata", http.StatusInternalServerError)
 		return
 	}
 
-	// Marcar bloques como usados
+	// Mark blocks as used
 	if err := markBlocksAsUsed(blocks); err != nil {
-		http.Error(w, "Error marking blocks", http.StatusInternalServerError)
+		log.Printf("Error al marcar bloques como usados: %v", err)
+		http.Error(w, "Error al marcar bloques como usados", http.StatusInternalServerError)
 		return
 	}
 
-	// Escribir el bloque índice
+	// Write the index block
 	if err := writeIndexBlock(blocks[0], blocks); err != nil {
-		http.Error(w, "Error writing index block", http.StatusInternalServerError)
+		log.Printf("Error al escribir el bloque índice: %v", err)
+		http.Error(w, "Error al escribir el bloque índice", http.StatusInternalServerError)
 		return
 	}
 
-	// Escribir los bloques de datos
+	// Write the data blocks
 	if err := writeBlocks(req.Bytes, blocks); err != nil {
-		http.Error(w, "Error writing blocks", http.StatusInternalServerError)
+		log.Printf("Error al escribir los bloques de datos: %v", err)
+		http.Error(w, "Error al escribir los bloques de datos", http.StatusInternalServerError)
 		return
 	}
 
+	// Log the created file and its size
 	log.Printf("## Archivo Creado: %s - Tamaño: %d", filename, req.Size)
+
+	// Calculate and log the number of remaining free blocks
+	remainingBlocks, err := countFreeBlocks()
+	if err != nil {
+		log.Printf("Error al contar los bloques libres: %v", err)
+		http.Error(w, "Error al contar los bloques libres", http.StatusInternalServerError)
+		return
+	}
+	log.Printf("## Bloques Libres después de asignar: %d", remainingBlocks)
 	for i, block := range blocks {
 		if i == 0 {
-			log.Printf("## Bloque asignado: %d - Archivo: %s - Bloques Libres: %d", block, filename, len(blocks)-1)
+			log.Printf("## Bloque asignado: %d - Archivo: %s - Bloques Libres: %d", block, filename, remainingBlocks)
 		}
 	}
 	log.Printf("## Fin de solicitud - Archivo: %s", filename)
 
 	w.WriteHeader(http.StatusOK)
 	//json.NewEncoder(w).Encode(map[string]string{"filename": filename})
+}
+
+func countFreeBlocks() (int, error) {
+	bitmapPath := filepath.Join(globals.Config.MountDir, "bitmap.dat")
+
+	bitmap, err := os.ReadFile(bitmapPath)
+	if err != nil {
+		return 0, fmt.Errorf("error al leer el bitmap: %v", err)
+	}
+
+	freeBlocks := 0
+	for byteIndex := 0; byteIndex < len(bitmap); byteIndex++ {
+		for bitIndex := 0; bitIndex < 8; bitIndex++ {
+			if bitmap[byteIndex]&(1<<bitIndex) == 0 {
+				freeBlocks++
+			}
+		}
+	}
+
+	return freeBlocks, nil
 }
 
 func FSInit() error {

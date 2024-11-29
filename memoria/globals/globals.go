@@ -8,6 +8,7 @@ import (
 )
 
 type ModuleConfig struct {
+	Ip              string `json:"ip"`
 	Port            int    `json:"port"`
 	MemorySize      int    `json:"memory_size"`
 	InstructionPath string `json:"instruction_path"`
