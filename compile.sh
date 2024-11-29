@@ -1,16 +1,181 @@
 #!/bin/bash
 
-# Función para mostrar el menú principal
-show_menu() {
+# Función para obtener las IPs necesarias para un módulo
+get_module_ips() {
+    local module=$1
+    declare -A ips
+
+    case $module in
+        "cpu")
+            read -p "Ingrese IP de memoria [127.0.0.1]: " ip_memory
+            read -p "Ingrese IP de kernel [127.0.0.1]: " ip_kernel
+
+            ips["ip_memory"]=${ip_memory:-"127.0.0.1"}
+            ips["ip_kernel"]=${ip_kernel:-"127.0.0.1"}
+            ;;
+
+        "filesystem")
+            read -p "Ingrese IP de memoria [127.0.0.1]: " ip_memory
+            ips["ip_memory"]=${ip_memory:-"127.0.0.1"}
+            ;;
+
+        "kernel")
+            read -p "Ingrese IP de memoria [127.0.0.1]: " ip_memory
+            read -p "Ingrese IP de CPU [127.0.0.1]: " ip_cpu
+
+            ips["ip_memory"]=${ip_memory:-"127.0.0.1"}
+            ips["ip_cpu"]=${ip_cpu:-"127.0.0.1"}
+            ;;
+
+        "memoria")
+            read -p "Ingrese IP de kernel [127.0.0.1]: " ip_kernel
+            read -p "Ingrese IP de CPU [127.0.0.1]: " ip_cpu
+            read -p "Ingrese IP de filesystem [127.0.0.1]: " ip_filesystem
+
+            ips["ip_kernel"]=${ip_kernel:-"127.0.0.1"}
+            ips["ip_cpu"]=${ip_cpu:-"127.0.0.1"}
+            ips["ip_filesystem"]=${ip_filesystem:-"127.0.0.1"}
+            ;;
+    esac
+
+    echo "declare -A ips=($(for k in "${!ips[@]}"; do echo "[$k]='${ips[$k]}'"; done))"
+}
+
+# Función para actualizar un archivo de configuración con las IPs proporcionadas
+update_config_file() {
+    local module=$1
+    local file=$2
+    local ips_str=$3
+    eval "$ips_str"
+
+    echo "Actualizando $file"
+
+    case $module in
+        "cpu")
+            sed -i "s/\"ip_memory\": \"[^\"]*\"/\"ip_memory\": \"${ips["ip_memory"]}\"/" "$file"
+            sed -i "s/\"ip_kernel\": \"[^\"]*\"/\"ip_kernel\": \"${ips["ip_kernel"]}\"/" "$file"
+            ;;
+
+        "filesystem")
+            sed -i "s/\"ip_memory\": \"[^\"]*\"/\"ip_memory\": \"${ips["ip_memory"]}\"/" "$file"
+            ;;
+
+        "kernel")
+            sed -i "s/\"ip_memory\": \"[^\"]*\"/\"ip_memory\": \"${ips["ip_memory"]}\"/" "$file"
+            sed -i "s/\"ip_cpu\": \"[^\"]*\"/\"ip_cpu\": \"${ips["ip_cpu"]}\"/" "$file"
+            ;;
+
+        "memoria")
+            sed -i "s/\"ip_kernel\": \"[^\"]*\"/\"ip_kernel\": \"${ips["ip_kernel"]}\"/" "$file"
+            sed -i "s/\"ip_cpu\": \"[^\"]*\"/\"ip_cpu\": \"${ips["ip_cpu"]}\"/" "$file"
+            sed -i "s/\"ip_filesystem\": \"[^\"]*\"/\"ip_filesystem\": \"${ips["ip_filesystem"]}\"/" "$file"
+            ;;
+    esac
+}
+
+# Función para modificar todas las configuraciones de un módulo
+update_all_configs() {
+    local module=$1
+
+    # Obtener las IPs una sola vez
+    local ips_str
+    ips_str=$(get_module_ips "$module")
+
+    # Actualizar config.json principal
+    if [ -f "$module/config.json" ]; then
+        update_config_file "$module" "$module/config.json" "$ips_str"
+    fi
+
+    # Actualizar todos los archivos de configuración en /configs
+    if [ -d "$module/configs" ]; then
+        for config_file in "$module/configs"/*.config.json; do
+            if [ -f "$config_file" ]; then
+                update_config_file "$module" "$config_file" "$ips_str"
+            fi
+        done
+    fi
+}
+
+# Función para compilar un módulo específico
+compile_module() {
+    local module=$1
+    echo "Compilando módulo $module..."
+
+    # Verificar que el directorio existe
+    if [ ! -d "$module" ]; then
+        echo "Error: No se encuentra el directorio $module"
+        return 1
+    fi
+
+    update_all_configs "$module"
+    cd "$module" || return 1
+
+    # Verificar que existe go.mod
+    if [ ! -f "go.mod" ]; then
+        echo "Error: No se encuentra go.mod en $module"
+        cd ..
+        return 1
+    fi
+
+    go build
+    local build_status=$?
+
+    if [ $build_status -eq 0 ]; then
+        echo "✓ Módulo $module compilado exitosamente"
+    else
+        echo "✗ Error compilando módulo $module"
+    fi
+
+    cd ..
+    return $build_status
+}
+
+# Función para mostrar el menú de compilación
+show_compile_menu() {
     clear
     echo "==================================="
     echo "       Menu de Compilación"
     echo "==================================="
-    echo "1. Compilar módulos"
-    echo "2. Ejecutar pruebas"
-    echo "0. Salir"
+    echo "1. Compilar CPU"
+    echo "2. Compilar KERNEL"
+    echo "3. Compilar MEMORIA"
+    echo "4. Compilar FILESYSTEM"
+    echo "0. Volver"
     echo "==================================="
     echo -n "Seleccione una opción: "
+}
+
+# Función para manejar las opciones de compilación
+handle_compile() {
+    while true; do
+        show_compile_menu
+        read -r opt
+        case $opt in
+            1)
+                compile_module "cpu"
+                read -p "Presione Enter para continuar..."
+                ;;
+            2)
+                compile_module "kernel"
+                read -p "Presione Enter para continuar..."
+                ;;
+            3)
+                compile_module "memoria"
+                read -p "Presione Enter para continuar..."
+                ;;
+            4)
+                compile_module "filesystem"
+                read -p "Presione Enter para continuar..."
+                ;;
+            0)
+                return
+                ;;
+            *)
+                echo "Opción inválida"
+                read -p "Presione Enter para continuar..."
+                ;;
+        esac
+    done
 }
 
 # Función para mostrar el menú de pruebas
@@ -71,37 +236,6 @@ show_fixed_partitions_menu() {
     echo -n "Seleccione una opción: "
 }
 
-# Función para compilar un módulo específico
-compile_module() {
-    local module=$1
-    echo "Compilando módulo $module..."
-    cd $module
-    go build
-    if [ $? -eq 0 ]; then
-        echo "✓ Módulo $module compilado exitosamente"
-    else
-        echo "✗ Error compilando módulo $module"
-        exit 1
-    fi
-    cd ..
-}
-
-# Función para compilar todos los módulos
-compile_all_modules() {
-    echo "Iniciando compilación de todos los módulos..."
-    echo
-
-    for module in cpu filesystem kernel memoria; do
-        compile_module $module
-    done
-
-    echo
-    echo "Compilación completada."
-    echo "Los ejecutables se encuentran en el directorio de cada módulo."
-    echo
-    read -p "Presione Enter para continuar..."
-}
-
 # Función para ejecutar módulos en nuevas terminales
 run_modules() {
     local test_name=$1
@@ -132,7 +266,7 @@ run_modules() {
 handle_planning() {
     while true; do
         show_planning_menu
-        read opt
+        read -r opt
         case $opt in
             1)
                 run_modules "planificacion" "PLANI_PROC 32 0 planificacion FIFO"
@@ -158,7 +292,7 @@ handle_planning() {
 handle_race_condition() {
     while true; do
         show_race_menu
-        read opt
+        read -r opt
         case $opt in
             1)
                 run_modules "race_condition" "RECURSOS_MUTEX_PROC 32 0 race_condition Q3750"
@@ -181,7 +315,7 @@ handle_race_condition() {
 handle_fixed_partitions() {
     while true; do
         show_fixed_partitions_menu
-        read opt
+        read -r opt
         case $opt in
             1)
                 run_modules "particiones_fijas" "MEM_FIJA_BASE 12 0 particiones_fijas" "FIRST"
@@ -207,7 +341,7 @@ handle_fixed_partitions() {
 handle_tests() {
     while true; do
         show_tests_menu
-        read opt
+        read -r opt
         case $opt in
             1)
                 handle_planning
@@ -238,14 +372,26 @@ handle_tests() {
     done
 }
 
+# Función para mostrar el menú principal
+show_menu() {
+    clear
+    echo "==================================="
+    echo "       Menu Principal"
+    echo "==================================="
+    echo "1. Compilar módulos"
+    echo "2. Ejecutar pruebas"
+    echo "0. Salir"
+    echo "==================================="
+    echo -n "Seleccione una opción: "
+}
+
 # Bucle principal del menú
 while true; do
     show_menu
-    read opt
-
+    read -r opt
     case $opt in
         1)
-            compile_all_modules
+            handle_compile
             ;;
         2)
             handle_tests
