@@ -17,8 +17,6 @@ import (
 	"github.com/sisoputnfrba/tp-golang/utils/logs"
 )
 
-var IpGlobal string = "127.0.0.1"
-
 type Mensaje struct {
 	Mensaje string `json:"mensaje"`
 }
@@ -183,18 +181,7 @@ func StrToInt(str string) int {
 }
 
 func EsperarConexion(modulo string) {
-	var ip string = IpGlobal
-	var port int
-	switch modulo {
-	case "CPU":
-		port = 8001
-	case "FS":
-		port = 8002
-	case "KERNEL":
-		port = 8003
-	case "MEMORIA":
-		port = 8004
-	}
+	ip, port := ElegirIpPuerto(modulo)
 	log.Printf("Conectando con %s", modulo)
 	for {
 		if HandshakeProlijo(ip, port) {
@@ -205,6 +192,7 @@ func EsperarConexion(modulo string) {
 }
 func HandshakeProlijo(ip string, port int) bool {
 	url := fmt.Sprintf("http://%s:%d/NewHandshake", ip, port)
+	log.Printf("\nip: %v -- port: %v\nurl:%v\n", ip, port, url)
 	resp, err := http.Get(url)
 	if err != nil {
 		return false
@@ -217,19 +205,7 @@ func Handler_HandshakeProlijo(w http.ResponseWriter, r *http.Request) {
 }
 
 func EnviarPaquete[tipoPaquete any](paquete tipoPaquete, modulo string, url string) {
-	var ip string = IpGlobal
-	var port int
-	switch modulo {
-	case "CPU":
-		port = 8001
-	case "FS":
-		port = 8002
-	case "KERNEL":
-		port = 8003
-	case "MEMORIA":
-		port = 8004
-	}
-
+	ip, port := ElegirIpPuerto(modulo)
 	for {
 		if HandshakeProlijo(ip, port) {
 			body, err := json.Marshal(paquete)
@@ -246,18 +222,7 @@ func EnviarPaquete[tipoPaquete any](paquete tipoPaquete, modulo string, url stri
 }
 
 func EnviarPaqueteYEsperar[tipoPaquete any, tipoRespuesta any](paquete tipoPaquete, modulo string, url string) (resp tipoRespuesta, err error) {
-	var ip string = IpGlobal
-	var port int
-	switch modulo {
-	case "CPU":
-		port = 8001
-	case "FS":
-		port = 8002
-	case "KERNEL":
-		port = 8003
-	case "MEMORIA":
-		port = 8004
-	}
+	ip, port := ElegirIpPuerto(modulo)
 	for {
 		if HandshakeProlijo(ip, port) {
 			body, err := json.Marshal(paquete)
@@ -285,18 +250,7 @@ func EnviarPaqueteYEsperar[tipoPaquete any, tipoRespuesta any](paquete tipoPaque
 }
 
 func EnviarPaqueteYEsperarOK[tipoPaquete any](paquete tipoPaquete, modulo string, url string) bool {
-	var ip string = IpGlobal
-	var port int
-	switch modulo {
-	case "CPU":
-		port = 8001
-	case "FS":
-		port = 8002
-	case "KERNEL":
-		port = 8003
-	case "MEMORIA":
-		port = 8004
-	}
+	ip, port := ElegirIpPuerto(modulo)
 	for {
 		if HandshakeProlijo(ip, port) {
 			body, err := json.Marshal(paquete)
@@ -377,4 +331,30 @@ func InstanciarPathsWithTest[ConfigStruct any](testName string, variant string) 
 		log.Fatalln("Error al cargar la configuración de " + module)
 	}
 	return globals
+}
+
+var IpCPU string
+var IpKernel string
+var IpMemoria string
+var IpFS string
+
+func InstanciarIPs(cpu string, fs string, kernel string, memoria string) {
+	IpCPU = cpu
+	IpFS = fs
+	IpKernel = kernel
+	IpMemoria = memoria
+}
+
+func ElegirIpPuerto(modulo string) (string, int) {
+	switch modulo {
+	case "CPU":
+		return IpCPU, 8001
+	case "FS":
+		return IpFS, 8002
+	case "KERNEL":
+		return IpKernel, 8003
+	case "MEMORIA":
+		return IpMemoria, 8004
+	}
+	return "", 0
 }
