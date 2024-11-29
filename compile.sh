@@ -8,10 +8,22 @@ function show_main_menu() {
     echo "==================================="
     echo "       Menu Principal"
     echo "==================================="
-    echo "1. Compilar módulos"
+    echo "1. Compilar módulo"
     echo "2. Ejecutar pruebas (LOCAL)"
     echo "3. Ejecutar prueba"
     echo "0. Salir"
+    echo "==================================="
+}
+
+function show_compile_menu() {
+    echo "==================================="
+    echo "       Compilar modulo"
+    echo "==================================="
+    echo "1. Compilar CPU"
+    echo "2. Compilar MEMORIA"
+    echo "3. Compilar KERNEL"
+    echo "4. Compilar FILESYSTEM"
+    echo "0. Volver"
     echo "==================================="
 }
 
@@ -52,13 +64,132 @@ function show_module_menu() {
     echo "==================================="
 }
 
-function compile_modules() {
-    echo -e "${GREEN}Compilando módulos...${NC}"
+# Función para solicitar una IP con valor por defecto
+function ask_ip() {
+    local module=$1
+    local default_ip="127.0.0.1"
+    read -p "Ingrese IP para $module [$default_ip]: " ip
+    if [ -z "$ip" ]; then
+        echo $default_ip
+    else
+        echo $ip
+    fi
+}
+
+# Función para actualizar IPs en un archivo de configuración
+function update_config_file() {
+    local file=$1
+    shift
+    local updates=("$@")
+
+    for update in "${updates[@]}"; do
+        key=$(echo $update | cut -d= -f1)
+        value=$(echo $update | cut -d= -f2)
+        # Usar sed para actualizar el archivo de configuración
+        sed -i "s/\"$key\": *\"[^\"]*\"/\"$key\": \"$value\"/" "$file"
+    done
+}
+
+# Función para actualizar todos los archivos de configuración de un módulo
+function update_all_configs() {
+    local module=$1
+    shift
+    local updates=("$@")
+
+    # Actualizar config.json principal
+    if [ -f "$module/config.json" ]; then
+        update_config_file "$module/config.json" "${updates[@]}"
+    fi
+
+    # Actualizar todos los archivos en la carpeta configs/
+    if [ -d "$module/configs" ]; then
+        for config_file in "$module/configs"/*.json; do
+            if [ -f "$config_file" ]; then
+                update_config_file "$config_file" "${updates[@]}"
+            fi
+        done
+    fi
+}
+
+function compile_cpu() {
+    echo -e "${GREEN}Configurando CPU...${NC}"
+    local memory_ip=$(ask_ip "memoria")
+    local kernel_ip=$(ask_ip "kernel")
+
+    update_all_configs "cpu" \
+        "ip_memory=$memory_ip" \
+        "ip_kernel=$kernel_ip"
+
     cd cpu && go build && cd ..
-    cd filesystem && go build && cd ..
-    cd kernel && go build && cd ..
+    echo -e "${GREEN}CPU compilado exitosamente${NC}"
+}
+
+function compile_memory() {
+    echo -e "${GREEN}Configurando Memoria...${NC}"
+    local kernel_ip=$(ask_ip "kernel")
+    local cpu_ip=$(ask_ip "CPU")
+    local fs_ip=$(ask_ip "filesystem")
+
+    update_all_configs "memoria" \
+        "ip_kernel=$kernel_ip" \
+        "ip_cpu=$cpu_ip" \
+        "ip_filesystem=$fs_ip"
+
     cd memoria && go build && cd ..
-    echo -e "${GREEN}Compilación completada${NC}"
+    echo -e "${GREEN}Memoria compilada exitosamente${NC}"
+}
+
+function compile_kernel() {
+    echo -e "${GREEN}Configurando Kernel...${NC}"
+    local memory_ip=$(ask_ip "memoria")
+    local cpu_ip=$(ask_ip "CPU")
+
+    update_all_configs "kernel" \
+        "ip_memory=$memory_ip" \
+        "ip_cpu=$cpu_ip"
+
+    cd kernel && go build && cd ..
+    echo -e "${GREEN}Kernel compilado exitosamente${NC}"
+}
+
+function compile_filesystem() {
+    echo -e "${GREEN}Configurando Filesystem...${NC}"
+    local memory_ip=$(ask_ip "memoria")
+
+    update_all_configs "filesystem" \
+        "ip_memory=$memory_ip"
+
+    cd filesystem && go build && cd ..
+    echo -e "${GREEN}Filesystem compilado exitosamente${NC}"
+}
+
+function compile_module() {
+    while true; do
+        show_compile_menu
+        read -p "Seleccione una opción: " option
+
+        case $option in
+            0)
+                return
+                ;;
+            1)
+                compile_cpu
+                ;;
+            2)
+                compile_memory
+                ;;
+            3)
+                compile_kernel
+                ;;
+            4)
+                compile_filesystem
+                ;;
+            *)
+                echo -e "${RED}Opción inválida${NC}"
+                ;;
+        esac
+        echo
+    done
 }
 
 function run_local_tests() {
@@ -157,6 +288,7 @@ function execute_test() {
     get_test_command $test_option $algo_option $module_option
 }
 
+# Main loop
 while true; do
     show_main_menu
     read -p "Seleccione una opción: " option
@@ -167,7 +299,7 @@ while true; do
             break
             ;;
         1)
-            compile_modules
+            compile_module
             ;;
         2)
             run_local_tests
