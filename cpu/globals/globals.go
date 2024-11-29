@@ -699,7 +699,7 @@ func MMU(desplazamiento uint32, base uint32, limite uint32) int {
 func SegmentationFault(unProceso *globalvar.ContextoEjecucion) {
 	DevolverTID()
 	commons.EnviarPaquete[globalvar.ContextoEjecucion](*unProceso, "MEMORIA", "SegmentationFault")
-	commons.EnviarMensaje("127.0.0.1", 8004, "segmentation fault")
+	commons.EnviarMensaje(Config.IpKernel, Config.PortKernel, "segmentation fault")
 }
 
 /*
