@@ -39,6 +39,7 @@ func main() {
 
 	// Inicializa el log y el config
 	globals.Config = commons.InstanciarPathsWithTest[globals.ModuleConfig](testName, variant)
+	//commons.InstanciarIPs(globals.Config.IpCpu, "", globals.Config.Ip, globals.Config.IpMemory)
 
 	// Interfaz //
 	mux := http.NewServeMux()
@@ -70,7 +71,6 @@ func main() {
 	go commons.LevantarServidor(port, mux, &wg)
 	log.Printf("El módulo kernel está a la escucha en el puerto %s", port)
 
-	commons.EsperarConexion("FS")
 	commons.EsperarConexion("CPU")
 	commons.EsperarConexion("MEMORIA")
 
