@@ -72,7 +72,7 @@ func main() {
 
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
-	commons.LevantarServidor(port, mux, &wg)
+	go commons.LevantarServidor(port, mux, &wg)
 	log.Printf("El módulo kernel está a la escucha en el puerto %s", port)
 
 	commons.EsperarConexion("CPU")
@@ -80,7 +80,7 @@ func main() {
 
 	time.Sleep(2 * time.Second)
 
-	planLargo.CrearProceso(archivo, tamanio, prioridad)
+	go planLargo.CrearProceso(archivo, tamanio, prioridad)
 
 	wg.Wait()
 }

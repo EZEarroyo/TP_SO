@@ -34,7 +34,7 @@ func main() {
 
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
-	commons.LevantarServidor(port, mux, &wg)
+	go commons.LevantarServidor(port, mux, &wg)
 	log.Printf("El módulo fileSystem está a la escucha en el puerto %s", port)
 
 	// Inicializar filesystem
