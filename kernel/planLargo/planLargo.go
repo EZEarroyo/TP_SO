@@ -80,7 +80,7 @@ func ActualizarNew() {
 	if funcs.ChequearSeguirFuncionando() {
 		planCorto.ReadyToExec()
 	} else {
-		go funcs.ColaReadyVacia()
+		funcs.ColaReadyVacia()
 	}
 }
 

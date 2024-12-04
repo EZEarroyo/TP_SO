@@ -40,7 +40,7 @@ func main() {
 
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 
-	go commons.LevantarServidor(port, mux, &wg)
+	commons.LevantarServidor(port, mux, &wg)
 	log.Printf("El módulo CPU está a la escucha en el puerto %s", port)
 
 	commons.EsperarConexion("MEMORIA")

@@ -81,7 +81,7 @@ func HandleProcessCreate(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
-	go planLargo.CrearProceso(req.NombreArchivo, req.Tamanio, req.PrioridadHilo0)
+	planLargo.CrearProceso(req.NombreArchivo, req.Tamanio, req.PrioridadHilo0)
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -113,7 +113,7 @@ func HandlerThreadCreate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	go planLargo.CrearHilo(tcbActual.Pcb, req.Prioridad, req.NombreArchivo)
+	planLargo.CrearHilo(tcbActual.Pcb, req.Prioridad, req.NombreArchivo)
 
 	w.WriteHeader(http.StatusOK)
 }
@@ -159,7 +159,7 @@ func HandlerThreadCancel(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
-	go planLargo.FinalizarHilo(tcbActual.Pcb.Pid, req.Tid, true)
+	planLargo.FinalizarHilo(tcbActual.Pcb.Pid, req.Tid, true)
 
 	w.WriteHeader(http.StatusOK)
 }
@@ -185,7 +185,7 @@ func HandlerMutexCreate(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
-	go planLargo.CrearMutex(tcbActual.Pcb, req.Recurso)
+	planLargo.CrearMutex(tcbActual.Pcb, req.Recurso)
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -199,7 +199,7 @@ func HandlerMutexLock(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
-	go planLargo.MutexLock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
+	planLargo.MutexLock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -213,7 +213,7 @@ func HandlerMutexUnlock(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
-	go planLargo.MutexUnlock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
+	planLargo.MutexUnlock(tcbActual.Pcb, req.Recurso, tcbActual.Tid)
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -233,7 +233,7 @@ func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 
 	apisSend.DesalojarHilo("DUMP_MEMORY")
 
-	go planLargo.DoDump(tcbActual)
+	planLargo.DoDump(tcbActual)
 }
 
 func HandlerIO(w http.ResponseWriter, r *http.Request) {
