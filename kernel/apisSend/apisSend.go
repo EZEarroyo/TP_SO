@@ -65,9 +65,9 @@ func DesalojarHilo(motivo string) {
 		Motivo: motivo,
 	}
 	globals.Ejecutando = false
-	if globals.Config.Quantum > 500 || motivo != "Quantum" {
-		log.Printf("## (%d:%d) - Desalojado por %s", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, motivo)
-	}
+	//if globals.Config.Quantum > 500 || motivo != "Quantum" {
+	//	log.Printf("## (%d:%d) - Desalojado por %s", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, motivo)
+	//}
 	commons.EnviarPaquete[globalvar.Paquete_Motivo](paquete, "CPU", "Interrupcion")
 }
 

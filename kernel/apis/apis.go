@@ -22,6 +22,7 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
+	log.Printf("## (%d:%d) - Desalojado por %s", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, paquete.Motivo)
 	w.WriteHeader(http.StatusOK)
 
 	globals.Mutex_ColaExec.Lock()
@@ -81,7 +82,7 @@ func HandleProcessCreate(w http.ResponseWriter, r *http.Request) {
 	if commons.DecodificarJSON(w, r, &req) != nil {
 		return
 	}
-	planLargo.CrearProceso(req.NombreArchivo, req.Tamanio, req.PrioridadHilo0)
+	go planLargo.CrearProceso(req.NombreArchivo, req.Tamanio, req.PrioridadHilo0)
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -92,6 +93,7 @@ func HandlerProcessExit(w http.ResponseWriter, r *http.Request) {
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "PROCESS_EXIT")
 
 	if tcbActual.Tid == 0 {
+		globals.ContEjecucion++
 		planLargo.FinalizarProceso(tcbActual.Pcb.Pid)
 		w.WriteHeader(http.StatusOK)
 	} else {
