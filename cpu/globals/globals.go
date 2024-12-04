@@ -279,8 +279,14 @@ func EjecutarProceso(unProceso *globalvar.ContextoEjecucion, palabras []string) 
 		unProceso.Registros.PC++
 
 		registro := palabras[1]
+		valorRegistro, err := ObtenerValorDeRegistro(registro, unProceso)
 
-		log.Printf("TID: %d - Ejecutado LOG, el valor del registro es %s", unProceso.Tid, registro)
+		if err != nil {
+			log.Println("Error al obtener valor de registro")
+			return false
+		}
+
+		log.Printf("TID: %d - Ejecutado LOG, el valor del registro %s es %d", unProceso.Tid, registro, valorRegistro)
 
 	case "READ_MEM":
 
