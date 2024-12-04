@@ -60,6 +60,7 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 
 // ---------------------- SYSCALLS ---------------------\\
 func HandlerSegmentationFault(w http.ResponseWriter, r *http.Request) {
+	log.Printf("## Ha ocurrido un Segmentation Fault. Finalizando con el Proceso.")
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()

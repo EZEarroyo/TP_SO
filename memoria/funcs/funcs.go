@@ -29,12 +29,18 @@ func EspaciosLibres() []globals.Type_EspacioLibre {
 	lista := make([]globals.Type_EspacioLibre, 0)
 	for i, particion := range globals.MemUs.TablaParticiones {
 		if !particion.Ocupado {
-			lista = append(lista, globals.Type_EspacioLibre{
-				Base:    particion.Base,
-				Limite:  particion.Limite,
-				Espacio: particion.Limite - particion.Base,
-				Indice:  i,
-			})
+			hueco := globals.Type_EspacioLibre{
+				Base:   particion.Base,
+				Limite: particion.Limite,
+				Indice: i,
+			}
+			if particion.Base == 0 {
+				hueco.Espacio = particion.Limite + 1
+			} else {
+				hueco.Espacio = particion.Limite - particion.Base
+			}
+
+			lista = append(lista, hueco)
 		}
 	}
 	return lista
@@ -110,7 +116,7 @@ func LeerArchivoPseudocodigo(filename string) []string {
 
 	// Subir un nivel para llegar a la raíz del proyecto
 	projectRoot := filepath.Dir(currentDir)
-	testPath := filepath.Join(projectRoot, "the-last-of-c-pruebas", filename)
+	testPath := filepath.Join(projectRoot, globals.Config.InstructionPath, filename)
 
 	log.Printf("Buscando archivo en: %s", testPath)
 

@@ -517,9 +517,8 @@ func UpdateInterrupt(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	HayInterrupcion = true
-
 	MotivoInterrupcion = paquete.Motivo
+	HayInterrupcion = true
 
 	w.WriteHeader(http.StatusOK)
 }
@@ -531,7 +530,7 @@ func CheckInterrupt(contexto globalvar.ContextoEjecucion) bool {
 	if MotivoInterrupcion != "FinHilo" && MotivoInterrupcion != "FinProceso" {
 		GuardarContexto(contexto)
 	}
-	go DevolverTID()
+	DevolverTID()
 	return true
 
 }
@@ -539,9 +538,9 @@ func DevolverTID() {
 	paquete := globalvar.Paquete_Motivo{
 		Motivo: MotivoInterrupcion,
 	}
-	MotivoInterrupcion = ""
 
 	commons.EnviarPaquete[globalvar.Paquete_Motivo](paquete, "KERNEL", "DevolverHilo")
+	MotivoInterrupcion = "test"
 }
 func GuardarContexto(contexto globalvar.ContextoEjecucion) {
 	log.Printf("## TID: %d - Actualizo contexto de ejecucion", contexto.Tid)

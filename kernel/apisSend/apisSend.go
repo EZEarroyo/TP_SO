@@ -126,20 +126,24 @@ func MostrarColasLocal() {
 	for _, hilo := range globals.ColaExit {
 		exit = append(exit, *hilo)
 	}
-	multi := globals.ColaMultiPrio
-	log.Println("############")
-	log.Printf("ColaNew[%d]: %v", len(globals.ColaNew), new)
-	log.Printf("ColaReady[%d]: %v", len(globals.ColaReady), ready)
-	log.Printf("MultiPrio[%d]: %v", len(multi), multi)
-	for i, cola := range multi {
-		log.Printf("## Prioridad [%d]: (", i)
+	multi := make([][]globals.Tcb, 0)
+	log.Printf("Multi: %v", multi)
+	for i, cola := range globals.ColaMultiPrio {
+		multi = append(multi, make([]globals.Tcb, 0))
 		for _, hilo := range cola {
-			log.Printf("%v", *hilo)
+			multi[i] = append(multi[i], *hilo)
 		}
-		log.Printf(")")
+	}
+	log.Println("############")
+	log.Printf("ColaExec: %v", globals.ColaExec)
+	log.Printf("ColaReady[%d]: %v", len(globals.ColaReady), ready)
+	for i, cola := range multi {
+		if len(cola) > 0 {
+			log.Printf("## Prioridad [%d]: (%v)", i, cola)
+		}
 	}
 	log.Printf("ColaBlock[%d]: %v", len(globals.ColaBlock), block)
 	log.Printf("ColaExit[%d]: %v", len(globals.ColaExit), exit)
-	log.Printf("ColaExec: %v", globals.ColaExec)
+	log.Printf("ColaNew[%d]: %v", len(globals.ColaNew), new)
 	log.Println("############")
 }
