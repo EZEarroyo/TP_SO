@@ -53,7 +53,7 @@ func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 
 	contexto := SolicitarContextoMemoria(paquete.Pid, paquete.Tid)
 	if contexto == nil {
-		http.Error(w, "Error al obtener el contexto de memoria", http.StatusInternalServerError)
+		commons.ResponderError(w, "Error al obtener el contexto de memoria")
 		return
 	}
 	//log.Printf("## TID: %d - Contexto de ejecucion recibido: %+v", paquete.Tid, contexto)
