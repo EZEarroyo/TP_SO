@@ -1,6 +1,8 @@
 package memUs
 
 import (
+	"log"
+
 	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
 	"github.com/sisoputnfrba/tp-golang/memoria/globals"
 )
@@ -30,6 +32,7 @@ func InitRAM() {
 			Ocupado: false,
 		})
 	}
+	log.Println("## Memoria Instanciada")
 }
 
 // ------------- Asignar Particiones --------------\\

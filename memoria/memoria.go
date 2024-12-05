@@ -59,8 +59,8 @@ func main() {
 	go commons.LevantarServidor(port, mux, &wg)
 	log.Printf("El módulo memoria está a la escucha en el puerto %s", port)
 
-	commons.EsperarConexion("FS")
 	memUs.InitRAM()
+	commons.EsperarConexion("FS")
 
 	wg.Wait()
 }

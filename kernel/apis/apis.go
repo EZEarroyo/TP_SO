@@ -235,7 +235,7 @@ func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
 
 	apisSend.DesalojarHilo("DUMP_MEMORY")
 
-	planLargo.DoDump(tcbActual)
+	go planLargo.DoDump(tcbActual)
 }
 
 func HandlerIO(w http.ResponseWriter, r *http.Request) {
