@@ -42,15 +42,15 @@ func findFreeBlocks(numBlocks int) ([]int, error) {
 
 	freeBlocks := make([]int, 0, numBlocks)
 	for byteIndex := 0; byteIndex < len(bitmap) && len(freeBlocks) < numBlocks; byteIndex++ {
-		for bitIndex := 0; bitIndex < 8 && len(freeBlocks) < numBlocks; bitIndex++ {
+		for bitIndex := 7; bitIndex >= 0 && len(freeBlocks) < numBlocks; bitIndex-- {
+			// Modificamos para chequear los bits de izquierda a derecha
 			if bitmap[byteIndex]&(1<<bitIndex) == 0 {
-				blockNum := byteIndex*8 + bitIndex
+				blockNum := byteIndex*8 + (7 - bitIndex)
 				freeBlocks = append(freeBlocks, blockNum)
 			}
 		}
 	}
 
-	// Log the number of free blocks found and the blocks themselves
 	log.Printf("## Bloques Libres encontrados: %d", len(freeBlocks))
 	log.Printf("## Bloques Libres: %v", freeBlocks)
 
@@ -69,16 +69,14 @@ func markBlocksAsUsed(blocks []int) error {
 		return fmt.Errorf("error al leer el bitmap: %v", err)
 	}
 
-	// Log the bitmap before marking blocks as used
 	log.Printf("## Bitmap antes de marcar bloques: %08b", bitmap)
 
 	for _, block := range blocks {
 		byteIndex := block / 8
-		bitIndex := block % 8
+		bitIndex := 7 - (block % 8)
 		bitmap[byteIndex] |= 1 << bitIndex
 	}
 
-	// Log the bitmap after marking blocks as used
 	log.Printf("## Bitmap después de marcar bloques: %08b", bitmap)
 
 	if err := os.WriteFile(bitmapPath, bitmap, 0644); err != nil {
@@ -273,7 +271,7 @@ func countFreeBlocks() (int, error) {
 
 	freeBlocks := 0
 	for byteIndex := 0; byteIndex < len(bitmap); byteIndex++ {
-		for bitIndex := 0; bitIndex < 8; bitIndex++ {
+		for bitIndex := 7; bitIndex >= 0; bitIndex-- {
 			if bitmap[byteIndex]&(1<<bitIndex) == 0 {
 				freeBlocks++
 			}
@@ -282,6 +280,7 @@ func countFreeBlocks() (int, error) {
 
 	return freeBlocks, nil
 }
+
 func FSInit() error {
 	log.Printf("Iniciando sistema de archivos en: %s", globals.Config.MountDir)
 

@@ -1,6 +1,7 @@
 package memUs
 
 import (
+	"fmt"
 	"log"
 
 	"github.com/sisoputnfrba/tp-golang/memoria/funcs"
@@ -144,32 +145,57 @@ func SinEspacioLibre(limite uint32) bool {
 	CompactarMemoria()
 	return true
 }
-func CompactarMemoria() {
+func CompactarMemoria() error {
 	ocupados := funcs.EspaciosOcupados()
+	if len(ocupados) == 0 {
+		return nil
+	}
+
+	totalSize := uint32(0)
+	for _, espacio := range ocupados {
+		size := espacio.Limite - espacio.Base
+		if totalSize+size > uint32(globals.Config.MemorySize) {
+			return fmt.Errorf("no hay suficiente espacio para compactar: necesario %d, disponible %d",
+				totalSize+size, globals.Config.MemorySize)
+		}
+		totalSize += size
+	}
+
 	ocupados_bytes := funcs.EspaciosOcupadosEnRAM(ocupados)
 	globals.MemUs.TablaParticiones = make([]globals.Type_TablaParticiones, 0)
+
+	var offsetActual uint32 = 0
 	for i, espacio := range ocupados {
+		tamanio := espacio.Limite - espacio.Base
+
 		reorganizado := globals.Type_TablaParticiones{
 			Pid:     espacio.Pid,
 			Ocupado: true,
+			Base:    offsetActual,
+			Limite:  offsetActual + tamanio,
 		}
-		if i == 0 {
-			reorganizado.Base = 0
-			reorganizado.Limite = espacio.Limite - espacio.Base
-		} else {
-			reorganizado.Base = globals.MemUs.TablaParticiones[i-1].Limite + 1
-			reorganizado.Limite = reorganizado.Base + (espacio.Limite - espacio.Base)
+
+		if reorganizado.Limite > uint32(globals.Config.MemorySize) {
+			return fmt.Errorf("error al compactar: límite %d excede tamaño de memoria %d",
+				reorganizado.Limite, globals.Config.MemorySize)
 		}
+
 		globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, reorganizado)
 		funcs.MoverRAM(reorganizado, espacio, ocupados_bytes[i])
+
+		offsetActual = reorganizado.Limite + 1
 	}
-	i := len(globals.MemUs.TablaParticiones)
-	globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, globals.Type_TablaParticiones{
-		Pid:     -1,
-		Base:    globals.MemUs.TablaParticiones[i-1].Limite + 1,
-		Limite:  uint32(globals.Config.MemorySize) - 1,
-		Ocupado: false,
-	})
+
+	if offsetActual < uint32(globals.Config.MemorySize) {
+		globals.MemUs.TablaParticiones = append(globals.MemUs.TablaParticiones, globals.Type_TablaParticiones{
+			Pid:     -1,
+			Base:    offsetActual,
+			Limite:  uint32(globals.Config.MemorySize) - 1,
+			Ocupado: false,
+		})
+	}
+
+	return nil
 }
 
 func JuntarParticiones(espacio globals.Type_EspacioLibre) {

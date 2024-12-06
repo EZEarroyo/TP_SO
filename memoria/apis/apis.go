@@ -1,6 +1,7 @@
 package apis
 
 import (
+	"log"
 	"net/http"
 	"strconv"
 
@@ -23,9 +24,9 @@ func Handler_InicializarProceso(w http.ResponseWriter, r *http.Request) {
 	}
 
 	i := memUs.AsignarParticion(uint32(req.Tamanio), req.Pid)
-
 	if i == -1 {
-		commons.ResponderError(w, "Error: No se ha podido asignar una particion al proceso")
+		log.Printf("No se pudo asignar partición para proceso %d: memoria insuficiente", req.Pid)
+		http.Error(w, "Error: No hay memoria disponible", http.StatusInsufficientStorage)
 		return
 	}
 
