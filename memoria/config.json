@@ -1,4 +1,5 @@
 {
+  "ip": "192.168.100.6",
   "port": 8004,
   "memory_size": 2048,
   "instruction_path": "/the-last-of-c-pruebas",
