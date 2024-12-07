@@ -53,6 +53,8 @@ func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 	contexto := SolicitarContextoMemoria(paquete.Pid, paquete.Tid)
 	if contexto == nil {
 		commons.ResponderError(w, "Error al obtener el contexto de memoria")
+		MotivoInterrupcion = "Error"
+		DevolverTID()
 		return
 	}
 	w.WriteHeader(http.StatusOK)
@@ -89,7 +91,7 @@ func PedirInstruccionMemoria(pidProceso int, tidProceso int, pcProceso uint32) (
 	}
 	resp, err := commons.EnviarPaqueteYEsperar[globalvar.Pedir_instruccion_memoria, globalvar.Paquete_Instruccion](paquete, "MEMORIA", "SolicitudInstruccion")
 	if err != nil {
-		log.Printf("Error enviando la solicitud de contexto")
+		//log.Printf("Error enviando la solicitud de contexto")
 		return make([]string, 0), err
 	}
 	return resp.Instruccion, nil
@@ -101,7 +103,7 @@ func CicloDeInstruccion(contexto *globalvar.ContextoEjecucion) {
 		// Fetch desde la memoria
 		instruccion, err := Fetch(contexto)
 		if err != nil {
-			log.Println("Error en Fetch:", err)
+			//log.Println("Error en Fetch:", err)
 			break
 		}
 
@@ -135,7 +137,7 @@ func Fetch(unProceso *globalvar.ContextoEjecucion) ([]string, error) {
 
 	fetch, err := PedirInstruccionMemoria(pid_proceso, tid_proceso, pc_proceso)
 	if err != nil {
-		log.Println("Error al pedir instruccion a memoria")
+		//log.Println("Error al pedir instruccion a memoria")
 		return make([]string, 0), err
 	}
 

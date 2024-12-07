@@ -254,7 +254,7 @@ func DesbloquearPendientes(tcb *globals.Tcb) {
 }
 
 func DoDump(hilo *globals.Tcb) {
-	time.Sleep(1 * time.Second)
+	time.Sleep(500 * time.Millisecond)
 	paquete := globalvar.Paquete_PidTid{
 		Pid: hilo.Pcb.Pid,
 		Tid: hilo.Tid,

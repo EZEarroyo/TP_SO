@@ -202,3 +202,21 @@ func Handler_ActualizarContexto(w http.ResponseWriter, r *http.Request) {
 	globals.LogMin("contexto", true, contexto.Pid, contexto.Tid, make([]string, 0))
 	w.WriteHeader(http.StatusOK)
 }
+
+func Handler_CheckProcesoExiste(w http.ResponseWriter, r *http.Request) {
+	var req globalvar.Paquete_Pid
+	if commons.DecodificarJSON(w, r, &req) != nil {
+		return
+	}
+	i := funcs.BuscarEstructuraProceso(req.Pid)
+	str := ""
+	for _, pid := range globals.MemSis {
+		str = str + " - " + strconv.Itoa(pid.Pid)
+	}
+	log.Print("En memsis estan: %s", str)
+	if i == -1 {
+		w.WriteHeader(http.StatusInternalServerError)
+	} else {
+		w.WriteHeader(http.StatusOK)
+	}
+}

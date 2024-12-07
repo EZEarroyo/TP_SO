@@ -173,7 +173,14 @@ func ReadyToExec() {
 
 func EsperarDesbloqueo() {
 	log.Printf("\n## No se han encontrado hilos para ejecutar.\nEsperando un desbloqueo ...")
+
 	for {
+		for _, hilo := range globals.ColaBlock {
+			log.Printf("- (%d) - ", hilo.Pcb.Pid)
+			if !apisSend.CheckProcesoExiste(hilo.Pcb.Pid) {
+				MoverHilo(hilo, "EXIT")
+			}
+		}
 		if globals.Config.SchedulerAlgorithm == "CMN" {
 			for _, cola := range globals.ColaMultiPrio {
 				if len(cola) > 0 {
@@ -186,6 +193,9 @@ func EsperarDesbloqueo() {
 				go ReadyToExec()
 				return
 			}
+		}
+		if len(globals.ColaBlock) == 0 {
+			funcs.ColaReadyVacia()
 		}
 		time.Sleep(2 * time.Second)
 	}

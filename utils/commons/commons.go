@@ -237,7 +237,7 @@ func EnviarPaqueteYEsperar[tipoPaquete any, tipoRespuesta any](paquete tipoPaque
 			var respuesta tipoRespuesta
 			err2 := json.NewDecoder(resp.Body).Decode(&respuesta)
 			if err2 != nil {
-				log.Println("Error: No se pudo decodificar la respuesta JSON")
+				//log.Println("Error: No se pudo decodificar la respuesta JSON")
 				return respuesta, err2
 			}
 			return respuesta, err
@@ -274,7 +274,7 @@ func ResponderPost[tipoPaquete any](w http.ResponseWriter, paquete tipoPaquete) 
 
 func ResponderError(w http.ResponseWriter, error string) {
 	w.WriteHeader(http.StatusInternalServerError)
-	log.Printf("%s", error)
+	//log.Printf("%s", error)
 }
 
 // GetConfigPath devuelve la ruta al archivo de configuración correspondiente

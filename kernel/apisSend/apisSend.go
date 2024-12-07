@@ -147,3 +147,11 @@ func MostrarColasLocal() {
 	log.Printf("ColaNew[%d]: %v", len(globals.ColaNew), new)
 	log.Println("############")
 }
+
+func CheckProcesoExiste(pid int) bool {
+	paquete := globalvar.Paquete_Pid{
+		Pid: pid,
+	}
+	res := commons.EnviarPaqueteYEsperarOK[globalvar.Paquete_Pid](paquete, "MEMORIA", "CheckProcesoExiste")
+	return res
+}

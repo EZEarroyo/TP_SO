@@ -22,43 +22,50 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
-	log.Printf("## (%d:%d) - Desalojado por %s", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, paquete.Motivo)
 	w.WriteHeader(http.StatusOK)
 
 	globals.Mutex_ColaExec.Lock()
 	hilo := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
 
-	switch paquete.Motivo {
-	case "FinProceso":
-		planCorto.MoverHilo(hilo, "EXIT")
-		planLargo.ActualizarNew()
-		return
-	case "FinHilo":
-		planCorto.MoverHilo(hilo, "EXIT")
-		if !funcs.ChequearSeguirFuncionando() {
+	if hilo != nil {
+		log.Printf("## (%d:%d) - Desalojado por %s", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid, paquete.Motivo)
+		switch paquete.Motivo {
+		case "FinProceso":
+			planCorto.MoverHilo(hilo, "EXIT")
+			planLargo.ActualizarNew()
 			return
+		case "FinHilo":
+			planCorto.MoverHilo(hilo, "EXIT")
+			if !funcs.ChequearSeguirFuncionando() {
+				return
+			}
+		case "MUTEX":
+			planCorto.BloquearHilo(hilo, paquete.Motivo)
+		case "THREAD_JOIN":
+			planCorto.BloquearHilo(hilo, paquete.Motivo)
+		case "DUMP_MEMORY":
+			planCorto.BloquearHilo(hilo, paquete.Motivo)
+		case "IO":
+			planCorto.BloquearHilo(hilo, paquete.Motivo)
+			if !globals.IO_Ejecutando {
+				go planCorto.IO()
+			}
+		case "Quantum":
+			planCorto.MoverHilo(hilo, "READY")
+		case "Prioridad":
+			planCorto.MoverHilo(hilo, "READY")
+		case "Error":
+			planCorto.MoverHilo(hilo, "EXIT")
+			planLargo.FinalizarProceso(hilo.Pcb.Pid)
+		case "":
+			//log.Printf("## (%d:%d) - Desalojado por VACIO", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid)
+			planCorto.MoverHilo(hilo, "EXIT")
+			planLargo.FinalizarProceso(hilo.Pcb.Pid)
 		}
-	case "MUTEX":
-		planCorto.BloquearHilo(hilo, paquete.Motivo)
-	case "THREAD_JOIN":
-		planCorto.BloquearHilo(hilo, paquete.Motivo)
-	case "DUMP_MEMORY":
-		planCorto.BloquearHilo(hilo, paquete.Motivo)
-	case "IO":
-		planCorto.BloquearHilo(hilo, paquete.Motivo)
-		if !globals.IO_Ejecutando {
-			go planCorto.IO()
-		}
-	case "Quantum":
-		planCorto.MoverHilo(hilo, "READY")
-	case "Prioridad":
-		planCorto.MoverHilo(hilo, "READY")
-	case "":
-		log.Printf("## (%d:%d) - Desalojado por VACIO", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid)
-	}
 
-	planCorto.ReadyToExec()
+		planCorto.ReadyToExec()
+	}
 }
 
 // ---------------------- SYSCALLS ---------------------\\
@@ -93,7 +100,7 @@ func HandlerProcessExit(w http.ResponseWriter, r *http.Request) {
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
 	if tcbActual == nil {
-		log.Printf("No hay hilo en ejecución")
+		//log.Printf("No hay hilo en ejecución")
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
@@ -227,16 +234,16 @@ func HandlerMutexUnlock(w http.ResponseWriter, r *http.Request) {
 }
 
 func HandlerDumpMemory(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusOK)
 
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
 
 	if tcbActual == nil {
-		http.Error(w, "No hay hilo en ejecución", http.StatusBadRequest)
+		commons.ResponderError(w, "No hay hilo en ejecución")
 		return
 	}
+	w.WriteHeader(http.StatusOK)
 
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "DUMP_MEMORY")
 

@@ -53,6 +53,7 @@ func main() {
 	mux.HandleFunc("POST /InicializarHilo", apis.Handler_InicializarHilo)
 	mux.HandleFunc("POST /FinalizarHilo", apis.Handler_FinalizarHilo)
 	mux.HandleFunc("POST /DUMP_MEMORY", apis.Handler_DumpMemory)
+	mux.HandleFunc("POST /CheckProcesoExiste", apis.Handler_CheckProcesoExiste)
 
 	port := fmt.Sprintf(":%d", globals.Config.Port)
 

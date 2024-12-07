@@ -30,6 +30,9 @@ func BuscarInstruccion(pid int, tid int, PC uint32) ([]string, string) {
 	if j == -1 {
 		return make([]string, 0), "Error: No se a encontrado la estructura del Hilo en Memoria de Sistema"
 	}
+	if int(PC) == len(globals.MemSis[i].Hilos[j].Pseudocodigo) {
+		return make([]string, 0), "Error: El PC ya encontro su limite"
+	}
 	return strings.Split(globals.MemSis[i].Hilos[j].Pseudocodigo[PC], " "), ""
 }
 
