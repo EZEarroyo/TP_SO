@@ -35,7 +35,8 @@ func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 	// Decodifica el hilo enviado por el Kernel
 	err := json.NewDecoder(r.Body).Decode(&paquete)
 	if err != nil {
-		http.Error(w, "Error al decodificar PID/TID", http.StatusBadRequest)
+		//http.Error(w, "Error al decodificar PID/TID", http.StatusBadRequest)
+		commons.ResponderError(w, "Error al decodificar PID/TID")
 		return
 	}
 
@@ -546,7 +547,6 @@ func DevolverTID() {
 	}
 
 	commons.EnviarPaquete[globalvar.Paquete_Motivo](paquete, "KERNEL", "DevolverHilo")
-	MotivoInterrupcion = "test"
 }
 func GuardarContexto(contexto globalvar.ContextoEjecucion) {
 	log.Printf("## TID: %d - Actualizo contexto de ejecucion", contexto.Tid)

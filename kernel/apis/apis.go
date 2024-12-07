@@ -54,6 +54,8 @@ func RecibirHiloDevuelto(w http.ResponseWriter, r *http.Request) {
 		planCorto.MoverHilo(hilo, "READY")
 	case "Prioridad":
 		planCorto.MoverHilo(hilo, "READY")
+	case "":
+		log.Printf("## (%d:%d) - Desalojado por VACIO", globals.ColaExec.Pcb.Pid, globals.ColaExec.Tid)
 	}
 
 	planCorto.ReadyToExec()
@@ -90,6 +92,11 @@ func HandlerProcessExit(w http.ResponseWriter, r *http.Request) {
 	globals.Mutex_ColaExec.Lock()
 	tcbActual := globals.ColaExec
 	globals.Mutex_ColaExec.Unlock()
+	if tcbActual == nil {
+		log.Printf("No hay hilo en ejecución")
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
 	globals.LogMin("syscall", tcbActual.Pcb.Pid, tcbActual.Tid, "PROCESS_EXIT")
 
 	if tcbActual.Tid == 0 {

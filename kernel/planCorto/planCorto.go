@@ -138,7 +138,7 @@ func ReadyToExec() {
 			if !funcs.ChequearSeguirFuncionando() {
 				return
 			}
-			go EsperarDesbloqueo()
+			EsperarDesbloqueo()
 			return
 		}
 	} else if globals.Config.SchedulerAlgorithm == "FIFO" {
@@ -148,7 +148,7 @@ func ReadyToExec() {
 			if !funcs.ChequearSeguirFuncionando() {
 				return
 			}
-			go EsperarDesbloqueo()
+			EsperarDesbloqueo()
 			return
 		}
 		hilo = globals.ColaReady[0]
@@ -159,7 +159,7 @@ func ReadyToExec() {
 			if !funcs.ChequearSeguirFuncionando() {
 				return
 			}
-			go EsperarDesbloqueo()
+			EsperarDesbloqueo()
 			return
 		}
 	}

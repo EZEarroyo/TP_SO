@@ -2,6 +2,7 @@ package planLargo
 
 import (
 	"log"
+	"time"
 
 	"github.com/sisoputnfrba/tp-golang/kernel/apisSend"
 	"github.com/sisoputnfrba/tp-golang/kernel/funcs"
@@ -68,6 +69,7 @@ func FinalizarProceso(pid int) {
 }
 
 func ActualizarNew() {
+	time.Sleep(1 * time.Second)
 	if len(globals.ColaNew) > 0 {
 		if apisSend.InicializarProcesoMem(globals.ColaNew[0].Tamanio, globals.ColaNew[0].Pcb.Pid) {
 			var nuevoProceso *globals.NewProc
@@ -116,17 +118,19 @@ func FinalizarHilo(pid int, tid int, informar bool) {
 	}
 	if avisoMem {
 		globals.Mutex_ColaExec.Lock()
-		if globals.ColaExec.Tid == tid && globals.ColaExec.Pcb.Pid == pid {
-			tcbActual := globals.ColaExec
-			globals.Mutex_ColaExec.Unlock()
-			if informar {
-				apisSend.DesalojarHilo("FinHilo")
-			} else {
-				apisSend.DesalojarHilo("FinProceso")
+		if globals.ColaExec != nil {
+			if globals.ColaExec.Tid == tid && globals.ColaExec.Pcb.Pid == pid {
+				tcbActual := globals.ColaExec
+				globals.Mutex_ColaExec.Unlock()
+				if informar {
+					apisSend.DesalojarHilo("FinHilo")
+				} else {
+					apisSend.DesalojarHilo("FinProceso")
+				}
+				DesbloquearPendientes(tcbActual)
+				globals.LogMin("finHilo", tcbActual.Pcb.Pid, tcbActual.Tid, "")
+				return
 			}
-			DesbloquearPendientes(tcbActual)
-			globals.LogMin("finHilo", tcbActual.Pcb.Pid, tcbActual.Tid, "")
-			return
 		}
 		globals.Mutex_ColaExec.Unlock()
 		var tcbActual *globals.Tcb
@@ -250,6 +254,7 @@ func DesbloquearPendientes(tcb *globals.Tcb) {
 }
 
 func DoDump(hilo *globals.Tcb) {
+	time.Sleep(1 * time.Second)
 	paquete := globalvar.Paquete_PidTid{
 		Pid: hilo.Pcb.Pid,
 		Tid: hilo.Tid,
@@ -260,5 +265,6 @@ func DoDump(hilo *globals.Tcb) {
 		planCorto.DesbloquearHilo(hilo)
 	} else {
 		FinalizarProceso(paquete.Pid)
+		ActualizarNew()
 	}
 }
