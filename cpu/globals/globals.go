@@ -29,7 +29,7 @@ var HayInterrupcion bool = false
 var MotivoInterrupcion string = ""
 
 func RecibirHilo(w http.ResponseWriter, r *http.Request) {
-
+	MotivoInterrupcion = ""
 	var paquete globalvar.Paquete_PidTid
 
 	// Decodifica el hilo enviado por el Kernel
@@ -45,8 +45,6 @@ func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 
 	//confirmar la recepción
 	responseMessage := fmt.Sprintf("TID %d y PID %d recibidos correctamente", paquete.Tid, paquete.Pid)
-	w.WriteHeader(http.StatusOK)
-	w.Write([]byte(responseMessage))
 
 	// Llama a la función para solicitar el contexto de ejecución a la Memoria
 
@@ -57,6 +55,8 @@ func RecibirHilo(w http.ResponseWriter, r *http.Request) {
 		commons.ResponderError(w, "Error al obtener el contexto de memoria")
 		return
 	}
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte(responseMessage))
 	//log.Printf("## TID: %d - Contexto de ejecucion recibido: %+v", paquete.Tid, contexto)
 
 	CicloDeInstruccion(contexto)
